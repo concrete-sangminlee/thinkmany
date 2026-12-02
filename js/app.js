@@ -314,7 +314,11 @@ let unpin = null;
 function pin(target, block = 'start') {
   unpin?.();
   if (target == null) return;
-  const go = () => (typeof target === 'number' ? scrollTo(0, target) : target.isConnected && target.scrollIntoView({ block }));
+  const go = () => {
+    if (typeof target === 'number') scrollTo(0, target);
+    else if (target.el) target.el.isConnected && scrollTo(0, target.el.getBoundingClientRect().top + scrollY - target.d);
+    else if (target.isConnected) target.scrollIntoView({ block });
+  };
   go();
   let moved = false;
   const stop = () => (moved = true);
@@ -425,8 +429,35 @@ function parse(url) {
   return /^[a-z0-9-]+$/.test(rest) ? { kind: 'missing', id: rest } : { kind: 'external' };
 }
 
+/**
+ * Where a chapter is read, as its first block on screen and that block's
+ * distance from the top. Long chapters lay out far-off blocks only as they
+ * come near (content-visibility), so a plain scroll offset would land
+ * elsewhere when the chapter is drawn again; a block does not move.
+ */
+function readingAnchor() {
+  const prose = current.kind === 'chapter' ? $('#prose') : null;
+  if (!prose || !prose.children.length) return null;
+  const top = topOffset();
+  const kids = prose.children;
+  let lo = 0;
+  let hi = kids.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (kids[mid].getBoundingClientRect().bottom <= top) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo < kids.length ? { i: lo, d: Math.round(kids[lo].getBoundingClientRect().top) } : null;
+}
+
 function rememberScroll() {
-  history.replaceState({ ...(history.state ?? {}), y: scrollY }, '');
+  history.replaceState({ ...(history.state ?? {}), y: scrollY, at: readingAnchor() }, '');
+}
+
+/** What to pin to restore a history entry: the remembered block, or else the offset. */
+function restorePoint({ y, at }) {
+  const el = at && Number.isInteger(at.i) ? $('#prose')?.children[at.i] : null;
+  return el ? { el, d: Number(at.d) || 0 } : y;
 }
 
 function navigate(href, { terms = [], replace = false } = {}) {
@@ -480,11 +511,12 @@ async function route({ initial = false, pop = false } = {}) {
   persistProgress();
   if (!desktop.matches) toggleSidebar(false);
   const y = pop ? history.state?.y : undefined;
+  const at = pop ? history.state?.at : undefined;
   const terms = pendingTerms;
   pendingTerms = [];
 
   if (!initial && next.kind === 'chapter' && current.kind === 'chapter' && current.ch === next.ch) {
-    if (y != null) pin(y);
+    if (y != null) pin(restorePoint({ y, at }));
     else scrollToAnchor(next.anchor, true, terms);
     return;
   }
@@ -499,7 +531,7 @@ async function route({ initial = false, pop = false } = {}) {
 
   const hydrate = initial && view.dataset.prerendered === (next.kind === 'chapter' ? next.ch.id : next.kind);
   view.dataset.prerendered = '';
-  if (next.kind === 'chapter') await showChapter(next.ch, { anchor: next.anchor, terms, y, hydrate });
+  if (next.kind === 'chapter') await showChapter(next.ch, { anchor: next.anchor, terms, y, at, hydrate });
   else if (next.kind === 'home') showHome({ part: next.part, y, hydrate });
   else showMissing(next.id);
 }
@@ -548,7 +580,7 @@ function showMissing(id) {
 
 let renderToken = 0;
 
-async function showChapter(ch, { anchor = '', terms = [], y, hydrate = false }) {
+async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false }) {
   const token = ++renderToken;
   current = { kind: 'chapter', ch, headings: [], saved: 0 };
   marks?.hide();
@@ -609,7 +641,7 @@ async function showChapter(ch, { anchor = '', terms = [], y, hydrate = false }) 
   wireChapter(ch);
 
   let target = null;
-  if (y != null) pin(y);
+  if (y != null) pin(restorePoint({ y, at }));
   else if (anchor || terms.length) target = scrollToAnchor(anchor, false, terms, { focus: !hydrate });
   else showResume(ch);
 
