@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { locate, markAt, cleanMarks, mergeMarks, marksToMarkdown, newId, squash, CONTEXT, MAX_QUOTE } from '../js/lib/marks-core.js';
+import { locate, markAt, cleanMarks, mergeMarks, marksToMarkdown, textFragment, newId, squash, CONTEXT, MAX_QUOTE } from '../js/lib/marks-core.js';
 
 const TEXT = squash(`논문은 세 번 읽는다.  처음에는 제목과 초록만 본다.
 두 번째에는 그림을 본다. 세 번 읽는다는 말은 깊이를 나눈다는 뜻이다.`);
@@ -15,7 +15,9 @@ test('markAt: trims spaces, keeps surroundings, refuses tiny and huge selections
   assert.equal(markAt(TEXT, at, at + 1), null);
   assert.equal(markAt(TEXT, 0, 2).q, '논문');
   assert.equal(markAt(TEXT, 3, 5), null, 'one letter after the trimmed space');
-  assert.deepEqual(markAt('가'.repeat(MAX_QUOTE + 5), 0, MAX_QUOTE + 1), { tooLong: true });
+  const long = markAt('가'.repeat(MAX_QUOTE + 5), 0, MAX_QUOTE + 1);
+  assert.equal(long.tooLong, true, 'too long to mark');
+  assert.equal(long.q.length, MAX_QUOTE + 1, 'but its words are kept, for a link');
 });
 
 test('locate: the same words twice are told apart by what surrounds them', () => {
@@ -78,4 +80,16 @@ test('marksToMarkdown: chapters in order, quotes and multi-line notes', () => {
     md,
     '# 밑줄과 메모\n\n2026.12.02 · 밑줄 2개, 메모 1개\n\n## [05. 논문 읽기](https://x.test/ch05/)\n\n> 세 번 읽는다\n\n첫째\n둘째\n\n> 그림을 본다\n',
   );
+});
+
+test('textFragment: whole words, the characters a fragment reserves escaped, long passages by their ends', () => {
+  const decode = (f) => f.replace('#:~:text=', '').split(',').map(decodeURIComponent);
+  // A selection that starts and ends inside words is widened to the whole words.
+  assert.deepEqual(decode(textFragment({ q: '문 읽기는 연', pre: '그래서 논', suf: '구의 시작' })), ['논문 읽기는 연구의']);
+  // "-", "," and "&" have meanings in a fragment, so they are escaped.
+  const f = textFragment({ q: 'A-B, C&D' });
+  assert.match(f, /^#:~:text=A%2DB%2C%20C%26D$/);
+  // A long passage: its first and last three words.
+  const long = '하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 '.repeat(4).trim();
+  assert.deepEqual(decode(textFragment({ q: long })), ['하나 둘 셋', '여덟 아홉 열']);
 });

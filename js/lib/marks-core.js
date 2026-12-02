@@ -98,15 +98,31 @@ export function locate(text, { q, pre = '', suf = '' }, { near = -1 } = {}) {
   return null;
 }
 
-/** The mark for text[start, end): words, surroundings and position. Null when there is nothing to mark. */
+/**
+ * The mark for text[start, end): words, surroundings and position. Null when
+ * there is nothing to mark; `tooLong` past MAX_QUOTE (still good for a link).
+ */
 export function markAt(text, start, end) {
   let s = start;
   let e = end;
   while (s < e && text[s] === ' ') s++;
   while (e > s && text[e - 1] === ' ') e--;
   if (e - s < 2) return null;
-  if (e - s > MAX_QUOTE) return { tooLong: true };
-  return { q: text.slice(s, e), pre: text.slice(Math.max(0, s - CONTEXT), s), suf: text.slice(e, e + CONTEXT), o: s };
+  const mark = { q: text.slice(s, e), pre: text.slice(Math.max(0, s - CONTEXT), s), suf: text.slice(e, e + CONTEXT), o: s };
+  return e - s > MAX_QUOTE ? { tooLong: true, ...mark } : mark;
+}
+
+/**
+ * A text fragment (#:~:text=...) that makes the browser scroll to a passage
+ * and highlight it. The words are widened to whole words (a fragment matches
+ * whole words only), and a long passage is given by its first and last few.
+ */
+export function textFragment({ q, pre = '', suf = '' }) {
+  const phrase = `${/\S*$/.exec(pre)[0]}${q}${/^\S*/.exec(suf)[0]}`.trim();
+  const enc = (s) => encodeURIComponent(s).replace(/-/g, '%2D');
+  const words = phrase.split(' ');
+  if (phrase.length <= 80 || words.length < 6) return `#:~:text=${enc(phrase)}`;
+  return `#:~:text=${enc(words.slice(0, 3).join(' '))},${enc(words.slice(-3).join(' '))}`;
 }
 
 /**
