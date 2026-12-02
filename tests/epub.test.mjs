@@ -49,10 +49,15 @@ test('zip: entries round-trip, names stay UTF-8, output is the same every time',
 test('toXhtml: void tags closed, attributes quoted, entities and stray characters made safe', () => {
   assert.equal(toXhtml('<p>a<br>b &nbsp;&amp; c & d < e</p>'), '<p>a<br/>b &#160;&amp; c &amp; d &lt; e</p>');
   assert.equal(toXhtml('<input type=checkbox checked disabled>'), '<input type="checkbox" checked="checked" disabled="disabled"/>');
-  assert.equal(toXhtml('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>'), '<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>', 'case kept for SVG');
+  assert.equal(toXhtml('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>'), '<svg viewBox="0 0 1 1" xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>', 'case kept for SVG, namespace added');
   assert.equal(toXhtml('<div><p>open<!-- note --></div>'), '<div><p>open</p></div>', 'an unclosed child is closed with its parent');
   assert.equal(toXhtml('<p>x</p></span>'), '<p>x</p>', 'a stray closing tag is dropped');
-  assert.equal(toXhtml('<a title="a&b \'q\'">t</a>'), '<a title="a&amp;b \'q\'">t</a>');
+  assert.equal(toXhtml('<a title="a&b \'q\'">t</a>'), '<a title="a&amp;b \'q\'">t</a>');  assert.equal(toXhtml('<p title="a > b">x</p>'), '<p title="a &gt; b">x</p>', 'a > inside quotes does not end the tag');
+  assert.equal(toXhtml('<p>a<p>b'), '<p>a</p><p>b</p>', 'implied end tags');
+  assert.equal(toXhtml('<ul><li>a<li>b</ul>'), '<ul><li>a</li><li>b</li></ul>');
+  assert.equal(toXhtml('<P>x</P>'), '<p>x</p>', 'HTML names in lower case');
+  assert.equal(toXhtml('a &ndash; &eacute; &#0; &#xD800;'), 'a &#8211; &#233; &#xFFFD; &#xFFFD;', 'entities XML knows, characters it allows');
+  assert.match(toXhtml('<svg viewBox="0 0 1 1"><linearGradient/></svg>'), /<svg viewBox="0 0 1 1" xmlns="http:\/\/www.w3.org\/2000\/svg"><linearGradient\/><\/svg>/);
 });
 
 test('adaptForEpub: tabs become labelled sections, checkboxes characters, chapter links point inside the book', () => {
@@ -90,6 +95,12 @@ test('the built EPUB: package, every chapter, well-formed XHTML', async () => {
   const math = book.chapters.filter((ch) => byName.get(`OEBPS/${ch.id}.xhtml`).includes('<math'));
   assert.ok(math.length >= 5, 'math as MathML');
   for (const ch of math) assert.match(opf, new RegExp(`id="${ch.id}" href="${ch.id}\\.xhtml" media-type="application/xhtml\\+xml" properties="mathml"`));
+  for (const ch of math) {
+    const doc = byName.get(`OEBPS/${ch.id}.xhtml`);
+    assert.doesNotMatch(doc, /<annotation/, `${ch.id}: no TeX source left for readers without MathML`);
+    assert.match(doc, /<math[^>]* alttext="/, `${ch.id}: TeX kept as alttext`);
+  }
+  assert.doesNotMatch(byName.get('OEBPS/style.css'), /background\s*:/, 'no backgrounds that night modes cannot recolour');
   for (const [name, text] of byName) assert.doesNotMatch(text, /[\u2013\u2014]/, name);
   // Every XML file parses (with Python's XML parser, where available).
   let python = true;

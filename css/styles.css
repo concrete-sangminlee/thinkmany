@@ -1595,6 +1595,8 @@ body.sidebar-collapsed #main {
   #prose > :nth-child(n + 9):not(h2, h3, :has(.katex)) {
     content-visibility: auto;
     contain-intrinsic-size: auto 3.2rem;
+    /* Focus rings, search hits and marks at a block's edge draw a few pixels outside it. */
+    overflow-clip-margin: 8px;
   }
 
   #prose > :is(ul, ol, blockquote, .math):nth-child(n + 9) {

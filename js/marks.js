@@ -11,7 +11,7 @@
  * nodes, so the text, and every other mark's place in it, stays the same.
  */
 import * as store from './lib/store.js';
-import { locate, markAt, newId, marksToMarkdown, textFragment, MAX_NOTE } from './lib/marks-core.js';
+import { locate, markAt, newId, marksToMarkdown, fragmentFromRuns, MAX_NOTE } from './lib/marks-core.js';
 import { html, mount, icon } from './lib/html.js';
 import { chapterHref } from './lib/paths.js';
 
@@ -191,7 +191,7 @@ function fromSelection(root) {
   const end = ix.rawToNorm[rawAt(ix, range.endContainer, range.endOffset)];
   const mark = markAt(ix.text, start, end);
   if (!mark) return null;
-  if (mark.tooLong) return clipped ? null : { ...mark, rects: [...range.getClientRects()].filter((r) => r.width > 0).slice(0, 1) };
+  if (mark.tooLong) return clipped ? null : { ...mark, range, rects: [...range.getClientRects()].filter((r) => r.width > 0).slice(0, 1) };
   // The section it is in, to tell apart the same words in two places.
   let at = '';
   for (const h of root.querySelectorAll('h2[id], h3[id]')) {
@@ -199,7 +199,55 @@ function fromSelection(root) {
     else break;
   }
   const now = Date.now();
-  return { id: newId(), ...mark, at, note: '', t: now, u: now, rects: [...range.getClientRects()].filter((r) => r.width > 0) };
+  return { id: newId(), ...mark, at, note: '', t: now, u: now, range, rects: [...range.getClientRects()].filter((r) => r.width > 0) };
+}
+
+/**
+ * A range's text as runs for a text fragment: a new run at every block edge,
+ * every line of code and every formula (a fragment cannot match across them),
+ * each with the words just before and after it in its own text node.
+ */
+function runsOf(range, root) {
+  const blockOf = (node) => {
+    for (let el = node.parentElement; el && el !== root; el = el.parentElement) {
+      if (!/^(inline|contents|ruby)/.test(getComputedStyle(el).display)) return el;
+    }
+    return root;
+  };
+  const out = [];
+  let cur = null;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (range.comparePoint(n, 0) > 0) break; // past the end
+    if (!range.intersectsNode(n)) continue;
+    if (n.parentElement.closest('.math, .katex, .anchor, button, svg')) {
+      cur = null;
+      continue;
+    }
+    const a = n === range.startContainer ? range.startOffset : 0;
+    const b = n === range.endContainer ? range.endOffset : n.length;
+    const block = blockOf(n);
+    const lines = block.closest('pre') ? n.data.slice(a, b).split('\n') : [n.data.slice(a, b)];
+    lines.forEach((line, k) => {
+      if (k > 0 || !cur || cur.block !== block) {
+        cur = { block, text: '', before: k === 0 ? n.data.slice(0, a).split('\n').at(-1) : '', after: '' };
+        out.push(cur);
+      }
+      cur.text += line;
+      cur.after = k === lines.length - 1 ? n.data.slice(b).split('\n')[0] : '';
+    });
+  }
+  return out;
+}
+
+/** The range a placed mark covers (its first piece to its last). */
+function rangeOfMark(id) {
+  const pieces = document.querySelectorAll(`#prose mark.reader-mark[data-mark="${CSS.escape(id)}"]`);
+  if (!pieces.length) return null;
+  const r = document.createRange();
+  r.setStart(pieces[0], 0);
+  r.setEnd(pieces[pieces.length - 1], pieces[pieces.length - 1].childNodes.length);
+  return r;
 }
 
 /** Open a mark's section (a closed tab or <details>) so it can be seen. */
@@ -339,7 +387,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
 
   /** Store a mark for chapter `chapterId` and say how it went. */
   function save(chapterId, mark, done) {
-    const { rects: _r, ...m } = mark;
+    const { rects: _r, range: _g, ...m } = mark;
     const result = store.saveMark(chapterId, m);
     repaint();
     if (result === 'ok') toast(done);
@@ -370,10 +418,14 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
    * the phone's share sheet (with the words), or else the clipboard.
    */
   async function sharePassage(ch, mark) {
-    const url = `${new URL(chapterHref(ch.id), location.origin).href}${textFragment(mark)}`;
+    const range = mark.range ?? rangeOfMark(mark.id);
+    const root = prose();
+    const fragment = range && root ? fragmentFromRuns(runsOf(range, root)) : '';
+    const url = `${new URL(chapterHref(ch.id), location.origin).href}${fragment}`;
+    const quote = Array.from(mark.q);
     if (navigator.share && coarse.matches) {
       try {
-        await navigator.share({ title: `${ch.title} · 연구 많이 된다`, text: `"${mark.q.length > 200 ? `${mark.q.slice(0, 200)}…` : mark.q}"`, url });
+        await navigator.share({ title: `${ch.title} · 연구 많이 된다`, text: `"${quote.length > 200 ? `${quote.slice(0, 200).join('')}…` : mark.q}"`, url });
         return;
       } catch (err) {
         if (err?.name === 'AbortError') return; // the reader closed the sheet
