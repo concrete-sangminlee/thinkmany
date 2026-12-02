@@ -15,6 +15,7 @@ export const NO_STATE = {
   progress: () => null,
   readCount: () => 0,
   bookmarkCount: () => 0,
+  markCount: () => 0,
 };
 
 const fmtDate = (iso) => (iso ? iso.slice(0, 10).replaceAll('-', '.') : '');
@@ -103,6 +104,7 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
   const resumePr = resume ? state.progress(resume.id) : null;
   const mine = readingStats(book, state);
   const marks = state.bookmarkCount();
+  const lines = state.markCount?.() ?? 0;
 
   return html`
     <section class="hero">
@@ -124,6 +126,7 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
         <div><dt>읽은 장</dt><dd>${mine.done}<small>/ ${mine.total}</small></dd></div>
         ${mine.reading ? html`<div><dt>읽는 중</dt><dd>${mine.reading}</dd></div>` : ''}
         ${marks ? html`<div><dt>북마크</dt><dd>${marks}</dd></div>` : ''}
+        ${lines ? html`<div><dt>밑줄</dt><dd>${lines}</dd></div>` : ''}
         <div><dt>남은 분량</dt><dd>${mine.done === mine.total ? '완독' : fmtDuration(mine.minutesLeft)}</dd></div>
       </dl>`
           : html`<dl class="hero-stats">

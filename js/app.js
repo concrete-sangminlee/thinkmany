@@ -14,6 +14,7 @@ import { enhance, highlightTerms, clearHighlights } from './enhance.js';
 import { initSearch } from './search.js';
 import { initSync } from './sync.js';
 import { initOffline } from './offline.js';
+import { initMarks, reveal, flash } from './marks.js';
 import { mount, icon, html } from './lib/html.js';
 import { setBase, getBase, chapterHref, partHref } from './lib/paths.js';
 import { sidebarView, homeView, chapterView, chapterHead, missingView } from './views.js';
@@ -38,12 +39,14 @@ const readerState = {
   // Only chapters this book has: a history can name chapters since removed.
   readCount: () => book?.chapters.filter((c) => store.getProgress(c.id)?.done).length ?? store.readCount(),
   bookmarkCount: () => book?.chapters.filter((c) => store.isBookmarked(c.id)).length ?? store.bookmarkCount(),
+  markCount: () => marks?.counts().marks ?? 0,
 };
 
 let book;
 let search;
 let sync;
 let offline;
+let marks;
 let current = { kind: null };
 let pendingTerms = [];
 let searchWanted = false;
@@ -101,12 +104,17 @@ function initDisplayMenu() {
     btn.setAttribute('aria-expanded', String(on));
     if (on) sync?.refresh();
     if (on) offline?.refresh();
+    if (on) refreshMarksPanel();
     if (on) menu.querySelector('[aria-pressed="true"]')?.focus();
   };
   btn.addEventListener('click', () => open(menu.hidden));
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('[data-size]');
     if (b) setSize(b.dataset.size);
+    if (e.target.closest('[data-marks="open"]')) {
+      open(false);
+      marks?.openAll();
+    }
   });
   document.addEventListener('click', (e) => {
     if (!menu.hidden && !e.target.closest('.popover-anchor')) open(false);
@@ -222,6 +230,8 @@ function initOutline() {
     const tree = document.querySelector('.toc-inline .toc-tree, .page-toc .toc-tree');
     if (!tree) return;
     holder.replaceChildren(tree.cloneNode(true));
+    const list = marks?.chapterList();
+    if (list) holder.insertAdjacentHTML('beforeend', String(list));
     dialog.showModal();
     const here = holder.querySelector('a[aria-current]') ?? holder.querySelector('a');
     here?.scrollIntoView({ block: 'center' });
@@ -230,7 +240,21 @@ function initOutline() {
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || e.target.closest('a')) dialog.close();
+    const lost = e.target.closest('[data-remove-mark]');
+    if (lost) {
+      marks.removeLost(lost.dataset.removeMark);
+      lost.closest('li').remove();
+      toast('밑줄을 지웠습니다');
+    }
   });
+}
+
+/** The settings menu's line about marks. */
+function refreshMarksPanel() {
+  const c = marks?.counts() ?? { marks: 0, notes: 0 };
+  const text = c.marks ? `밑줄 ${c.marks}개${c.notes ? ` · 메모 ${c.notes}개` : ''}` : '본문에서 문장을 고르면 밑줄을 긋고 메모를 남길 수 있습니다.';
+  $('[data-marks-summary]').textContent = text;
+  $('[data-marks="open"]').disabled = !c.marks;
 }
 
 function onKey(e) {
@@ -487,6 +511,7 @@ async function route({ initial = false, pop = false } = {}) {
 function showHome({ part, y, hydrate }) {
   renderToken++; // a chapter still loading must not land on top of this page
   current = { kind: 'home' };
+  marks?.hide();
   document.title = '연구 많이 된다 · 대학원생 연구 가이드';
   document.body.dataset.view = 'home';
 
@@ -526,6 +551,7 @@ let renderToken = 0;
 async function showChapter(ch, { anchor = '', terms = [], y, hydrate = false }) {
   const token = ++renderToken;
   current = { kind: 'chapter', ch, headings: [], saved: 0 };
+  marks?.hide();
   leftText = '';
   document.body.dataset.view = 'chapter';
   document.title = `${ch.title} · 연구 많이 된다`;
@@ -576,6 +602,7 @@ async function showChapter(ch, { anchor = '', terms = [], y, hydrate = false }) 
 
   const el = $('#prose');
   enhance(el, ch.id);
+  marks?.paint();
   current.headings = [...el.querySelectorAll('h2[id], h3[id]')];
   wireChapter(ch);
 
@@ -615,6 +642,7 @@ function refreshReaderState() {
     refreshChapterHead(current.ch);
     wireChapter(current.ch);
     showResume(current.ch);
+    marks?.paint();
   }
 }
 
@@ -667,11 +695,16 @@ function scrollToAnchor(anchor, animate, terms = [], { focus = true } = {}) {
   const heading = anchor ? prose.querySelector(`#${CSS.escape(anchor)}`) : null;
   const target = terms.length ? (highlightTerms(prose, heading, terms) ?? heading) : heading;
   if (!target) {
-    if (anchor) toast('해당 섹션을 찾지 못해 장의 처음으로 이동했습니다');
+    if (anchor) toast(anchor.startsWith('mark-') ? '본문이 고쳐져 이 밑줄의 자리를 찾지 못했습니다' : '해당 섹션을 찾지 못해 장의 처음으로 이동했습니다');
     scrollTo({ top: 0 });
     return null;
   }
-  const block = target === heading ? 'start' : 'center';
+  const isMark = target.matches('mark.reader-mark');
+  if (isMark) {
+    reveal(target);
+    flash(target);
+  }
+  const block = target === heading && !isMark ? 'start' : 'center';
   if (animate) target.scrollIntoView({ block, behavior: smooth() });
   else pin(target, block);
   if (focus) {
@@ -840,6 +873,14 @@ async function boot() {
   // Reading in another tab: keep the sidebar, home numbers and bookmark button in step.
   store.onExternalChange(onOtherTab);
   offline = initOffline({ book, toast });
+  marks = initMarks({
+    toast,
+    getChapter: () => (current.kind === 'chapter' ? current.ch : null),
+    getBook: () => book,
+    onChange: () => {
+      if (current.kind === 'home') showHome({ hydrate: true, y: scrollY });
+    },
+  });
   await sync.takeFromUrl();
 
   // The router owns scroll positions (saved per history entry in history.state).

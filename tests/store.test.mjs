@@ -38,6 +38,8 @@ test('damaged or foreign stored values read as empty instead of breaking the pag
     'tm:progress': '["x"]',
     'tm:last': '{"a":1}',
     'tm:checks:ch01': '"oops"',
+    'tm:marks:ch01': '{"q":1}',
+    'tm:marks:ch02': JSON.stringify([{ id: 'ok1234', q: '말' }, { id: '../x', q: 'bad id' }, { id: 'noquote' }, null]),
     'tm:size': 'not json',
   });
   const store = await load(ls);
@@ -46,7 +48,9 @@ test('damaged or foreign stored values read as empty instead of breaking the pag
   assert.equal(store.lastChapter(), null);
   assert.deepEqual([...store.getChecks('ch01')], []);
   assert.equal(store.getSize(), 'md');
-  assert.deepEqual(store.summarize(), { done: 0, reading: 0, bookmarks: 0, checks: 0 });
+  assert.deepEqual(store.getMarks('ch01'), []);
+  assert.deepEqual(store.getMarks('ch02').map((m) => m.id), ['ok1234'], 'only well-formed marks survive');
+  assert.deepEqual(store.summarize(), { done: 0, reading: 0, bookmarks: 0, checks: 0, marks: 1, notes: 0 });
 
   const odd = await load(storage({ 'tm:migrated': '1', 'tm:progress': JSON.stringify({ ch01: { p: 'lots', done: 'yes' }, '../x': { p: 1 }, ch02: null }) }));
   assert.deepEqual(odd.getProgress('ch01'), { p: 0, at: '', done: false, t: 0 }, 'only a real true marks a chapter done');
@@ -105,4 +109,22 @@ test('progress keeps the furthest point and marks a chapter done near its end', 
   assert.equal(store.lastChapter(), 'ch04');
   store.resetProgress('ch04');
   assert.equal(store.getProgress('ch04'), null);
+});
+
+test('marks: add, edit, remove, listed per chapter, and gone from storage when the last goes', async () => {
+  const ls = storage({ 'tm:migrated': '1' });
+  const store = await load(ls);
+  const m = { id: 'aaaa1111', q: '첫 문장', pre: '', suf: '', at: 'intro', o: 40, note: '', t: 1 };
+  store.saveMark('ch05', m);
+  store.saveMark('ch05', { id: 'bbbb2222', q: '앞 문장', o: 10, t: 2 });
+  store.saveMark('ch07', { id: 'cccc3333', q: '다른 장', o: 0, t: 3 });
+  assert.deepEqual(store.getMarks('ch05').map((x) => x.id), ['bbbb2222', 'aaaa1111'], 'in reading order');
+  store.saveMark('ch05', { ...m, note: '생각' });
+  assert.equal(store.getMarks('ch05').length, 2, 'saving the same id replaces it');
+  assert.equal(store.getMarks('ch05').find((x) => x.id === 'aaaa1111').note, '생각');
+  assert.deepEqual(Object.keys(store.allMarks()).sort(), ['ch05', 'ch07']);
+  assert.deepEqual(store.summarize(), { done: 0, reading: 0, bookmarks: 0, checks: 0, marks: 3, notes: 1 });
+  store.removeMark('ch07', 'cccc3333');
+  assert.equal(ls.mem.has('tm:marks:ch07'), false);
+  assert.ok(store.exportData().marks.ch05.length === 2 && !store.exportData().marks.ch07);
 });
