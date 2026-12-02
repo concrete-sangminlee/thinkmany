@@ -22,6 +22,7 @@ const SKIP = '.anchor, .katex-mathml, button, svg, script, style';
 const isSpace = (c) =>
   (c >= 9 && c <= 13) || c === 32 || c === 0xa0 || c === 0x1680 || (c >= 0x2000 && c <= 0x200a) || c === 0x2028 || c === 0x2029 || c === 0x202f || c === 0x205f || c === 0x3000 || c === 0xfeff;
 const coarse = matchMedia('(pointer: coarse)');
+const TOO_LONG = '한 번에 1,000자까지 밑줄을 그을 수 있습니다';
 
 /* ------------------------------------------------------------------ */
 /* The chapter's text and the DOM                                      */
@@ -112,7 +113,7 @@ function wrap(ix, rs, re, m) {
     const [k, a, b] = pieces[i];
     const n = nodes[k];
     if (!n.data.slice(a, b).trim()) continue; // the space between two blocks
-    if (n.parentElement.closest('.katex')) continue; // KaTeX positions its own spans
+    if (n.parentElement.closest('.math, .katex')) continue; // KaTeX positions its own spans (and replaces TeX source)
     if (b < n.length) {
       nodes.splice(k + 1, 0, n.splitText(b));
       starts.splice(k + 1, 0, starts[k] + b);
@@ -138,7 +139,7 @@ function wrap(ix, rs, re, m) {
   return first;
 }
 
-function unpaint(root) {
+export function unpaint(root) {
   const marks = root.querySelectorAll('mark.reader-mark');
   if (!marks.length) return;
   for (const el of marks) el.replaceWith(...el.childNodes);
@@ -172,17 +173,25 @@ export function paintMarks(root, chapterId) {
   return lost;
 }
 
-/** The current selection as a new mark for this chapter, or null. */
+/**
+ * The current selection as a new mark for this chapter, or null. A selection
+ * that runs past the chapter's text (a triple click on its last paragraph, a
+ * drag from the title) is cut to the part inside it.
+ */
 function fromSelection(root) {
   const sel = getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
-  const range = sel.getRangeAt(0);
-  if (!root.contains(range.commonAncestorContainer)) return null;
+  const range = sel.getRangeAt(0).cloneRange();
+  if (!range.intersectsNode(root)) return null;
+  const clipped = !root.contains(range.startContainer) || !root.contains(range.endContainer);
+  if (!root.contains(range.startContainer)) range.setStart(root, 0);
+  if (!root.contains(range.endContainer)) range.setEnd(root, root.childNodes.length);
   const ix = textIndex(root);
   const start = ix.rawToNorm[rawAt(ix, range.startContainer, range.startOffset)];
   const end = ix.rawToNorm[rawAt(ix, range.endContainer, range.endOffset)];
   const mark = markAt(ix.text, start, end);
-  if (!mark || mark.tooLong) return mark;
+  if (!mark) return null;
+  if (mark.tooLong) return clipped ? null : { tooLong: true, rects: [...range.getClientRects()].filter((r) => r.width > 0).slice(0, 1) };
   // The section it is in, to tell apart the same words in two places.
   let at = '';
   for (const h of root.querySelectorAll('h2[id], h3[id]')) {
@@ -268,13 +277,19 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
 
   function showSelectBar() {
     mode = 'select';
-    bar.setAttribute('role', 'toolbar');
-    bar.setAttribute('aria-label', '고른 글');
-    mount(
-      bar,
-      html`<button type="button" data-act="mark">${icon('highlight')}<span>밑줄</span><kbd>H</kbd></button>
-        <button type="button" data-act="note">${icon('note')}<span>메모</span><kbd>N</kbd></button>`,
-    );
+    if (pending.tooLong) {
+      bar.setAttribute('role', 'status');
+      bar.removeAttribute('aria-label');
+      mount(bar, html`<p class="mark-note">${TOO_LONG}</p>`);
+    } else {
+      bar.setAttribute('role', 'toolbar');
+      bar.setAttribute('aria-label', '고른 글');
+      mount(
+        bar,
+        html`<button type="button" data-act="mark">${icon('highlight')}<span>밑줄</span><kbd>H</kbd></button>
+          <button type="button" data-act="note">${icon('note')}<span>메모</span><kbd>N</kbd></button>`,
+      );
+    }
     place(pending.rects);
   }
 
@@ -303,40 +318,43 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   function repaint() {
     const root = prose();
     const ch = getChapter();
+    // A mark the reader was taken to keeps focus (and its glow) when marks are drawn again.
+    const was = document.activeElement?.closest?.('#prose mark.reader-mark');
+    const flashing = was?.classList.contains('is-flash');
     if (root && ch) lost = paintMarks(root, ch.id);
+    const now = was && !was.isConnected ? document.getElementById(`mark-${was.dataset.mark}`) : null;
+    if (now) {
+      now.focus({ preventScroll: true });
+      if (flashing) flash(now);
+    }
     onChange();
   }
 
-  function add(mark) {
-    const ch = getChapter();
-    if (!ch) return;
+  /** Store a mark for chapter `chapterId` and say how it went. */
+  function save(chapterId, mark, done) {
     const { rects: _r, ...m } = mark;
-    store.saveMark(ch.id, m);
-    getSelection()?.removeAllRanges();
-    hide();
+    const result = store.saveMark(chapterId, m);
     repaint();
-    return m;
+    if (result === 'ok') toast(done);
+    else if (result === 'full') toast('이 장에는 밑줄을 더 그을 수 없습니다 (500개까지)');
+    else toast('브라우저 저장 공간을 쓸 수 없어 저장하지 못했습니다');
   }
 
   /** Mark the current selection: { note: true } asks for a note first. */
   function markSelection({ note = false } = {}) {
+    const ch = getChapter();
     const root = prose();
-    const mark = pending ?? (root && fromSelection(root));
-    if (!mark) return false;
+    const mark = pending ?? (root && ch && fromSelection(root));
+    if (!mark || !ch) return false;
     if (mark.tooLong) {
-      toast('한 번에 1,000자까지 밑줄을 그을 수 있습니다');
+      toast(TOO_LONG);
       return true;
     }
-    if (!note) {
-      add(mark);
-      toast('밑줄을 그었습니다');
-      return true;
-    }
+    getSelection()?.removeAllRanges();
     hide();
-    editNote(mark.q, '', (text) => {
-      add({ ...mark, note: text });
-      toast(text ? '메모를 남겼습니다' : '밑줄을 그었습니다');
-    });
+    // The chapter is fixed now: the reader may go elsewhere while writing the note.
+    if (!note) save(ch.id, mark, '밑줄을 그었습니다');
+    else editNote(mark.q, '', (text) => save(ch.id, { ...mark, note: text }, text ? '메모를 남겼습니다' : '밑줄을 그었습니다'));
     return true;
   }
 
@@ -361,7 +379,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     );
     document.body.append(dialog);
     const text = dialog.querySelector('textarea');
-    const save = () => {
+    const submit = () => {
       onSave(text.value.trim().slice(0, MAX_NOTE));
       dialog.close();
     };
@@ -369,14 +387,18 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       dialog.remove();
       returnTo?.isConnected && returnTo.focus({ preventScroll: true });
     });
+    // The backdrop closes it only when pressed there too: a drag that selects
+    // text in the note and ends outside must not throw the note away.
+    let downOnBackdrop = false;
+    dialog.addEventListener('pointerdown', (e) => (downOnBackdrop = e.target === dialog));
     dialog.addEventListener('click', (e) => {
-      if (e.target === dialog || e.target.closest('[data-cancel]')) dialog.close();
-      if (e.target.closest('[data-save]')) save();
+      if ((e.target === dialog && downOnBackdrop) || e.target.closest('[data-cancel]')) dialog.close();
+      if (e.target.closest('[data-save]')) submit();
     });
     text.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        save();
+        submit();
       }
     });
     dialog.showModal();
@@ -400,20 +422,11 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       hide();
       if (!m) return;
       if (b.dataset.act === 'remove') {
-        store.removeMark(ch.id, id);
+        const okay = store.removeMark(ch.id, id);
         repaint();
-        toast('밑줄을 지웠습니다');
+        toast(okay ? '밑줄을 지웠습니다' : '브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
       } else {
-        editNote(
-          m.q,
-          m.note,
-          (text) => {
-            store.saveMark(ch.id, { ...m, note: text });
-            repaint();
-            toast(text ? '메모를 저장했습니다' : '메모를 지웠습니다');
-          },
-          back,
-        );
+        editNote(m.q, m.note, (text) => save(ch.id, { ...m, note: text }, text ? '메모를 저장했습니다' : '메모를 지웠습니다'), back);
       }
     }
   });
@@ -431,15 +444,14 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   const check = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (pressed || mode === 'mark') return;
+      if (pressed) return;
+      const selected = getSelection()?.isCollapsed === false;
+      if (mode === 'mark' && !selected) return; // the bar of a clicked mark stays
       const root = prose();
       const ch = getChapter();
-      pending = root && ch ? fromSelection(root) : null;
-      if (pending && !pending.tooLong) showSelectBar();
-      else if (mode === 'select' || pending?.tooLong) {
-        bar.hidden = true;
-        mode = null;
-      }
+      pending = selected && root && ch ? fromSelection(root) : null;
+      if (pending) showSelectBar();
+      else if (mode) hide();
     }, 160);
   };
   document.addEventListener('selectionchange', check);
@@ -461,6 +473,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   });
   document.addEventListener('keydown', (e) => {
     if (e.isComposing || e.defaultPrevented) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])') || document.querySelector('dialog[open]')) return;
     const el = e.target.closest?.('#prose mark.reader-mark');
     if (el && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
@@ -474,6 +487,10 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
         markSelection({ note: e.code === 'KeyN' });
       }
     }
+  });
+  // Focus gone to a field or a dialog (search, say): the bar no longer applies.
+  document.addEventListener('focusin', (e) => {
+    if (mode === 'select' && !bar.contains(e.target) && !e.target.closest?.('#prose')) hide();
   });
   // A narrower or wider page moves the words: the bar would point at the wrong place.
   let width = innerWidth;
@@ -516,7 +533,10 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   }
 
   function counts() {
-    const all = Object.values(store.allMarks());
+    const book = getBook();
+    const all = Object.entries(store.allMarks())
+      .filter(([id]) => !book || book.chapter(id))
+      .map(([, list]) => list);
     return { marks: all.reduce((n, l) => n + l.length, 0), notes: all.reduce((n, l) => n + l.filter((m) => m.note).length, 0), chapters: all.length };
   }
 
@@ -587,12 +607,12 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       const rm = e.target.closest('[data-remove]');
       if (rm) {
         const [chId, id] = rm.dataset.remove.split(':');
-        store.removeMark(chId, id);
+        const okay = store.removeMark(chId, id);
         if (getChapter()?.id === chId) repaint();
         else onChange();
         render();
         (dialog.querySelector('[data-remove]') ?? dialog.querySelector('[data-close]')).focus();
-        toast('밑줄을 지웠습니다');
+        toast(okay ? '밑줄을 지웠습니다' : '브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
         return;
       }
       const md = e.target.closest('[data-md]');
@@ -622,6 +642,13 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     paint() {
       hide();
       repaint();
+    },
+    /** Draw them again where they are (the page's words changed: math rendered, search hits added). */
+    refresh: repaint,
+    /** Take them off the page for a moment (see refresh). */
+    clear() {
+      const root = prose();
+      if (root) unpaint(root);
     },
     hide,
     chapterList,

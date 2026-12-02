@@ -43,14 +43,18 @@ export function cleanMark(m) {
   };
 }
 
-/** A chapter's marks, checked, one per id, in reading order. */
+/**
+ * A chapter's marks, checked, one per id, in reading order. Nothing is cut:
+ * MAX_PER_CHAPTER only stops a reader adding more (store.saveMark), so a
+ * merge never drops marks.
+ */
 export function cleanMarks(list) {
   const seen = new Map();
   for (const m of Array.isArray(list) ? list : []) {
     const c = cleanMark(m);
     if (c && (!seen.has(c.id) || c.u > seen.get(c.id).u)) seen.set(c.id, c);
   }
-  return [...seen.values()].sort((a, b) => a.o - b.o || a.t - b.t).slice(0, MAX_PER_CHAPTER);
+  return [...seen.values()].sort((a, b) => a.o - b.o || a.t - b.t);
 }
 
 /** Two devices' marks for one chapter together: every mark kept, the later edit of each. */

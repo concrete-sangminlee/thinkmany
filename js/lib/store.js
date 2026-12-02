@@ -23,19 +23,22 @@ function read(key, fallback) {
   }
 }
 
+/** Store a value; false when storage is full or unavailable (reading goes on in memory). */
 function write(key, value) {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    return true;
   } catch {
-    /* storage full or unavailable: keep working in memory */
+    return false;
   }
 }
 
 function remove(key) {
   try {
     localStorage.removeItem(PREFIX + key);
+    return true;
   } catch {
-    /* unavailable */
+    return false;
   }
 }
 
@@ -177,18 +180,22 @@ export const setChecks = (id, set) => write(`checks:${id}`, [...set]);
 // Read fresh every time: another tab may have marked the same chapter.
 export const getMarks = (id) => cleanMarks(read(`marks:${id}`, []));
 
-function setMarks(id, list) {
-  if (list.length) write(`marks:${id}`, list.slice(0, MAX_PER_CHAPTER));
-  else remove(`marks:${id}`);
-}
+const setMarks = (id, list) => (list.length ? write(`marks:${id}`, list) : remove(`marks:${id}`));
 
-/** Add a mark, or replace the one with the same id. */
+/**
+ * Add a mark, or replace the one with the same id. Returns 'ok', 'full' (the
+ * chapter already has MAX_PER_CHAPTER marks: a new one is refused, never an old
+ * one dropped) or 'failed' (storage is full or blocked).
+ */
 export function saveMark(id, mark) {
-  setMarks(id, cleanMarks([...getMarks(id).filter((m) => m.id !== mark.id), { ...mark, u: Date.now() }]));
+  const all = getMarks(id);
+  const others = all.filter((m) => m.id !== mark.id);
+  if (others.length === all.length && all.length >= MAX_PER_CHAPTER) return 'full';
+  return setMarks(id, cleanMarks([...others, { ...mark, u: Date.now() }])) ? 'ok' : 'failed';
 }
 
 export function removeMark(id, markId) {
-  setMarks(id, getMarks(id).filter((m) => m.id !== markId));
+  return setMarks(id, getMarks(id).filter((m) => m.id !== markId));
 }
 
 /** { chapterId: [marks] } for every chapter with marks. */

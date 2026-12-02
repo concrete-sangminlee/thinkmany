@@ -55,6 +55,9 @@ test('cleanMarks: drops damaged marks, keeps one per id (the later edit), sorts 
   assert.deepEqual(list.map((m) => [m.id, m.note]), [['aaaa1111', '새'], ['bbbb2222', '']]);
   assert.equal(cleanMarks({ not: 'a list' }).length, 0);
   assert.equal(mergeMarks([{ id: 'aaaa1111', q: 'a', u: 5, note: 'mine' }], [{ id: 'aaaa1111', q: 'a', u: 3, note: 'theirs' }])[0].note, 'mine');
+  // A merge keeps every mark, however many (the per-chapter limit only stops adding).
+  const lots = (prefix, n) => Array.from({ length: n }, (_, i) => ({ id: `${prefix}${String(i).padStart(5, '0')}`, q: 'x', o: i }));
+  assert.equal(mergeMarks(lots('a', 400), lots('b', 400)).length, 800);
 });
 
 test('newId: 10 characters a stored mark accepts', () => {

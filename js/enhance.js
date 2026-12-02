@@ -10,9 +10,16 @@ import { chapterHref } from './lib/paths.js';
 
 const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs';
 
-/** Upgrade rendered markdown inside `root` for chapter `chapterId`. */
+const mathDone = new WeakMap();
+
+/**
+ * Upgrade rendered markdown inside `root` for chapter `chapterId`. When the
+ * browser has math to render, returns a promise that settles once it is on
+ * the page (the page's words change then: TeX source becomes KaTeX output);
+ * otherwise null.
+ */
 export function enhance(root, chapterId) {
-  if (root.dataset.enhanced === chapterId) return;
+  if (root.dataset.enhanced === chapterId) return mathDone.get(root) ?? null;
   root.dataset.enhanced = chapterId;
   anchors(root, chapterId);
   tables(root);
@@ -24,8 +31,10 @@ export function enhance(root, chapterId) {
     img.loading = 'lazy';
     img.decoding = 'async';
   }
-  if (root.querySelector('.math')) math(root);
+  const done = root.querySelector('.math:not([data-rendered])') ? math(root) : null;
+  mathDone.set(root, done);
   if (root.querySelector('code.language-mermaid')) mermaid(root);
+  return done;
 }
 
 function anchors(root, chapterId) {
@@ -313,6 +322,7 @@ export function highlightTerms(root, heading, terms) {
 }
 
 export function clearHighlights(root) {
-  for (const mark of root.querySelectorAll('mark.search-hit')) mark.replaceWith(mark.textContent);
+  // Children, not text: a reader's mark may sit inside a search hit.
+  for (const mark of root.querySelectorAll('mark.search-hit')) mark.replaceWith(...mark.childNodes);
   root.normalize();
 }
