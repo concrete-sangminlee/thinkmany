@@ -1610,6 +1610,12 @@ body.sidebar-collapsed #main {
   }
 }
 
+/* A passage a shared link pointed at (#:~:text=...): lit like a search hit. */
+::target-text {
+  background: var(--mark);
+  color: inherit;
+}
+
 /* Reader marks (js/marks.js): green, so they never look like a search hit,
    and without padding, so marking a passage never moves its words. */
 .prose mark.reader-mark {

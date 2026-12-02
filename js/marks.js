@@ -11,7 +11,7 @@
  * nodes, so the text, and every other mark's place in it, stays the same.
  */
 import * as store from './lib/store.js';
-import { locate, markAt, newId, marksToMarkdown, MAX_NOTE } from './lib/marks-core.js';
+import { locate, markAt, newId, marksToMarkdown, textFragment, MAX_NOTE } from './lib/marks-core.js';
 import { html, mount, icon } from './lib/html.js';
 import { chapterHref } from './lib/paths.js';
 
@@ -191,7 +191,7 @@ function fromSelection(root) {
   const end = ix.rawToNorm[rawAt(ix, range.endContainer, range.endOffset)];
   const mark = markAt(ix.text, start, end);
   if (!mark) return null;
-  if (mark.tooLong) return clipped ? null : { tooLong: true, rects: [...range.getClientRects()].filter((r) => r.width > 0).slice(0, 1) };
+  if (mark.tooLong) return clipped ? null : { ...mark, rects: [...range.getClientRects()].filter((r) => r.width > 0).slice(0, 1) };
   // The section it is in, to tell apart the same words in two places.
   let at = '';
   for (const h of root.querySelectorAll('h2[id], h3[id]')) {
@@ -278,16 +278,22 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   function showSelectBar() {
     mode = 'select';
     if (pending.tooLong) {
-      bar.setAttribute('role', 'status');
-      bar.removeAttribute('aria-label');
-      mount(bar, html`<p class="mark-note">${TOO_LONG}</p>`);
+      // Too long to mark, not to share.
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', '고른 글');
+      mount(
+        bar,
+        html`<p class="mark-note">${TOO_LONG}</p>
+          <div class="mark-bar-actions"><button type="button" data-act="link" aria-label="이 대목 링크 복사">${icon('link')}<span>링크</span></button></div>`,
+      );
     } else {
       bar.setAttribute('role', 'toolbar');
       bar.setAttribute('aria-label', '고른 글');
       mount(
         bar,
         html`<button type="button" data-act="mark">${icon('highlight')}<span>밑줄</span><kbd>H</kbd></button>
-          <button type="button" data-act="note">${icon('note')}<span>메모</span><kbd>N</kbd></button>`,
+          <button type="button" data-act="note">${icon('note')}<span>메모</span><kbd>N</kbd></button>
+          <button type="button" data-act="link" aria-label="이 대목 링크 복사">${icon('link')}<span>링크</span></button>`,
       );
     }
     place(pending.rects);
@@ -307,6 +313,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       html`${m.note ? html`<p class="mark-note">${m.note}</p>` : ''}
         <div class="mark-bar-actions">
           <button type="button" data-act="edit">${icon('note')}<span>${m.note ? '메모 고치기' : '메모 쓰기'}</span></button>
+          <button type="button" data-act="link" aria-label="이 대목 링크 복사">${icon('link')}<span>링크</span></button>
           <button type="button" data-act="remove">${icon('x')}<span>밑줄 지우기</span></button>
         </div>`,
     );
@@ -356,6 +363,28 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     if (!note) save(ch.id, mark, '밑줄을 그었습니다');
     else editNote(mark.q, '', (text) => save(ch.id, { ...mark, note: text }, text ? '메모를 남겼습니다' : '밑줄을 그었습니다'));
     return true;
+  }
+
+  /**
+   * A link that opens the chapter at this passage, highlighted by the browser:
+   * the phone's share sheet (with the words), or else the clipboard.
+   */
+  async function sharePassage(ch, mark) {
+    const url = `${new URL(chapterHref(ch.id), location.origin).href}${textFragment(mark)}`;
+    if (navigator.share && coarse.matches) {
+      try {
+        await navigator.share({ title: `${ch.title} · 연구 많이 된다`, text: `"${mark.q.length > 200 ? `${mark.q.slice(0, 200)}…` : mark.q}"`, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return; // the reader closed the sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('이 대목으로 가는 링크를 복사했습니다');
+    } catch {
+      prompt('이 링크를 복사하세요', url);
+    }
   }
 
   /** Ask for a note on `quote`; onSave(text) unless cancelled. */
@@ -415,13 +444,18 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     const ch = getChapter();
     if (b.dataset.act === 'mark') markSelection();
     else if (b.dataset.act === 'note') markSelection({ note: true });
-    else if (ch && shown) {
+    else if (b.dataset.act === 'link' && mode === 'select') {
+      if (ch && pending) sharePassage(ch, pending);
+      getSelection()?.removeAllRanges();
+      hide();
+    } else if (ch && shown) {
       const id = shown.dataset.mark;
       const m = store.getMarks(ch.id).find((x) => x.id === id);
       const back = shown;
       hide();
       if (!m) return;
-      if (b.dataset.act === 'remove') {
+      if (b.dataset.act === 'link') sharePassage(ch, m);
+      else if (b.dataset.act === 'remove') {
         const okay = store.removeMark(ch.id, id);
         repaint();
         toast(okay ? '밑줄을 지웠습니다' : '브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
