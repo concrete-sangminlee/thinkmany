@@ -1,10 +1,10 @@
 /**
- * Moving reading history (progress, bookmarks, checklist ticks) between
+ * Moving reading history (progress, bookmarks, checklist ticks, marks and notes) between
  * devices: as a link (…/thinkmany/#import=…) or as a JSON file. Importing
  * always merges into this device's history after the reader confirms.
  */
 import * as store from './lib/store.js';
-import { pack, unpack } from './lib/sync-codec.js';
+import { pack, unpack, MAX_PACKED } from './lib/sync-codec.js';
 import { html, mount, icon } from './lib/html.js';
 
 const HASH = '#import=';
@@ -14,7 +14,14 @@ export function initSync({ root, toast, onImported, isKnown }) {
   const fileInput = panel?.querySelector('[data-sync-file]');
 
   function describe(s) {
-    const parts = [s.done && `완독 ${s.done}장`, s.reading && `읽는 중 ${s.reading}장`, s.bookmarks && `북마크 ${s.bookmarks}개`, s.checks && `체크 ${s.checks}개`].filter(Boolean);
+    const parts = [
+      s.done && `완독 ${s.done}장`,
+      s.reading && `읽는 중 ${s.reading}장`,
+      s.bookmarks && `북마크 ${s.bookmarks}개`,
+      s.checks && `체크 ${s.checks}개`,
+      s.marks && `밑줄 ${s.marks}개`,
+      s.notes && `메모 ${s.notes}개`,
+    ].filter(Boolean);
     return parts.length ? parts.join(' · ') : '';
   }
 
@@ -26,7 +33,12 @@ export function initSync({ root, toast, onImported, isKnown }) {
   }
 
   async function shareLink() {
-    const url = `${new URL(root.pathname, location.origin).href}${HASH}${await pack(store.exportData())}`;
+    const packed = await pack(store.exportData());
+    if (packed.length > MAX_PACKED) {
+      toast('기록이 커서 링크에 다 담기지 않습니다. 파일로 저장해 옮겨 주세요');
+      return;
+    }
+    const url = `${new URL(root.pathname, location.origin).href}${HASH}${packed}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
         await navigator.share({ title: '연구 많이 된다 읽기 기록', url });

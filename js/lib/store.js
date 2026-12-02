@@ -8,6 +8,8 @@
  * tab. Stored values are checked on the way in: a damaged or foreign value is
  * treated as empty, never thrown.
  */
+import { cleanMarks, mergeMarks, MAX_PER_CHAPTER } from './marks-core.js';
+
 const PREFIX = 'tm:';
 const validId = (id) => typeof id === 'string' && /^[a-z0-9][a-z0-9-]{0,40}$/.test(id);
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -27,6 +29,28 @@ function write(key, value) {
   } catch {
     /* storage full or unavailable: keep working in memory */
   }
+}
+
+function remove(key) {
+  try {
+    localStorage.removeItem(PREFIX + key);
+  } catch {
+    /* unavailable */
+  }
+}
+
+/** Every stored key under `prefix` ("checks:"), as the chapter ids after it. */
+function idsUnder(prefix) {
+  const ids = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PREFIX + prefix)) ids.push(k.slice(PREFIX.length + prefix.length));
+    }
+  } catch {
+    /* storage unavailable */
+  }
+  return ids.filter(validId);
 }
 
 /* One-time migration from the pre-2026-11 keys. */
@@ -149,10 +173,38 @@ const cleanChecks = (v) => new Set(Array.isArray(v) ? v.filter((i) => Number.isI
 export const getChecks = (id) => cleanChecks(read(`checks:${id}`, []));
 export const setChecks = (id, set) => write(`checks:${id}`, [...set]);
 
+/* ---------- marks: highlights and notes (see marks-core.js) ---------- */
+// Read fresh every time: another tab may have marked the same chapter.
+export const getMarks = (id) => cleanMarks(read(`marks:${id}`, []));
+
+function setMarks(id, list) {
+  if (list.length) write(`marks:${id}`, list.slice(0, MAX_PER_CHAPTER));
+  else remove(`marks:${id}`);
+}
+
+/** Add a mark, or replace the one with the same id. */
+export function saveMark(id, mark) {
+  setMarks(id, cleanMarks([...getMarks(id).filter((m) => m.id !== mark.id), { ...mark, u: Date.now() }]));
+}
+
+export function removeMark(id, markId) {
+  setMarks(id, getMarks(id).filter((m) => m.id !== markId));
+}
+
+/** { chapterId: [marks] } for every chapter with marks. */
+export function allMarks() {
+  const out = {};
+  for (const id of idsUnder('marks:')) {
+    const list = getMarks(id);
+    if (list.length) out[id] = list;
+  }
+  return out;
+}
+
 /* ---------- changes made in another tab ---------- */
 const listeners = new Set();
 
-/** Call fn when another tab changes bookmarks, progress or checklists. Returns an unsubscribe function. */
+/** Call fn(key) when another tab changes bookmarks, progress, checklists or marks. Returns an unsubscribe function. */
 export function onExternalChange(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -172,17 +224,9 @@ const CHECKS = 'checks:';
 
 function allChecks() {
   const out = {};
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k?.startsWith(PREFIX + CHECKS)) {
-        const id = k.slice(PREFIX.length + CHECKS.length);
-        const list = [...getChecks(id)];
-        if (validId(id) && list.length) out[id] = list;
-      }
-    }
-  } catch {
-    /* storage unavailable */
+  for (const id of idsUnder(CHECKS)) {
+    const list = [...getChecks(id)];
+    if (list.length) out[id] = list;
   }
   return out;
 }
@@ -192,11 +236,11 @@ export const isHistory = (data) => isObject(data) && data.app === 'thinkmany' &&
 
 /** This device's reading history, as moved by a link or a file. */
 export function exportData() {
-  return { app: 'thinkmany', v: 1, exportedAt: new Date().toISOString(), bookmarks: [...bookmarks], progress, checks: allChecks(), last: read('last', null) };
+  return { app: 'thinkmany', v: 1, exportedAt: new Date().toISOString(), bookmarks: [...bookmarks], progress, checks: allChecks(), marks: allMarks(), last: read('last', null) };
 }
 
 /**
- * Counts in a history: chapters done and in progress, bookmarks, ticks.
+ * Counts in a history: chapters done and in progress, bookmarks, ticks, marks and notes.
  * `isKnown(id)` limits it to chapters the book has (a history may name
  * chapters since removed, or come from somewhere else).
  */
@@ -210,12 +254,19 @@ export function summarize(data = exportData(), { isKnown = validId } = {}) {
     checks: Object.entries(isObject(data.checks) ? data.checks : {})
       .filter(([id]) => known(id))
       .reduce((n, [, list]) => n + (Array.isArray(list) ? list.filter((i) => Number.isInteger(i) && i >= 0 && i < 1000).length : 0), 0),
+    ...markCounts(Object.entries(isObject(data.marks) ? data.marks : {}).filter(([id]) => known(id))),
   };
+}
+
+function markCounts(entries) {
+  const lists = entries.map(([, list]) => cleanMarks(list));
+  return { marks: lists.reduce((n, l) => n + l.length, 0), notes: lists.reduce((n, l) => n + l.filter((m) => m.note).length, 0) };
 }
 
 /**
  * Merge another device's history into this one; nothing here is lost.
- * Bookmarks and checklist ticks are united, progress keeps the furthest point
+ * Bookmarks, checklist ticks and marks are united (a note keeps its later
+ * edit), progress keeps the furthest point
  * read, and the "where I was" heading comes from whichever side read last.
  */
 export function importData(data, { isKnown = validId } = {}) {
@@ -247,6 +298,9 @@ export function importData(data, { isKnown = validId } = {}) {
     const set = getChecks(id);
     for (const i of list) if (Number.isInteger(i) && i >= 0 && i < 1000) set.add(i);
     setChecks(id, set);
+  }
+  for (const [id, list] of Object.entries(isObject(data.marks) ? data.marks : {})) {
+    if (known(id) && Array.isArray(list)) setMarks(id, mergeMarks(getMarks(id), list));
   }
   if (!read('last', null) && known(data.last)) write('last', data.last);
   return summarize(exportData(), { isKnown });

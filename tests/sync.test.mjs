@@ -15,6 +15,7 @@ globalThis.localStorage = {
 mem.set('tm:migrated', '1');
 mem.set('tm:bookmarks', JSON.stringify(['ch10']));
 mem.set('tm:progress', JSON.stringify({ ch02: { p: 0.7, at: 'old', done: false, t: 500 } }));
+mem.set('tm:marks:ch03', JSON.stringify([{ id: 'local0001', q: '이 기기의 밑줄', o: 5, t: 5, u: 5 }, { id: 'both00001', q: '양쪽 밑줄', note: '옛 메모', o: 1, t: 1, u: 1 }]));
 
 const store = await import('../js/lib/store.js');
 const { pack, unpack } = await import('../js/lib/sync-codec.js');
@@ -29,6 +30,10 @@ const other = {
     'bad id': { p: 1, done: true, t: 1 },
   },
   checks: { ch03: [0, 2, -1, 'x'] },
+  marks: {
+    ch03: [{ id: 'both00001', q: '양쪽 밑줄', note: '새 메모', o: 1, t: 1, u: 9 }, { id: 'there0001', q: '저 기기의 밑줄', o: 9, t: 9, u: 9 }, { id: 'bad id', q: 'x' }],
+    'bad id': [{ id: 'evil00001', q: 'x' }],
+  },
   last: 'ch02',
 };
 
@@ -40,7 +45,7 @@ test('a history link round-trips through compression', async () => {
 
 test('importing merges without losing local history', () => {
   const after = store.importData(other);
-  assert.deepEqual(after, { done: 1, reading: 1, bookmarks: 2, checks: 2 });
+  assert.deepEqual(after, { done: 1, reading: 1, bookmarks: 2, checks: 2, marks: 3, notes: 1 });
   assert.ok(store.isBookmarked('ch05') && store.isBookmarked('ch10'));
   assert.ok(!store.isBookmarked('../evil'));
   assert.equal(store.getProgress('ch02').p, 0.7, 'furthest point is kept');
@@ -48,12 +53,15 @@ test('importing merges without losing local history', () => {
   assert.equal(store.getProgress('ch01').done, true);
   assert.equal(store.getProgress('bad id'), null, 'invalid ids are ignored');
   assert.deepEqual([...store.getChecks('ch03')].sort(), [0, 2]);
+  const marks = store.getMarks('ch03');
+  assert.deepEqual(marks.map((m) => m.id), ['both00001', 'local0001', 'there0001'], 'marks from both devices, in reading order');
+  assert.equal(marks[0].note, '새 메모', 'the later edit of a note wins');
 });
 
 test('importing is idempotent and rejects foreign data', () => {
-  const before = JSON.stringify(store.exportData().progress);
+  const before = JSON.stringify([store.exportData().progress, store.exportData().marks]);
   store.importData(other);
-  assert.equal(JSON.stringify(store.exportData().progress), before);
+  assert.equal(JSON.stringify([store.exportData().progress, store.exportData().marks]), before);
   assert.throws(() => store.importData({ app: 'other', v: 1 }));
   assert.throws(() => store.importData(null));
 });
@@ -76,7 +84,7 @@ test('import and its preview count only chapters this book has', () => {
     progress: { ch04: { p: 1, done: true, t: 9 }, ch77: { p: 1, done: true, t: 9 }, ch05: { p: 0.5, done: 'yes', t: 9 } },
     checks: { ch04: [1, 2], ch77: [1] },
   };
-  assert.deepEqual(store.summarize(data, { isKnown }), { done: 1, reading: 1, bookmarks: 1, checks: 2 });
+  assert.deepEqual(store.summarize(data, { isKnown }), { done: 1, reading: 1, bookmarks: 1, checks: 2, marks: 0, notes: 0 });
   store.importData(data, { isKnown });
   assert.ok(store.isBookmarked('ch04') && !store.isBookmarked('ch77'));
   assert.equal(store.getProgress('ch77'), null);

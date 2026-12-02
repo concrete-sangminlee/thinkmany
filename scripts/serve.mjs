@@ -135,16 +135,24 @@ http
       res.writeHead(403);
       return res.end();
     }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-      if (!url.pathname.endsWith('/')) {
-        res.writeHead(301, { location: `${url.pathname}/${url.search}` });
-        return res.end();
+    let found;
+    let body;
+    try {
+      if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+        if (!url.pathname.endsWith('/')) {
+          res.writeHead(301, { location: `${url.pathname}/${url.search}` });
+          return res.end();
+        }
+        file = path.join(file, 'index.html');
       }
-      file = path.join(file, 'index.html');
+      found = fs.existsSync(file);
+      if (!found) file = path.join(OUT, '404.html');
+      body = fs.readFileSync(file);
+    } catch {
+      // _site is being rebuilt (it is emptied first): ask the browser to come back in a moment.
+      res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '1', 'cache-control': 'no-cache' });
+      return res.end('다시 빌드하는 중입니다. 잠시 뒤 새로고침하세요.');
     }
-    const found = fs.existsSync(file);
-    if (!found) file = path.join(OUT, '404.html');
-    const body = fs.readFileSync(file);
     res.writeHead(found ? 200 : 404, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
     res.end(body);
   })

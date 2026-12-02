@@ -277,7 +277,7 @@ export function highlightTerms(root, heading, terms) {
   const re = new RegExp(terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) =>
-      n.parentElement.closest('.anchor, mark, .katex, svg, figcaption')
+      n.parentElement.closest('.anchor, mark.search-hit, .katex, svg, figcaption')
         ? NodeFilter.FILTER_REJECT
         : NodeFilter.FILTER_ACCEPT,
   });
