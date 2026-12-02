@@ -232,6 +232,7 @@ export function footerView() {
     <nav aria-label="사이트 링크">
       <a href="https://github.com/concrete-sangminlee/thinkmany" rel="noopener">GitHub</a>
       <a href="${assetHref('feed.xml')}" type="application/atom+xml">보강 소식 피드</a>
+      <a href="${assetHref('thinkmany.epub')}" type="application/epub+zip" download>전자책 (EPUB)</a>
       <button type="button" class="link-btn" data-help>단축키</button>
       <a href="${assetHref('admin/')}">관리</a>
     </nav>

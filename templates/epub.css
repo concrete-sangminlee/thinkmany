@@ -1,0 +1,129 @@
+/* The EPUB edition's stylesheet (scripts/lib/epub.mjs). Readers bring their
+   own fonts, sizes and night modes, so this only shapes the book's own
+   components and leaves typography to the reading app. No custom properties:
+   not every reader supports them. */
+
+body {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.35;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 { margin: 0 0 0.6em; font-size: 1.6em; }
+h2 { margin: 2em 0 0.6em; font-size: 1.3em; }
+h3 { margin: 1.6em 0 0.5em; font-size: 1.1em; }
+
+.chapter-num, .part-num {
+  margin: 0 0 0.3em;
+  color: #6d28d9;
+  font-size: 0.85em;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+}
+
+.lead {
+  margin: 0 0 2em;
+  color: #555;
+  font-size: 1.05em;
+}
+
+a { color: #4338ca; text-decoration: none; }
+hr { margin: 2em 0; border: 0; border-top: 1px solid #ccc; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid #bbb; color: #444; }
+img { max-width: 100%; }
+
+pre {
+  padding: 0.8em;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #f6f6f6;
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+code { font-family: monospace; font-size: 0.92em; }
+
+table { width: 100%; margin: 1em 0; border-collapse: collapse; font-size: 0.9em; }
+th, td { padding: 0.4em 0.5em; border: 1px solid #ccc; vertical-align: top; text-align: left; }
+th { background: #f0f0f0; }
+
+/* Components ------------------------------------------------------------- */
+
+.highlight-box, .card, .do-box, .dont-box, .timeline-item, .pipeline-step, .tab-content {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.highlight-box {
+  margin: 1.2em 0;
+  padding: 0.7em 1em;
+  border-left: 4px solid #4f46e5;
+  border-radius: 4px;
+  background: #f4f3ff;
+}
+
+.highlight-box.tip, .highlight-box.highlight-tip { border-left-color: #047857; background: #effaf5; }
+.highlight-box.warning, .highlight-box.highlight-warning { border-left-color: #b45309; background: #fff8ec; }
+.highlight-box.important, .highlight-box.highlight-important { border-left-color: #b91c1c; background: #fdf1f1; }
+.highlight-box-icon { float: left; margin-right: 0.4em; }
+.highlight-box-content p { margin: 0.4em 0; }
+
+.card-grid { margin: 1em 0; }
+.card { margin: 0.6em 0; padding: 0.6em 0.8em; border: 1px solid #ddd; border-radius: 6px; }
+.card-icon { margin-right: 0.3em; }
+.card-title { display: inline; font-weight: bold; }
+.card-desc { margin-top: 0.3em; color: #444; font-size: 0.95em; }
+
+.do-dont { margin: 1em 0; }
+.do-box, .dont-box { margin: 0.6em 0; padding: 0.5em 0.9em; border-radius: 6px; }
+.do-box { border: 1px solid #9bd3bd; background: #f1faf6; }
+.dont-box { border: 1px solid #f0b4b4; background: #fdf3f3; }
+.do-dont-title { margin: 0.2em 0; font-weight: bold; }
+
+.timeline { margin: 1em 0; padding-left: 0.8em; border-left: 2px solid #c7c4f5; }
+.timeline-item { margin: 0 0 0.9em; padding-left: 0.6em; }
+.timeline-label { color: #6d28d9; font-size: 0.85em; font-weight: bold; }
+.timeline-title { font-weight: bold; }
+.timeline-desc { color: #444; font-size: 0.95em; }
+
+.pipeline { margin: 1em 0; }
+.pipeline-step { margin: 0.3em 0; padding: 0.5em 0.8em; border: 1px solid #ddd; border-radius: 6px; }
+.pipeline-step-icon { display: inline; margin-right: 0.3em; }
+.pipeline-step-title { display: inline; font-weight: bold; }
+.pipeline-step-desc { color: #444; font-size: 0.92em; }
+.pipeline-arrow { display: block; margin: 0.1em 0 0.1em 1em; color: #888; }
+.pipeline-arrow { font-size: 0; }
+.pipeline-arrow::after { content: '↓'; font-size: 1rem; }
+
+.tab-container { margin: 1em 0; }
+.tab-content { margin: 0.8em 0; padding: 0.5em 0.9em; border: 1px solid #ddd; border-radius: 6px; }
+.tab-label, .tab-title { margin: 0.2em 0 0.4em; font-weight: bold; }
+
+.check-list label { display: block; margin: 0.3em 0; padding-left: 1.4em; text-indent: -1.4em; }
+.box { margin-right: 0.35em; }
+
+.math-display { margin: 1em 0; text-align: center; }
+
+/* Front matter ------------------------------------------------------------ */
+
+.cover-page { margin: 0; padding: 0; text-align: center; }
+.cover img { max-width: 100%; max-height: 100%; }
+
+.titlepage { margin-top: 20%; text-align: center; }
+.titlepage h1 { font-size: 1.8em; }
+.titlepage .subtitle { color: #555; }
+.titlepage .author { margin-top: 2em; font-weight: bold; }
+.titlepage .about { margin: 2em 1em 0; color: #444; font-size: 0.95em; }
+.titlepage .edition { margin-top: 3em; color: #777; font-size: 0.85em; }
+
+.part { margin-top: 15%; }
+.part-desc { color: #444; }
+.part-toc { margin-top: 2em; }
+.part-toc li { margin: 0.4em 0; }

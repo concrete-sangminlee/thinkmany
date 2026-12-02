@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<!-- Source for assets/cover.jpg, the EPUB edition's cover (1600x2400). Rendered by scripts/render-images.mjs ({{...}} are filled in). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1600px; height: 2400px; }
+  body {
+    position: relative;
+    overflow: hidden;
+    padding: 200px 150px;
+    background: radial-gradient(1300px 1100px at 80% 8%, #2c2a5c 0%, transparent 62%), linear-gradient(165deg, #17172b, #0f1016 72%);
+    color: #ededf0;
+    font-family: 'Pretendard Variable', Pretendard, sans-serif;
+    word-break: keep-all;
+  }
+  .mark { width: 260px; height: 260px; }
+  .eyebrow { margin-top: 140px; color: #a9a5ff; font-size: 54px; font-weight: 700; }
+  h1 { margin-top: 56px; font-size: 196px; font-weight: 800; line-height: 1.08; letter-spacing: -0.04em; }
+  h1 span { display: block; margin-top: 28px; color: #8a8c98; font-size: 132px; font-weight: 700; }
+  .about { margin-top: 110px; max-width: 1150px; color: #b4b6c0; font-size: 50px; line-height: 1.6; }
+  .foot { position: absolute; left: 150px; right: 150px; bottom: 170px; padding-top: 56px; border-top: 2px solid #2c2e36; display: flex; justify-content: space-between; align-items: end; }
+  .author { font-size: 60px; font-weight: 700; }
+  .stats { color: #9a9ca5; font-size: 42px; text-align: right; }
+</style>
+</head>
+<body>
+  <img class="mark" src="../assets/favicon.svg" alt="">
+  <p class="eyebrow">한국 공학 대학원 실전 가이드</p>
+  <h1>연구 많이 된다<span>잘 때도 생각날 거야</span></h1>
+  <p class="about">박사 과정의 시행착오를 줄이기 위한 {{chapters}}개의 장. 논문, 실험, AI, 멘탈, 커리어.</p>
+  <div class="foot">
+    <p class="author">Sang Min Lee</p>
+    <p class="stats">{{parts}}개 파트 · {{chapters}}개 장<br>약 {{hours}}시간 분량</p>
+  </div>
+</body>
+</html>

@@ -79,5 +79,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (url.pathname.startsWith(new URL('admin/', scope).pathname)) return;
+  if (url.pathname.endsWith('.epub')) return; // a download, not part of reading (and 2.7 MB)
   event.respondWith(networkFirst(request));
 });

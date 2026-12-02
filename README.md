@@ -196,6 +196,7 @@
 - **접근성**: axe-core 기준(WCAG 2.1 AA) 위반 없음을 목표로 한다. 글자 대비 4.5:1 이상, 키보드로 모든 기능 사용, 검색 결과는 listbox/option 구조.
 - **수식**: `$…$`, `$$…$$`를 빌드할 때 KaTeX로 미리 그려 넣는다. 수식이 있는 장을 열면 스크립트 없이 바로 보이고, 그 장에만 KaTeX 스타일시트가 붙는다. KaTeX는 저장소에 버전을 고정해 두었고(CDN을 쓰지 않는다), 앱 안에서 수식이 있는 장으로 이동할 때만 브라우저가 스크립트를 받는다.
 - **오프라인**: Service Worker가 앱 셸과 한 번 연 장을 캐시한다. 설정 메뉴의 "책 전체 저장"을 누르면 60개 장 전부와 수식 렌더러(약 8MB)를 받아 두어, 인터넷 없이도 모든 장을 열고 본문을 검색할 수 있다. 글꼴과 수식도 그대로 보인다.
+- **전자책(EPUB)**: 빌드가 책 전체를 EPUB 3 파일 하나(`/thinkmany/thinkmany.epub`, 약 2.7MB)로도 만든다. 설정 메뉴와 사이트 맨 아래에서 받을 수 있고, 리디·Apple Books·Google Play 북 같은 앱에서 그 앱의 글꼴과 메모 기능으로 읽는다. 표지, 파트별 차례, 수식(MathML), 장 사이 링크가 들어 있고, 탭은 이름표를 단 채 차례로, 체크리스트는 ☐로 펼쳐 놓는다.
 - **키보드**: `J`/`K` 섹션 이동, `[`/`]` 장 이동, `B` 북마크, `T` 목차, `?` 도움말. 한글 입력 상태에서도 동작한다.
 
 ### 구조
@@ -203,7 +204,7 @@
 ```
 content/chNN-*.md       본문
 content/config.json     파트·장 구성, 읽기 경로, siteUrl (관리자 페이지에서 편집)
-templates/              페이지 틀 (page.html), 404, 공유 카드 원본
+templates/              페이지 틀 (page.html), 404, 공유 카드·표지 원본, 전자책 스타일 (epub.css)
 js/views.js             홈·장·목차 화면 템플릿. 빌드와 브라우저가 함께 쓴다
 js/lib/markdown.js      마크다운 파이프라인 (헤딩 id, 수식, 장 링크, 분량 계산)
 js/app.js               라우터, 하이드레이션, 진행률, 단축키
@@ -213,7 +214,8 @@ js/enhance.js           본문 후처리 (탭, 표, 코드 복사, 수식, 체�
 js/render.js            앱 안에서 장을 열 때만 불러오는 마크다운 렌더러
 js/offline.js           책 전체 오프라인 저장 (설정 메뉴)
 js/vendor/              marked 18.1.1, DOMPurify 3.4.17, KaTeX 0.19.0 (버전 고정, npm 배포본 그대로)
-scripts/build.mjs       검증 + _site/ 생성
+scripts/build.mjs       검증 + _site/ 생성 (장 페이지, 검색 데이터, 피드, 사이트맵, 전자책)
+scripts/lib/epub.mjs    전자책 만들기 (+ xhtml.mjs HTML을 XHTML로, zip.mjs 패키지 없는 ZIP)
 scripts/subset-font.py  본문 글꼴 만들기 (npm run fonts, 평소 빌드에서는 돌지 않는다)
 assets/fonts/           본문 글꼴, 담긴 글자 목록, 글꼴 라이선스
 scripts/serve.mjs       로컬 미리보기 서버 (변경 시 다시 빌드)
@@ -252,7 +254,7 @@ npm run dev
 
 본문 글꼴에는 책에 쓰인 글자만 들어 있다. 새 글에 처음 나오는 글자(드문 음절, 새 기호)가 있으면 빌드가 "본문 글꼴에 없는 글자"라고 알려 주고, 그 글자는 CDN의 Pretendard로 채워서 화면은 그대로 유지된다. 글꼴을 다시 만들려면 `pip install fonttools brotli` 후 `npm run fonts`를 돌리고 `assets/fonts/`를 커밋한다.
 
-공유 카드(`assets/og-image.png`, 장별 `assets/og/chNN.jpg`)와 아이콘은 `npm run images`로 다시 만든다(Playwright 필요). 장 제목을 바꾸거나 장을 더했을 때 돌리면 되고, 카드가 없는 장은 기본 카드를 쓴다.
+공유 카드(`assets/og-image.png`, 장별 `assets/og/chNN.jpg`), 전자책 표지(`assets/cover.jpg`)와 아이콘은 `npm run images`로 다시 만든다(Playwright 필요). 장 제목을 바꾸거나 장을 더했을 때 돌리면 되고, 카드가 없는 장은 기본 카드를 쓴다.
 
 ### 글꼴 라이선스
 
