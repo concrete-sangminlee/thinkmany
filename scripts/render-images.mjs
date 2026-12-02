@@ -3,6 +3,7 @@
  * Regenerates the raster images from their sources (dev-only, needs Playwright):
  *   assets/favicon.svg     -> assets/icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png
  *   templates/og-image.html -> assets/og-image.png (1200x630 social card)
+ *   templates/cover.html   -> assets/cover.jpg (1600x2400 cover of the EPUB edition)
  *   templates/og-chapter.html -> assets/og/chNN.jpg (one card per chapter)
  *
  * The build uses a chapter's card for its og:image when the file exists and
@@ -72,6 +73,18 @@ try {
   fs.unlinkSync(tmp);
   await page.close();
 
+  /* ---------- the EPUB edition's cover ---------- */
+  {
+    const coverSrc = fs.readFileSync(path.join(ROOT, 'templates/cover.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]);
+    fs.writeFileSync(tmp, coverSrc);
+    const cover = await browser.newPage({ viewport: { width: 1600, height: 2400 } });
+    await cover.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle' });
+    await cover.evaluate(() => document.fonts.ready);
+    await cover.screenshot({ path: path.join(ASSETS, 'cover.jpg'), type: 'jpeg', quality: 86 });
+    fs.unlinkSync(tmp);
+    await cover.close();
+  }
+
   /* ---------- one card per chapter ---------- */
   const chapterTpl = fs.readFileSync(path.join(ROOT, 'templates/og-chapter.html'), 'utf8');
   const outDir = path.join(ASSETS, 'og');
@@ -102,7 +115,7 @@ try {
       n++;
     }
   }
-  console.log(`assets/icon-{180,192,512,maskable-512}.png, assets/og-image.png, assets/og/*.jpg ${n}개 생성`);
+  console.log(`assets/icon-{180,192,512,maskable-512}.png, assets/og-image.png, assets/cover.jpg, assets/og/*.jpg ${n}개 생성`);
 } finally {
   await browser.close();
 }

@@ -28,6 +28,7 @@ import { configureChapterRefs, configureMath, lexChapter, renderTokens, escapeHt
 import katex from '../js/vendor/katex/katex.mjs';
 import { icon } from '../js/lib/html.js';
 import { sidebarView, homeView, chapterView } from '../js/views.js';
+import { makeEpub, EPUB_FILE } from './lib/epub.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -90,7 +91,26 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   const modulepreload = graph.map((m) => `<link rel="modulepreload" href="${base}js/${m}?v=${version}">`).join('\n  ');
   const page = fillIcons(fs.readFileSync(path.join(ROOT, 'templates/page.html'), 'utf8'));
   const fonts = fontTags(base, fontGaps);
-  const render = (vars) => fill(page, { base, version, modulepreload, fonts, ...vars });
+
+  // Every chapter is lexed once; the site pages and the EPUB both render from these tokens.
+  const lexed = data.chapters.map((c) => {
+    const ch = book.chapter(c.id);
+    configureChapterRefs({ titles: book.titles, current: ch.id });
+    return { c, ch, tokens: lexChapter(c.md).tokens };
+  });
+
+  /* ---------- the EPUB edition ---------- */
+  // Made first, so every page can show its size. Math as MathML (what e-readers display).
+  configureMath((tex, display) => katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'mathml' }));
+  const epubChapters = lexed.map(({ ch, tokens }) => {
+    configureChapterRefs({ titles: book.titles, current: ch.id });
+    return { id: ch.id, num: ch.num, title: ch.title, lead: ch.lead, part: ch.part, updated: ch.updated, html: finishProse(renderTokens(tokens)) };
+  });
+  const epub = makeEpub({ book, chapters: epubChapters, site, base, root: ROOT });
+  writeFile(out, EPUB_FILE, epub);
+  const epubSize = `${(epub.length / 1048576).toFixed(1)}MB`;
+
+  const render = (vars) => fill(page, { base, version, modulepreload, fonts, epubSize, ...vars });
 
   /* ---------- home ---------- */
   writeFile(
@@ -122,10 +142,8 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   // Math is rendered here, so a reader sees it at once and without KaTeX's script.
   configureMath((tex, display) => katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' }));
   const katexCss = `<link rel="stylesheet" href="${base}js/vendor/katex/katex.min.css" data-katex>`;
-  for (const c of data.chapters) {
-    const ch = book.chapter(c.id);
+  for (const { c, ch, tokens } of lexed) {
     configureChapterRefs({ titles: book.titles, current: ch.id });
-    const { tokens } = lexChapter(c.md);
     const prose = finishProse(renderTokens(tokens));
     const hasMath = prose.includes('class="katex"');
     const url = `${site}${ch.id}/`;
@@ -151,6 +169,7 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
       }),
     );
   }
+
   configureChapterRefs();
   configureMath();
 
