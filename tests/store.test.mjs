@@ -128,3 +128,16 @@ test('marks: add, edit, remove, listed per chapter, and gone from storage when t
   assert.equal(ls.mem.has('tm:marks:ch07'), false);
   assert.ok(store.exportData().marks.ch05.length === 2 && !store.exportData().marks.ch07);
 });
+
+test('marks: a full chapter refuses a new mark instead of dropping an old one; blocked storage says so', async () => {
+  const { MAX_PER_CHAPTER } = await import('../js/lib/marks-core.js');
+  const many = Array.from({ length: MAX_PER_CHAPTER }, (_, i) => ({ id: `m${String(i).padStart(6, '0')}`, q: `문장 ${i}`, o: i, t: i }));
+  const ls = storage({ 'tm:migrated': '1', 'tm:marks:ch05': JSON.stringify(many) });
+  const store = await load(ls);
+  assert.equal(store.saveMark('ch05', { id: 'newmark01', q: '새 문장', o: 1, t: 1 }), 'full');
+  assert.equal(store.getMarks('ch05').length, MAX_PER_CHAPTER);
+  assert.equal(store.saveMark('ch05', { ...many[3], note: '고친 메모' }), 'ok', 'editing an existing mark still works');
+  const blocked = await load(storage({}, { broken: true }));
+  assert.equal(blocked.saveMark('ch05', { id: 'newmark01', q: '새 문장' }), 'failed');
+  assert.equal(blocked.removeMark('ch05', 'newmark01'), false);
+});

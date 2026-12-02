@@ -601,8 +601,10 @@ async function showChapter(ch, { anchor = '', terms = [], y, hydrate = false }) 
   }
 
   const el = $('#prose');
-  enhance(el, ch.id);
+  const mathDone = enhance(el, ch.id);
   marks?.paint();
+  // Math rendered in the browser changes the words marks are found by: draw them again.
+  mathDone?.then(() => token === renderToken && marks?.refresh());
   current.headings = [...el.querySelectorAll('h2[id], h3[id]')];
   wireChapter(ch);
 
@@ -693,7 +695,13 @@ function scrollToAnchor(anchor, animate, terms = [], { focus = true } = {}) {
   if (!prose) return null;
   clearHighlights(prose);
   const heading = anchor ? prose.querySelector(`#${CSS.escape(anchor)}`) : null;
-  const target = terms.length ? (highlightTerms(prose, heading, terms) ?? heading) : heading;
+  let target = heading;
+  if (terms.length) {
+    // Search terms first, then marks over them: a term may run across a mark's edge.
+    marks?.clear();
+    target = highlightTerms(prose, heading, terms) ?? heading;
+    marks?.refresh();
+  }
   if (!target) {
     if (anchor) toast(anchor.startsWith('mark-') ? '본문이 고쳐져 이 밑줄의 자리를 찾지 못했습니다' : '해당 섹션을 찾지 못해 장의 처음으로 이동했습니다');
     scrollTo({ top: 0 });
