@@ -273,6 +273,7 @@ export function chapterHead(book, ch, { state = NO_STATE, lead = ch.lead, toc = 
       <span class="chapter-actions">
         <button type="button" class="icon-btn${marked ? ' is-on' : ''}" data-action="bookmark" aria-pressed="${String(marked)}" aria-label="북마크" title="북마크 (B)">${icon('bookmark')}</button>
         <button type="button" class="icon-btn" data-action="copy-link" aria-label="링크 복사" title="링크 복사">${icon('link')}</button>
+        <button type="button" class="icon-btn" data-action="listen" aria-pressed="false" aria-label="소리 내어 읽기" title="듣기 (L)" hidden>${icon('headphones')}</button>
         <button type="button" class="icon-btn" data-action="print" aria-label="인쇄 또는 PDF로 저장" title="인쇄 / PDF 저장">${icon('printer')}</button>
       </span>
     </div>
