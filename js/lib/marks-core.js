@@ -112,17 +112,41 @@ export function markAt(text, start, end) {
   return e - s > MAX_QUOTE ? { tooLong: true, ...mark } : mark;
 }
 
+const ZW = /[\u200b-\u200d\u2060\ufeff]/g;
+const words = (t) => t.replace(ZW, '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+
 /**
  * A text fragment (#:~:text=...) that makes the browser scroll to a passage
- * and highlight it. The words are widened to whole words (a fragment matches
- * whole words only), and a long passage is given by its first and last few.
+ * and highlight it. `runs` are the passage's pieces in order, each inside one
+ * block and free of math: [{ text, before, after }], `before`/`after` being
+ * the words next to the piece in its own block. A fragment matches whole words
+ * within one block, so a passage in one short run is given whole, and any
+ * other by the first words of its first run and the last of its last; a word
+ * or two around it (prefix, suffix) tells it apart from the same words
+ * elsewhere in the chapter.
  */
-export function textFragment({ q, pre = '', suf = '' }) {
-  const phrase = `${/\S*$/.exec(pre)[0]}${q}${/^\S*/.exec(suf)[0]}`.trim();
-  const enc = (s) => encodeURIComponent(s).replace(/-/g, '%2D');
-  const words = phrase.split(' ');
-  if (phrase.length <= 80 || words.length < 6) return `#:~:text=${enc(phrase)}`;
-  return `#:~:text=${enc(words.slice(0, 3).join(' '))},${enc(words.slice(-3).join(' '))}`;
+export function fragmentFromRuns(runs) {
+  const list = runs.filter((r) => words(r.text).length);
+  if (!list.length) return '';
+  const enc = (w) => encodeURIComponent(w.join(' ')).replace(/-/g, '%2D');
+  // Widen the ends to whole words: a cut word's other half sits in before/after.
+  const first = list[0];
+  const last = list.at(-1);
+  const head = (r) => (/\S$/.test(r.before) && /^\S/.test(r.text) ? /\S*$/.exec(r.before)[0] : '');
+  const tail = (r) => (/^\S/.test(r.after) && /\S$/.test(r.text) ? /^\S*/.exec(r.after)[0] : '');
+  const lead = words(head(first) + first.text);
+  const end = words(last.text + tail(last));
+  const before = words(first.before.slice(0, first.before.length - head(first).length)).slice(-2);
+  const after = words(last.after.slice(tail(last).length)).slice(0, 2);
+  const parts = [];
+  if (before.length) parts.push(`${enc(before)}-`);
+  if (list.length === 1 && lead.join(' ').length <= 80) {
+    parts.push(enc(words(head(first) + first.text + tail(first))));
+  } else {
+    parts.push(enc(lead.slice(0, 4)), enc(end.slice(-4)));
+  }
+  if (after.length) parts.push(`-${enc(after)}`);
+  return `#:~:text=${parts.join(',')}`;
 }
 
 /**

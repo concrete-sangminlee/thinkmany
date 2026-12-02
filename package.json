@@ -4,7 +4,7 @@
   "description": "연구 많이 된다: 대학원생 연구 가이드 웹북",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.2"
   },
   "scripts": {
     "dev": "node scripts/serve.mjs",

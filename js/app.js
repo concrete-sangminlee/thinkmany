@@ -412,7 +412,8 @@ function parse(url) {
   const path = decode(url.pathname);
   if (!path.startsWith(base)) return { kind: 'external' };
   const rest = path.slice(base.length).replace(/(^|\/)index\.html$/, '').replace(/\/$/, '');
-  const hash = decode(url.hash.slice(1));
+  // A text fragment (#:~:text=...) is the browser's to follow, not a section id.
+  const hash = url.hash.startsWith('#:~:') ? '' : decode(url.hash.slice(1));
 
   if (rest === '' || rest === 'app.html') {
     if (!hash) return { kind: 'home' };
@@ -438,6 +439,9 @@ function parse(url) {
  * come near (content-visibility), so a plain scroll offset would land
  * elsewhere when the chapter is drawn again; a block does not move.
  */
+/** A short fingerprint of a block, to tell whether a remembered block is still the same one. */
+const blockKey = (el) => `${el.tagName}:${el.textContent.trim().slice(0, 24)}`;
+
 function readingAnchor() {
   const prose = current.kind === 'chapter' ? $('#prose') : null;
   if (!prose || !prose.children.length) return null;
@@ -450,7 +454,7 @@ function readingAnchor() {
     if (kids[mid].getBoundingClientRect().bottom <= top) lo = mid + 1;
     else hi = mid;
   }
-  return lo < kids.length ? { i: lo, d: Math.round(kids[lo].getBoundingClientRect().top) } : null;
+  return lo < kids.length ? { i: lo, d: Math.round(kids[lo].getBoundingClientRect().top), k: blockKey(kids[lo]) } : null;
 }
 
 function rememberScroll() {
@@ -460,7 +464,8 @@ function rememberScroll() {
 /** What to pin to restore a history entry: the remembered block, or else the offset. */
 function restorePoint({ y, at }) {
   const el = at && Number.isInteger(at.i) ? $('#prose')?.children[at.i] : null;
-  return el ? { el, d: Number(at.d) || 0 } : y;
+  // The chapter may have changed since (an update deployed mid-visit): then the offset.
+  return el && (!at.k || at.k === blockKey(el)) ? { el, d: Number(at.d) || 0 } : y;
 }
 
 function navigate(href, { terms = [], replace = false } = {}) {

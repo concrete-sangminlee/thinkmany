@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { locate, markAt, cleanMarks, mergeMarks, marksToMarkdown, textFragment, newId, squash, CONTEXT, MAX_QUOTE } from '../js/lib/marks-core.js';
+import { locate, markAt, cleanMarks, mergeMarks, marksToMarkdown, fragmentFromRuns, newId, squash, CONTEXT, MAX_QUOTE } from '../js/lib/marks-core.js';
 
 const TEXT = squash(`논문은 세 번 읽는다.  처음에는 제목과 초록만 본다.
 두 번째에는 그림을 본다. 세 번 읽는다는 말은 깊이를 나눈다는 뜻이다.`);
@@ -82,14 +82,16 @@ test('marksToMarkdown: chapters in order, quotes and multi-line notes', () => {
   );
 });
 
-test('textFragment: whole words, the characters a fragment reserves escaped, long passages by their ends', () => {
+test('fragmentFromRuns: whole words, context, one block per term, reserved characters escaped', () => {
   const decode = (f) => f.replace('#:~:text=', '').split(',').map(decodeURIComponent);
-  // A selection that starts and ends inside words is widened to the whole words.
-  assert.deepEqual(decode(textFragment({ q: '문 읽기는 연', pre: '그래서 논', suf: '구의 시작' })), ['논문 읽기는 연구의']);
-  // "-", "," and "&" have meanings in a fragment, so they are escaped.
-  const f = textFragment({ q: 'A-B, C&D' });
-  assert.match(f, /^#:~:text=A%2DB%2C%20C%26D$/);
-  // A long passage: its first and last three words.
+  // A short passage in one block: whole, widened to whole words, with a word or two around it.
+  assert.deepEqual(decode(fragmentFromRuns([{ text: '문 읽기는 연', before: '그래서 우리는 논', after: '구의 시작이다' }])), ['그래서 우리는-', '논문 읽기는 연구의', '-시작이다']);
+  // Two blocks: the first words of the first, the last of the last, never one term across both.
+  assert.deepEqual(decode(fragmentFromRuns([{ text: '달라진다.', before: '이 구분에 따라 ', after: '' }, { text: '논문 출판, 끝이 아니라', before: '', after: ' 시작이다' }])), ['구분에 따라-', '달라진다.', '논문 출판, 끝이 아니라', '-시작이다']);
+  // A long single run: its ends.
   const long = '하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 '.repeat(4).trim();
-  assert.deepEqual(decode(textFragment({ q: long })), ['하나 둘 셋', '여덟 아홉 열']);
+  assert.deepEqual(decode(fragmentFromRuns([{ text: long, before: '', after: '' }])), ['하나 둘 셋 넷', '일곱 여덟 아홉 열']);
+  // "-", "," and "&" escaped; zero-width characters (from math) dropped; empty runs ignored.
+  assert.match(fragmentFromRuns([{ text: 'A-B, C&D\u200b', before: '', after: '' }, { text: '  ', before: '', after: '' }]), /^#:~:text=A%2DB%2C%20C%26D$/);
+  assert.equal(fragmentFromRuns([]), '');
 });

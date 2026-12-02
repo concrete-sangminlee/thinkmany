@@ -66,7 +66,17 @@ export function adaptForEpub(html, { base, chapterIds }) {
     );
   });
   // Checkboxes cannot be ticked in most readers: show the box as a character.
-  out = out.replace(/<input\b[^>]*type="checkbox"[^>]*>/g, (m) => `<span class="box">${/\bchecked\b/.test(m) ? '☑' : '☐'}</span>`);
+  out = out.replace(/<input\b[^>]*type="checkbox"[^>]*>/g, (m) => `<span class="box">${/\schecked(?=[\s=/>])/.test(m) ? '☑' : '☐'}</span>`);
+  // Math: readers without MathML show unknown elements' text, so the TeX
+  // source kept in <annotation> would be read as part of the sentence. Move
+  // it to alttext (what MathML readers and screen readers use instead).
+  out = out.replace(/<math([^>]*)>([\s\S]*?)<\/math>/g, (_, attrs, inner) => {
+    const tex = /<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/.exec(inner)?.[1];
+    const body = inner.replace(/<annotation\b[\s\S]*?<\/annotation>/g, '');
+    return `<math${attrs}${tex && !/\salttext=/.test(attrs) ? ` alttext="${tex.replace(/"/g, '&quot;')}"` : ''}>${body}</math>`;
+  });
+  // The site's math wrappers carry the TeX as a tooltip: noise in a book.
+  out = out.replace(/(<(?:span|div) class="math[^"]*")([^>]*)>/g, (_, open, attrs) => `${open}${attrs.replace(/\s(?:title|data-rendered)(?:="[^"]*")?/g, '')}>`);
   // Links into the site: to the chapter files of this book; the rest to the web site.
   out = out.replace(/href="([^"]*)"/g, (m, href) => {
     if (!href.startsWith(base)) return m;
