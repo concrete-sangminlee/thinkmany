@@ -15,6 +15,7 @@ import { initSearch } from './search.js';
 import { initSync } from './sync.js';
 import { initOffline } from './offline.js';
 import { initMarks, reveal, flash } from './marks.js';
+import { initListen } from './listen.js';
 import { mount, icon, html } from './lib/html.js';
 import { setBase, getBase, chapterHref, partHref } from './lib/paths.js';
 import { sidebarView, homeView, chapterView, chapterHead, missingView } from './views.js';
@@ -47,6 +48,7 @@ let search;
 let sync;
 let offline;
 let marks;
+let listen;
 let current = { kind: null };
 let pendingTerms = [];
 let searchWanted = false;
@@ -289,6 +291,7 @@ function onKey(e) {
     KeyT: () => toggleSidebar(),
     KeyD: () => $('#theme-btn').click(),
     KeyB: () => ch && $('[data-action="bookmark"]')?.click(),
+    KeyL: () => ch && listen?.toggle(),
   };
   const act = actions[e.code];
   if (act) {
@@ -544,6 +547,7 @@ function showHome({ part, y, hydrate }) {
   renderToken++; // a chapter still loading must not land on top of this page
   current = { kind: 'home' };
   marks?.hide();
+  listen?.stop();
   document.title = '연구 많이 된다 · 대학원생 연구 가이드';
   document.body.dataset.view = 'home';
 
@@ -584,6 +588,7 @@ async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false
   const token = ++renderToken;
   current = { kind: 'chapter', ch, headings: [], saved: 0 };
   marks?.hide();
+  listen?.stop();
   leftText = '';
   document.body.dataset.view = 'chapter';
   document.title = `${ch.title} · 연구 많이 된다`;
@@ -711,6 +716,13 @@ function wireChapter(ch) {
     }
   });
   view.querySelector('[data-action="print"]').addEventListener('click', () => print());
+  const ear = view.querySelector('[data-action="listen"]');
+  if (listen && ear) {
+    ear.hidden = false;
+    ear.setAttribute('aria-pressed', String(listen.isOn()));
+    ear.classList.toggle('is-on', listen.isOn());
+    ear.addEventListener('click', () => listen.toggle());
+  }
   view.querySelector('.toc-inline')?.addEventListener('click', (e) => {
     if (e.target.closest('a')) e.currentTarget.open = false;
   });
@@ -913,6 +925,16 @@ async function boot() {
   // Reading in another tab: keep the sidebar, home numbers and bookmark button in step.
   store.onExternalChange(onOtherTab);
   offline = initOffline({ book, toast });
+  listen = initListen({
+    toast,
+    getProse: () => (current.kind === 'chapter' ? $('#prose') : null),
+    getTitle: () => (current.kind === 'chapter' ? current.ch.title : ''),
+    onState: (on) => {
+      const b = view.querySelector('[data-action="listen"]');
+      b?.setAttribute('aria-pressed', String(on));
+      b?.classList.toggle('is-on', on);
+    },
+  });
   marks = initMarks({
     toast,
     getChapter: () => (current.kind === 'chapter' ? current.ch : null),

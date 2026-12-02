@@ -1610,6 +1610,119 @@ body.sidebar-collapsed #main {
   }
 }
 
+/* Listening (js/listen.js): the bar at the bottom and the block being read. */
+.chapter-actions [hidden] {
+  display: none;
+}
+
+.listen-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(34rem, calc(100vw - 24px));
+  padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+}
+
+.listen-bar[hidden] {
+  display: none;
+}
+
+.listen-now {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.listen-label {
+  color: var(--fg-muted);
+  font-size: 0.72rem;
+}
+
+.listen-where {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.listen-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.listen-bar .listen-main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.listen-bar .listen-main:hover {
+  background: var(--accent-strong);
+}
+
+.listen-rate {
+  min-width: 3.1rem;
+  height: 34px;
+  margin-inline: 0.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.listen-rate:hover {
+  background: var(--bg-hover);
+}
+
+.is-speaking {
+  border-radius: 4px;
+  background: var(--accent-soft);
+  transition: background 0.2s;
+}
+
+body.is-listening .toast {
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 76px);
+}
+
+body.is-listening .to-top {
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 76px);
+}
+
+/* The end of the chapter stays readable above the bar. */
+body.is-listening #main {
+  padding-bottom: 88px;
+}
+
+@media (max-width: 480px) {
+  .listen-bar {
+    gap: 0.4rem;
+    padding-left: 0.9rem;
+    border-radius: var(--radius);
+  }
+
+  .listen-label {
+    display: none;
+  }
+}
+
 /* A passage a shared link pointed at (#:~:text=...): lit like a search hit. */
 ::target-text {
   background: var(--mark);
@@ -2751,6 +2864,7 @@ dialog::backdrop {
   .anchor,
   .codeblock-copy,
   .mark-bar,
+  .listen-bar,
   .skip-link {
     display: none !important;
   }
