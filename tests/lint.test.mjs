@@ -46,3 +46,20 @@ test('lint: hidden sections, merged lists, fake checklists, unsafe HTML, broken 
   assert.ok(warns('## 하나\n\nch99를 보라\n', { chapterIds: new Set(['ch01']) }).some((m) => /ch99/.test(m)));
   assert.deepEqual(warns('## 하나\n\nch01을 보라\n', { chapterIds: new Set(['ch01']) }), []);
 });
+
+test('config: written back exactly as the repository keeps it, and checked before the admin page saves it', async () => {
+  const fs = await import('node:fs');
+  const { formatConfig, checkConfig } = await import('../js/lib/config-format.js');
+  const file = fs.readFileSync(new URL('../content/config.json', import.meta.url), 'utf8');
+  const config = JSON.parse(file);
+  assert.equal(formatConfig(config), file, 'a save that changes nothing changes no byte');
+  assert.deepEqual(checkConfig(config), []);
+  const broken = structuredClone(config);
+  broken.sections[0].title = '파트 \u2014 하나';
+  broken.sections[0].subsections.push({ ...broken.sections[0].subsections[0] });
+  broken.paths[0].chapters.push('ch99');
+  const problems = checkConfig(broken).join('\n');
+  assert.match(problems, /긴 줄표/);
+  assert.match(problems, /두 번/);
+  assert.match(problems, /ch99/);
+});

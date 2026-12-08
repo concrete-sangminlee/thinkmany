@@ -2314,11 +2314,6 @@ ul.check-list {
   list-style: none;
 }
 
-.mermaid {
-  display: flex;
-  justify-content: center;
-}
-
 /* 10. Code, tables, math -------------------------------------------------- */
 
 .prose code {

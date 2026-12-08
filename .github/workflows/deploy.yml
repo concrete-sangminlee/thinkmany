@@ -27,6 +27,11 @@ jobs:
         with:
           node-version: 22
 
+      # Content first: its errors and warnings become notes on the pull
+      # request, next to the file and line (before any test can stop the run).
+      - name: Check content
+        run: npm run check
+
       - name: Test
         run: npm test
 
@@ -35,6 +40,14 @@ jobs:
       # /admin are rebuilt here on every push.
       - name: Build
         run: npm run build
+
+      # The built site in Chromium: hydration, navigation, search, marks,
+      # Content-Security-Policy and axe (WCAG A/AA). Installed for this step only.
+      - name: Browser tests
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.11.0
+          npx playwright install --with-deps chromium
+          npm run e2e
 
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

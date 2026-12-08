@@ -16,7 +16,7 @@ const SPEAK = [
   '.card-title', '.card-desc', '.pipeline-step-title', '.pipeline-step-desc',
   '.timeline-label', '.timeline-title', '.timeline-desc', '.highlight-box-content',
 ].join(', ');
-const SKIP = '.codeblock, pre, table, .table-wrap, .math-display, .mermaid, .tab-buttons, .anchor, button, svg, script, style, .katex-mathml';
+const SKIP = '.codeblock, pre, table, .table-wrap, .math-display, .tab-buttons, .anchor, button, svg, script, style, .katex-mathml';
 const RATES = [0.8, 1, 1.2, 1.5, 1.8];
 const RATE_KEY = 'tm:listen-rate';
 
