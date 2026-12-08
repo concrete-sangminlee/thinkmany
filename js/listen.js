@@ -94,7 +94,7 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
     main.innerHTML = String(icon(playing ? 'pause' : 'play'));
     const r = $('[data-listen="rate"]');
     r.textContent = `${rate}×`;
-    r.setAttribute('aria-label', `읽는 속도 ${rate}배, 바꾸기`);
+    r.setAttribute('aria-label', `${rate}× 읽는 속도, 바꾸기`); // the name starts with what it shows
   }
 
   /** The heading of the section a block is in. */
@@ -191,6 +191,8 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
   }
 
   function stop() {
+    // Focus inside the bar would be lost with it: back to the chapter's listen button.
+    const hadFocus = bar.contains(document.activeElement);
     session++;
     playing = false;
     speechSynthesis.cancel();
@@ -199,6 +201,7 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
     for (const el of document.querySelectorAll('.is-speaking')) el.classList.remove('is-speaking');
     blocks = [];
     onState(false);
+    if (hadFocus) document.querySelector('[data-action="listen"]')?.focus({ preventScroll: true });
   }
 
   /** The first block at or below the top of the screen: where the reader is. */
@@ -207,6 +210,13 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
     const k = blocks.findIndex(({ el }) => el.getBoundingClientRect().bottom > top);
     return k === -1 ? 0 : k;
   }
+
+  bar.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      stop();
+    }
+  });
 
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('[data-listen]');
@@ -245,7 +255,9 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
       blocks = prose ? readable(prose) : [];
       if (!blocks.length) return;
       playFrom(firstOnScreen());
-      toast('읽어 드립니다. 아래 막대에서 멈추거나 건너뛸 수 있습니다');
+      // The controls are at the end of the page: take the keyboard there.
+      $('[data-listen="toggle"]').focus({ preventScroll: true });
+      toast('읽어 드립니다. 아래 막대에서 멈추거나 건너뛸 수 있습니다 (Esc: 끝내기)');
     },
     stop,
     isOn: () => !bar.hidden,

@@ -209,9 +209,9 @@ function chapterRow(c, state) {
   const pr = state.progress(c.id);
   const pct = pr ? Math.round(pr.p * 100) : 0;
   const status = pr?.done
-    ? html`<span class="row-state is-done" title="완독">${icon('check')}</span>`
+    ? html`<span class="row-state is-done" title="완독">${icon('check')}<span class="sr-only">완독</span></span>`
     : pct > 2
-      ? html`<span class="row-state" title="${pct}% 읽음">${pct}%</span>`
+      ? html`<span class="row-state" title="${pct}% 읽음">${pct}%<span class="sr-only"> 읽음</span></span>`
       : '';
   return html`<li>
     <a class="chapter-row" href="${chapterHref(c.id)}">

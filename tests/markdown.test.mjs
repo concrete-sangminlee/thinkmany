@@ -55,7 +55,8 @@ test('chapter references link to existing chapters only', () => {
   configureChapterRefs({ titles: new Map([['ch05', '논문 읽기의 기술'], ['ch27', '교과서']]), current: 'ch27' });
   const out = render('ch05에서 보았듯이, ch27 자신, ch99 없음, `ch05` 코드, content/ch05-x.md, [ch05 링크](https://x.y)');
   configureChapterRefs();
-  assert.match(out, /<a class="xref" href="\/thinkmany\/ch05\/" title="논문 읽기의 기술">ch05<\/a>에서/);
+  assert.match(out, /<a class="xref" href="\/thinkmany\/ch05\/" title="논문 읽기의 기술" aria-label="5장, 논문 읽기의 기술">5장<\/a>에서/, 'named "5장", which reads as Korean');
+  assert.match(out, /, 27장 자신, ch99 없음/, 'the chapter itself is named the same way, not linked; an unknown id stays as written');
   assert.equal((out.match(/class="xref"/g) ?? []).length, 1);
 });
 
@@ -67,8 +68,8 @@ test('chapter references inside raw HTML blocks link too, but not in tags, links
   const { refs } = analyzeChapter(md);
   configureChapterRefs();
   assert.match(out, /^<div class="card" data-x="ch05">/);
-  assert.match(out, /정신 건강\(<a class="xref" href="\/thinkmany\/ch05\/" title="다섯">ch05<\/a>\)/);
-  assert.match(out, /<code>ch06<\/code>, <a href="#a">ch06<\/a>, ch07 자신, ch99<br><a class="xref"[^>]*>ch06<\/a>/);
+  assert.match(out, /정신 건강\(<a class="xref" href="\/thinkmany\/ch05\/" title="다섯" aria-label="5장, 다섯">5장<\/a>\)/);
+  assert.match(out, /<code>ch06<\/code>, <a href="#a">ch06<\/a>, 7장 자신, ch99<br><a class="xref"[^>]*>6장<\/a>/);
   assert.equal((out.match(/class="xref"/g) ?? []).length, 2);
   assert.deepEqual(refs, ['ch05', 'ch06'], 'raw HTML mentions count in the reference graph');
 });

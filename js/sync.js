@@ -67,7 +67,7 @@ export function initSync({ root, toast, onImported, isKnown }) {
   }
 
   /** Show what would be imported and merge on confirmation. */
-  function confirmImport(data) {
+  function confirmImport(data, returnTo = null) {
     let summary;
     try {
       if (!store.isHistory(data)) throw new Error();
@@ -93,7 +93,10 @@ export function initSync({ root, toast, onImported, isKnown }) {
       </div>`,
     );
     document.body.append(dialog);
-    dialog.addEventListener('close', () => dialog.remove());
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+    });
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog || e.target.closest('[data-cancel]')) dialog.close();
       if (e.target.closest('[data-merge]')) {
@@ -124,7 +127,8 @@ export function initSync({ root, toast, onImported, isKnown }) {
     fileInput.value = '';
     if (!file) return;
     try {
-      confirmImport(JSON.parse(await file.text()));
+      // The settings menu closed while the file was picked: focus comes back to its button.
+      confirmImport(JSON.parse(await file.text()), document.getElementById('display-btn'));
     } catch {
       toast('읽기 기록 파일을 읽지 못했습니다');
     }
