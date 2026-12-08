@@ -43,7 +43,7 @@ test('home page: the book for a newcomer, their own numbers for a returning read
   assert.match(back, /<dt>읽는 중<\/dt><dd>1<\/dd>/);
   assert.match(back, /<dt>북마크<\/dt><dd>1<\/dd>/);
   assert.match(back, /<dt>남은 분량<\/dt><dd>약 3<small>시간<\/small><\/dd>/);
-  assert.match(back, /Part 01<span class="part-done">1\/2 읽음<\/span>/);
+  assert.match(back, /1부<span class="part-done">1\/2 읽음<\/span>/);
   assert.ok(!/Part 02<span class="part-done">/.test(back), 'nothing finished in part 2');
   assert.ok(!/<dl[^>]*>\s*<span/.test(back), 'a dl holds only its groups');
 

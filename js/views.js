@@ -95,6 +95,14 @@ export function readingStats(book, state = NO_STATE) {
   return { done, reading, total: book.chapters.length, minutesLeft: Math.round(minutesLeft), share: done / book.chapters.length };
 }
 
+/** Chapters started and not finished, most recently read first. */
+export function inProgress(book, state = NO_STATE) {
+  return book.chapters
+    .map((c) => ({ c, pr: state.progress(c.id) }))
+    .filter(({ pr }) => pr && !pr.done && pr.p > 0.02)
+    .sort((a, b) => (b.pr.t ?? 0) - (a.pr.t ?? 0));
+}
+
 const fmtDuration = (minutes) => (minutes >= 90 ? html`약 ${Math.round(minutes / 60)}<small>시간</small>` : html`약 ${Math.max(1, minutes)}<small>분</small>`);
 
 export function homeView(book, { state = NO_STATE, resume = null } = {}) {
@@ -136,6 +144,17 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
         ${hours ? html`<div><dt>분량</dt><dd>약 ${hours}<small>시간</small></dd></div>` : ''}
       </dl>`
       }
+      ${(() => {
+        const open = inProgress(book, state).slice(0, 3);
+        return open.length
+          ? html`<div class="reading-now">
+        <h2 class="reading-now-title">읽는 중</h2>
+        <ol>${open.map(
+          ({ c, pr }) => html`<li><a href="${chapterHref(c.id)}"><span class="toc-num">${c.num}</span><span class="reading-now-name">${c.title}</span><span class="reading-now-meta">${Math.round(pr.p * 100)}% · 약 ${Math.max(1, Math.round((c.minutes ?? 0) * (1 - pr.p)))}분 남음</span></a></li>`,
+        )}</ol>
+      </div>`
+          : '';
+      })()}
     </section>
 
     ${
@@ -187,7 +206,7 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
         ${book.parts.map(
           (p) => html`<section class="part" id="${p.id}" data-color="${p.color}" aria-labelledby="${p.id}-title">
           <header class="part-head">
-            <span class="part-num">Part ${p.number}${partDone(p, state)}</span>
+            <span class="part-num">${Number(p.number)}부${partDone(p, state)}</span>
             <h3 id="${p.id}-title" tabindex="-1">${p.title}</h3>
             ${p.desc ? html`<p>${p.desc}</p>` : ''}
           </header>
@@ -265,7 +284,7 @@ export function chapterHead(book, ch, { state = NO_STATE, lead = ch.lead, toc = 
     .join(' · ');
 
   return html`<header class="chapter-head">
-    <a class="crumb" href="${partHref(ch.part.id)}">Part ${ch.part.number} · ${ch.part.title}</a>
+    <a class="crumb" href="${partHref(ch.part.id)}">${Number(ch.part.number)}부 · ${ch.part.title}</a>
     <h1 class="chapter-title" tabindex="-1">${ch.num ? html`<span class="chapter-num">${ch.num}</span>` : ''}${ch.title}</h1>
     ${lead ? html`<p class="chapter-lead">${lead}</p>` : ''}
     <div class="chapter-meta">
@@ -305,6 +324,7 @@ export function chapterView(book, ch, { state = NO_STATE, lead = ch.lead, toc = 
           ? html`<div class="prose" id="prose" aria-busy="true"><div class="skeleton" aria-label="불러오는 중">${Array.from({ length: 7 }, () => html`<span></span>`)}</div></div>`
           : html`<div class="prose" id="prose">${raw(prose)}</div>`
       }
+      <div class="chapter-finish" data-finish hidden></div>
       ${connectedView(ch)}
       <nav class="pager" aria-label="장 이동">
         ${prev ? html`<a class="pager-link prev" href="${chapterHref(prev.id)}" rel="prev"><span class="pager-dir">${icon('arrowLeft')} 이전 장</span><span class="pager-title">${prev.title}</span></a>` : html`<span></span>`}
