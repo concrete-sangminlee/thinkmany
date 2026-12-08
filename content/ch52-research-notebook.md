@@ -1168,18 +1168,20 @@ Git의 커밋 해시는 이전 커밋에 의존하므로, 이전 커밋을 변�
 
 <div class="highlight-box important">
 <strong>12가지 법적 노트북 체크리스트</strong><br>
-1. [ ] 분야가 특허와 연결되는지 파악했는가?<br>
-2. [ ] 학교의 연구 노트북 정책과 IP 정책을 확인했는가?<br>
-3. [ ] 산학 협력 과제의 계약서를 읽었는가?<br>
-4. [ ] 종이 노트북이 제본된 것인가?<br>
-5. [ ] 모든 페이지에 날짜가 있는가?<br>
-6. [ ] 잉크로 기록하고 있는가?<br>
-7. [ ] 수정이 한 줄 긋기 + 이니셜의 형식인가?<br>
-8. [ ] 중요한 마일스톤을 이중 기록하는가?<br>
-9. [ ] 신뢰 타임스탬프 또는 이메일 타임스탬프를 사용하는가?<br>
-10. [ ] 부정적 감정을 별도 일기로 분리했는가?<br>
-11. [ ] 연 1회 법적 정리를 계획했는가?<br>
-12. [ ] 지도교수와 노트북 소유권에 대해 대화했는가?
+<div class="check-list">
+<label><input type="checkbox"> 분야가 특허와 연결되는지 파악했는가?</label>
+<label><input type="checkbox"> 학교의 연구 노트북 정책과 IP 정책을 확인했는가?</label>
+<label><input type="checkbox"> 산학 협력 과제의 계약서를 읽었는가?</label>
+<label><input type="checkbox"> 종이 노트북이 제본된 것인가?</label>
+<label><input type="checkbox"> 모든 페이지에 날짜가 있는가?</label>
+<label><input type="checkbox"> 잉크로 기록하고 있는가?</label>
+<label><input type="checkbox"> 수정이 한 줄 긋기 + 이니셜의 형식인가?</label>
+<label><input type="checkbox"> 중요한 마일스톤을 이중 기록하는가?</label>
+<label><input type="checkbox"> 신뢰 타임스탬프 또는 이메일 타임스탬프를 사용하는가?</label>
+<label><input type="checkbox"> 부정적 감정을 별도 일기로 분리했는가?</label>
+<label><input type="checkbox"> 연 1회 법적 정리를 계획했는가?</label>
+<label><input type="checkbox"> 지도교수와 노트북 소유권에 대해 대화했는가?</label>
+</div>
 </div>
 
 이 12가지 중 이미 하고 있는 것, 오늘 시작할 수 있는 것, 박사 2년차가 되기 전에 해야 할 것을 구분. 모든 것을 한 번에 할 필요는 없다. 1, 4, 5, 6부터 시작하면 법적 신뢰성의 대부분을 확보한다. 나머지는 분야와 상황에 따라 점진적으로 추가.

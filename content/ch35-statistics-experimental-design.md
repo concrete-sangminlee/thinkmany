@@ -59,7 +59,7 @@
 </div>
 <div class="tab-content active" id="tab-ch35-ttest">
 
-### t-test: 두 그룹 비교
+<p class="tab-title">t-test: 두 그룹 비교</p>
 
 **독립표본 t-test(Independent t-test)**: 두 개의 독립적인 그룹을 비교한다. "새 공법 시편 30개 vs 기존 공법 시편 30개"처럼, 서로 다른 대상에서 측정된 두 그룹의 평균을 비교할 때 사용한다.
 
@@ -74,7 +74,7 @@
 </div>
 <div class="tab-content" id="tab-ch35-anova">
 
-### ANOVA: 세 그룹 이상 비교
+<p class="tab-title">ANOVA: 세 그룹 이상 비교</p>
 
 **일원분산분석(One-way ANOVA)**: 하나의 요인(factor)에 대해 3개 이상의 그룹을 동시에 비교한다. "배합 A, B, C, D의 강도에 차이가 있는가?" t-test를 여러 번 하면 안 되는 이유는, 비교 횟수가 늘어날수록 1종 오류(실제로 차이가 없는데 있다고 판단하는 오류)의 확률이 누적되기 때문이다. 3개 그룹을 t-test로 3번 비교하면(A-B, A-C, B-C), 유의수준 0.05에서도 1종 오류 확률이 약 14%까지 올라간다.
 
@@ -87,7 +87,7 @@
 </div>
 <div class="tab-content" id="tab-ch35-chi">
 
-### 카이제곱 검정: 범주형 데이터
+<p class="tab-title">카이제곱 검정: 범주형 데이터</p>
 
 **적합도 검정(Goodness-of-fit test)**: 관측된 빈도가 기대 빈도와 일치하는지 검정한다. "결함 유형의 분포가 균등한가?" "파괴 모드가 이론적 예측과 일치하는가?"
 
@@ -100,7 +100,7 @@
 </div>
 <div class="tab-content" id="tab-ch35-nonparam">
 
-### 비모수 검정: 정규분포를 못 믿을 때
+<p class="tab-title">비모수 검정: 정규분포를 못 믿을 때</p>
 
 데이터가 정규분포를 따르지 않거나, 표본 크기가 매우 작을 때(n < 15 정도), 비모수 검정(Non-parametric test)을 사용한다. 비모수 검정은 데이터의 분포에 대한 가정이 약하므로 더 안전하지만, 검정력(statistical power)은 대응되는 모수 검정보다 낮다.
 

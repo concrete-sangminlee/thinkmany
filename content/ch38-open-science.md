@@ -199,7 +199,7 @@ ch16에서 Git과 GitHub을 연구실 내부의 버전 관리 도구로 다뤘�
 
 GitHub 리포지토리에 DOI를 부여하면, 코드를 논문처럼 인용할 수 있다. 방법은 간단하다. Zenodo에 GitHub 계정을 연동하고, 해당 리포지토리에 대해 Zenodo 아카이빙을 활성화한다. GitHub에서 Release를 만들면, Zenodo가 자동으로 스냅샷을 보존하고 DOI를 발급한다.
 
-이렇게 하면 논문의 Data Availability Statement에 "코드는 https://doi.org/10.5281/zenodo.XXXXXXX에서 이용 가능하다"라고 쓸 수 있다. URL과 달리 DOI는 영구적이다. GitHub 리포지토리가 삭제되더라도 Zenodo의 아카이브는 유지된다.
+이렇게 하면 논문의 Data Availability Statement에 "코드는 `https://doi.org/10.5281/zenodo.XXXXXXX`에서 이용 가능하다"라고 쓸 수 있다. URL과 달리 DOI는 영구적이다. GitHub 리포지토리가 삭제되더라도 Zenodo의 아카이브는 유지된다.
 
 ---
 

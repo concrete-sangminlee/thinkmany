@@ -29,7 +29,7 @@ const other = {
     ch02: { p: 0.4, at: 'newer', done: false, t: 2000 },
     'bad id': { p: 1, done: true, t: 1 },
   },
-  checks: { ch03: [0, 2, -1, 'x'] },
+  checks: { ch03: [0, 2, -1, 'not a key!'] },
   marks: {
     ch03: [{ id: 'both00001', q: '양쪽 밑줄', note: '새 메모', o: 1, t: 1, u: 9 }, { id: 'there0001', q: '저 기기의 밑줄', o: 9, t: 9, u: 9 }, { id: 'bad id', q: 'x' }],
     'bad id': [{ id: 'evil00001', q: 'x' }],

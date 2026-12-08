@@ -1036,16 +1036,18 @@ D-2(유학) 비자도 풀타임 등록을 요구한다. 한국의 법무부 출�
 
 <div class="highlight-box important">
 <strong>휴학 결정의 10가지 체크리스트</strong><br>
-1. [ ] 현재 상황이 구조적 위기인가 일상적 스트레스인가?<br>
-2. [ ] 휴학 없이 대안이 있는가? (휴가, 단기 조정, 중재)<br>
-3. [ ] 학교의 휴학 종류 중 상황에 맞는 것은 무엇인가?<br>
-4. [ ] 휴학이 학위 기한에 포함되는가 제외되는가?<br>
-5. [ ] 휴학 중 생활비의 계획을 세웠는가?<br>
-6. [ ] 휴학 전 2주의 준비 체크리스트(7개 항목)를 확인했는가?<br>
-7. [ ] 휴학 중의 3가지 전략(회복, 분리, 전환) 중 계획이 있는가?<br>
-8. [ ] 복귀의 첫 30일의 일정을 대략적으로 그렸는가?<br>
-9. [ ] 휴학이 경력에 미치는 영향을 현실적으로 평가했는가?<br>
-10. [ ] (국제 학생이라면) 비자의 영향을 확인했는가?
+<div class="check-list">
+<label><input type="checkbox"> 현재 상황이 구조적 위기인가 일상적 스트레스인가?</label>
+<label><input type="checkbox"> 휴학 없이 대안이 있는가? (휴가, 단기 조정, 중재)</label>
+<label><input type="checkbox"> 학교의 휴학 종류 중 상황에 맞는 것은 무엇인가?</label>
+<label><input type="checkbox"> 휴학이 학위 기한에 포함되는가 제외되는가?</label>
+<label><input type="checkbox"> 휴학 중 생활비의 계획을 세웠는가?</label>
+<label><input type="checkbox"> 휴학 전 2주의 준비 체크리스트(7개 항목)를 확인했는가?</label>
+<label><input type="checkbox"> 휴학 중의 3가지 전략(회복, 분리, 전환) 중 계획이 있는가?</label>
+<label><input type="checkbox"> 복귀의 첫 30일의 일정을 대략적으로 그렸는가?</label>
+<label><input type="checkbox"> 휴학이 경력에 미치는 영향을 현실적으로 평가했는가?</label>
+<label><input type="checkbox"> (국제 학생이라면) 비자의 영향을 확인했는가?</label>
+</div>
 </div>
 
 이 10가지를 확인하고도 휴학이 올바른 결정이라고 판단한다면, 휴학을 자신감을 가지고 진행. 휴학을 두려움이나 죄책감 없이 한다. 휴학은 박사 과정의 일부이지 그것의 중단이 아니다. 박사 학위는 휴학 후 돌아와서 완성할 수 있는 것이고, 건강과 가족은 지금 돌봐야 하는 것이다.

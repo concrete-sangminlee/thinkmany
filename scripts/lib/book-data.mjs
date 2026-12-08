@@ -82,7 +82,7 @@ export function loadBookData(root) {
       configureChapterRefs({ titles, current: ch.id });
       const info = analyzeChapter(md);
       // The house rules (js/lib/lint.js). Dashes are checked below for every text file.
-      const lint = lintChapter(md, info.outline);
+      const lint = lintChapter(md, info.outline, { chapterIds: new Set(titles.keys()) });
       const where = (e) => `content/${ch.file}${e.line ? `:${e.line}` : ''}: ${e.message}`;
       for (const e of lint.errors) if (!/긴 줄표/.test(e.message)) errors.push(where(e));
       for (const w of lint.warnings) warnings.push(where(w));

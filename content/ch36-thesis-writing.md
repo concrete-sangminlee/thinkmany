@@ -55,7 +55,7 @@ ch08에서 학술지 논문의 작성법을 다뤘다. 이 장에서는 학위�
 </div>
 <div class="tab-content active" id="tab-ch36-intro">
 
-### Chapter 1: 서론 (Introduction)
+<p class="tab-title">Chapter 1: 서론 (Introduction)</p>
 
 학위논문의 서론은 학술지 논문의 Introduction보다 훨씬 넓은 범위를 다룬다. 학술지 논문에서는 좁은 연구 질문으로 빠르게 수렴하지만, 학위논문 서론은 분야 전체의 맥락에서 시작하여 연구의 필요성, 목적, 범위, 구조를 상세히 기술한다.
 
@@ -70,7 +70,7 @@ ch08에서 학술지 논문의 작성법을 다뤘다. 이 장에서는 학위�
 </div>
 <div class="tab-content" id="tab-ch36-litrev">
 
-### Chapter 2: 문헌 고찰 (Literature Review)
+<p class="tab-title">Chapter 2: 문헌 고찰 (Literature Review)</p>
 
 학위논문에서 가장 독특하고, 가장 공을 들여야 하는 챕터다. 학술지 논문의 Introduction에 들어가는 간략한 선행 연구 리뷰와는 근본적으로 다르다.
 
@@ -90,7 +90,7 @@ ch08에서 학술지 논문의 작성법을 다뤘다. 이 장에서는 학위�
 </div>
 <div class="tab-content" id="tab-ch36-method">
 
-### Chapter 3: 연구 방법 (Methodology)
+<p class="tab-title">Chapter 3: 연구 방법 (Methodology)</p>
 
 학술지 논문의 Methodology와 비슷하지만, 훨씬 상세하다. 학술지 논문에서는 페이지 제한 때문에 핵심만 쓰지만, 학위논문에서는 "다른 연구자가 이 챕터만 읽고 완벽하게 재현할 수 있는가?"를 기준으로 상세히 기술한다.
 
@@ -107,7 +107,7 @@ ch08에서 학술지 논문의 작성법을 다뤘다. 이 장에서는 학위�
 </div>
 <div class="tab-content" id="tab-ch36-results">
 
-### Chapter 4-5: 결과 및 토의 (Results & Discussion)
+<p class="tab-title">Chapter 4-5: 결과 및 토의 (Results &amp; Discussion)</p>
 
 연구 내용에 따라 하나의 챕터로 합칠 수도 있고, 여러 챕터로 나눌 수도 있다. 실험이 크게 두 단계라면 "Chapter 4: 1단계 결과", "Chapter 5: 2단계 결과"로 나누는 것이 자연스럽다.
 
@@ -118,17 +118,17 @@ ch08에서 다룬 "결과 나열이 아닌 해석"의 원칙이 여기에도 적
 </div>
 <div class="tab-content" id="tab-ch36-concl">
 
-### Chapter 6: 결론 (Conclusion)
+<p class="tab-title">Chapter 6: 결론 (Conclusion)</p>
 
 연구 전체의 요약, 주요 발견(findings), 학술적 기여(contributions), 한계(limitations), 향후 연구 방향(future work)을 포함한다.
 
 학술지 논문의 Conclusion은 반 페이지~1페이지지만, 학위논문의 결론은 5-10페이지다. 특히 "향후 연구 방향"을 구체적으로 쓰는 것이 중요하다. 심사위원이 "이 학생은 자기 연구의 한계를 알고, 다음 단계를 그릴 수 있는가?"를 평가하기 때문이다.
 
-### 부록 (Appendix)
+<p class="tab-title">부록 (Appendix)</p>
 
 코드, 상세 데이터, 추가 그림, 설문지, 장비 사양 등 본문에 넣기에는 과도하지만 재현성을 위해 필요한 자료를 포함한다. 부록의 분량은 제한이 거의 없으므로, "본문에 넣을까 말까" 고민되는 것은 부록에 넣고 본문에서 참조하는 것이 안전한다.
 
-### 참고 문헌 (References)
+<p class="tab-title">참고 문헌 (References)</p>
 
 석사 50-150편, 박사 100-300편이 일반적이다. Zotero나 Mendeley 같은 참고 문헌 관리 도구를 반드시 사용하라. 수작업으로 100개 이상의 참고 문헌을 관리하면 오류가 필연적으로 발생한다.
 

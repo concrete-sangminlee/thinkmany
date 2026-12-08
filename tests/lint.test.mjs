@@ -27,3 +27,22 @@ test('code is not checked for headings, and warnings do not block', () => {
   assert.deepEqual(errors, []);
   assert.equal(warnings.length, 2);
 });
+
+test('lint: hidden sections, merged lists, fake checklists, unsafe HTML, broken tabs, unknown chapters', () => {
+  const errs = (md, opts) => lintChapter(md, analyzeChapter(md).outline, opts).errors.map((e) => e.message);
+  const warns = (md, opts) => lintChapter(md, analyzeChapter(md).outline, opts).warnings.map((e) => e.message);
+  const tabs = (inner) => `<div class="tab-container">\n<div class="tab-buttons">\n<button class="tab-btn active" data-tab="t-a">A</button>\n</div>\n<div class="tab-content active" id="t-a">\n\n${inner}\n\n</div>\n</div>\n`;
+  assert.ok(errs(`## 하나\n\n${tabs('### 숨은 제목\n\n본문')}`).some((m) => /숨은 섹션/.test(m)));
+  assert.deepEqual(errs(`## 하나\n\n${tabs('<p class="tab-title">이름표</p>\n\n본문')}`), []);
+  assert.ok(errs('## 하나\n\n**Day 1**:\n5. 다섯째\n6. 여섯째\n').some((m) => /5번부터/.test(m)));
+  assert.deepEqual(errs('## 하나\n\n**Day 1**:\n\n5. 다섯째\n'), []);
+  assert.ok(errs('## 하나\n\n<div class="highlight-box">\n1. [ ] 확인<br>\n</div>\n').some((m) => /체크할 수 없습니다/.test(m)));
+  for (const bad of ['<script>x</script>', '<a href="javascript:alert(1)">x</a>', '<img src=x onerror=alert(1)>', '<meta http-equiv="refresh" content="0">', '<style>p{}</style>']) {
+    assert.ok(errs(`## 하나\n\n${bad}\n`).length, bad);
+  }
+  assert.deepEqual(errs('## 하나\n\n`<script>`와 `<h2>`는 코드 안의 글자일 뿐\n'), [], 'inline code is not HTML');
+  assert.ok(errs('## 하나\n\n<div class="tab-container">\n<button class="tab-btn active" data-tab="t-a">A</button>\n<div class="tab-content" id="t-b">x</div>\n</div>\n').some((m) => /탭 버튼과 내용/.test(m)));
+  assert.ok(warns('## 하나\n\n<div class="highlight-box infoo">x</div>\n').some((m) => /infoo/.test(m)));
+  assert.ok(warns('## 하나\n\nch99를 보라\n', { chapterIds: new Set(['ch01']) }).some((m) => /ch99/.test(m)));
+  assert.deepEqual(warns('## 하나\n\nch01을 보라\n', { chapterIds: new Set(['ch01']) }), []);
+});

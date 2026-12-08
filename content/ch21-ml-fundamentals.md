@@ -75,7 +75,7 @@
 </div>
 <div class="tab-content active" id="tab-ch21-regression">
 
-### 선형 회귀와 그 변종
+<p class="tab-title">선형 회귀와 그 변종</p>
 
 **Linear Regression(선형 회귀)**은 가장 기본적인 ML 모델이다. 입력 변수(X)와 출력(y) 사이의 선형 관계를 찾는다. y = w₁x₁ + w₂x₂ + ... + b 형태의 함수를 피팅한다. 단순하면서도, 변수 간 관계가 실제로 선형에 가까운 경우에는 놀라울 정도로 잘 작동한다. 무엇보다 해석이 명확하다. 가중치(w)의 부호와 크기가 각 변수의 영향을 직접적으로 보여준다.
 
@@ -88,7 +88,7 @@
 </div>
 <div class="tab-content" id="tab-ch21-tree">
 
-### 트리 기반 앙상블
+<p class="tab-title">트리 기반 앙상블</p>
 
 **Random Forest(RF)**는 수백 개의 결정 트리(Decision Tree)를 만들어 평균(회귀) 또는 투표(분류)하는 방식이다. 개별 트리는 약하지만, 다수의 트리를 합치면 강력한 모델이 된다. 비선형 관계를 잘 잡아내고, 과적합에 강하며, 하이퍼파라미터 튜닝에 상대적으로 둔감하다(기본 설정으로도 꽤 잘 작동한다). 공학 연구에서 가장 많이 쓰이는 알고리즘 중 하나다.
 
@@ -99,7 +99,7 @@
 </div>
 <div class="tab-content" id="tab-ch21-svm">
 
-### SVM과 KNN
+<p class="tab-title">SVM과 KNN</p>
 
 **SVM(Support Vector Machine)**은 데이터 포인트 사이의 경계(결정 경계)를 최대 마진으로 찾는 알고리즘이다. 커널(kernel) 함수를 사용하면 비선형 경계도 찾을 수 있다. 고차원 데이터에서 잘 작동하고, 특히 데이터가 적을 때 다른 알고리즘보다 우수한 경우가 있다. 다만 대규모 데이터(수만 이상)에서는 학습 시간이 급격히 증가한다는 단점이 있다.
 
@@ -110,7 +110,7 @@
 </div>
 <div class="tab-content" id="tab-ch21-gp">
 
-### Gaussian Process
+<p class="tab-title">Gaussian Process</p>
 
 **Gaussian Process(GP, 가우시안 프로세스)**는 공학 연구에서 특별한 위치를 차지하는 알고리즘이다. GP의 가장 큰 특징은 예측값뿐만 아니라 **불확실성(예측의 신뢰 구간)**을 함께 제공한다는 것이다.
 

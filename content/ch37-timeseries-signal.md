@@ -101,7 +101,7 @@ Butterworth 필터가 가장 일반적이다. Python의 `scipy.signal` 라이브
 </div>
 <div class="tab-content active" id="tab-ch37-time">
 
-### 시간 영역 특징
+<p class="tab-title">시간 영역 특징</p>
 
 시계열의 통계적 특성을 직접 계산한다. 직관적이고 구현이 간단하다.
 
@@ -122,7 +122,7 @@ Butterworth 필터가 가장 일반적이다. Python의 `scipy.signal` 라이브
 </div>
 <div class="tab-content" id="tab-ch37-freq">
 
-### 주파수 영역 특징
+<p class="tab-title">주파수 영역 특징</p>
 
 시간 영역의 신호를 주파수 영역으로 변환하여 주파수별 성분을 분석한다.
 
@@ -137,7 +137,7 @@ Butterworth 필터가 가장 일반적이다. Python의 `scipy.signal` 라이브
 </div>
 <div class="tab-content" id="tab-ch37-tf">
 
-### 시간-주파수 영역
+<p class="tab-title">시간-주파수 영역</p>
 
 시간과 주파수를 동시에 분석한다. 비정상 신호에 적합하다.
 
@@ -214,7 +214,7 @@ Butterworth 필터가 가장 일반적이다. Python의 `scipy.signal` 라이브
 </div>
 <div class="tab-content active" id="tab-ch37-forecast">
 
-### 예측 (Forecasting)
+<p class="tab-title">예측 (Forecasting)</p>
 
 미래 값을 예측하는 것이다. "향후 24시간의 건물 에너지 소비량은?", "이 배터리의 100사이클 후 용량은?", "다음 지진 발생 시 이 구조물의 최대 변위는?"
 
@@ -227,7 +227,7 @@ Butterworth 필터가 가장 일반적이다. Python의 `scipy.signal` 라이브
 </div>
 <div class="tab-content" id="tab-ch37-classify">
 
-### 분류 (Classification)
+<p class="tab-title">분류 (Classification)</p>
 
 시계열 전체 또는 세그먼트를 범주로 분류하는 것이다. "이 진동 패턴은 정상인가 결함인가?", "이 지진파의 유형은?", "이 공정 데이터는 양품인가 불량인가?"
 
@@ -240,7 +240,7 @@ Butterworth 필터가 가장 일반적이다. Python의 `scipy.signal` 라이브
 </div>
 <div class="tab-content" id="tab-ch37-anomaly">
 
-### 이상 탐지 (Anomaly Detection)
+<p class="tab-title">이상 탐지 (Anomaly Detection)</p>
 
 정상 패턴에서 벗어난 데이터를 감지하는 것이다. "이 센서 값이 비정상적인가?", "이 시점에서 구조물에 이상이 발생했는가?", "이 공정 변수가 정상 범위를 벗어났는가?"
 
