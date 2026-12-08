@@ -367,7 +367,7 @@
 
 <div class="tab-content active" id="tab-ch19-fem">
 
-### FEM 검증 체크리스트
+<p class="tab-title">FEM 검증 체크리스트</p>
 
 **1. 메쉬 수렴 연구 (필수)**
 
@@ -389,7 +389,7 @@
 
 <div class="tab-content" id="tab-ch19-cfd">
 
-### CFD 검증 체크리스트
+<p class="tab-title">CFD 검증 체크리스트</p>
 
 **1. 격자 독립성 검증 (필수)**
 
@@ -411,7 +411,7 @@ FEM의 메쉬 수렴과 동일한 개념이다. 최소 3단계 격자(coarse →
 
 <div class="tab-content" id="tab-ch19-mlai">
 
-### ML/AI 모델 검증 체크리스트
+<p class="tab-title">ML/AI 모델 검증 체크리스트</p>
 
 **1. 교차 검증 (필수)**
 

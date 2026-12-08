@@ -165,19 +165,42 @@ function tabs(root) {
 function checklists(root, chapterId) {
   const boxes = [...root.querySelectorAll('.check-list input[type="checkbox"], li input[type="checkbox"]')];
   if (!boxes.length) return;
-  const checked = getChecks(chapterId);
+  boxes.forEach(labelTaskItem);
+  // Each box's key: a hash of its label's words (a second box with the same words gets ".2").
+  const seen = new Map();
+  const keys = boxes.map((box) => {
+    const h = checkKey(box.closest('label')?.textContent ?? box.parentElement?.textContent ?? '');
+    const n = (seen.get(h) ?? 0) + 1;
+    seen.set(h, n);
+    return n === 1 ? h : `${h}.${n}`;
+  });
+  let checked = getChecks(chapterId);
+  // Ticks saved by position (before keys): convert once, by today's order.
+  if ([...checked].some((v) => typeof v === 'number')) {
+    checked = new Set([...checked].map((v) => (typeof v === 'number' ? keys[v] : v)).filter(Boolean));
+    setChecks(chapterId, checked);
+  }
   boxes.forEach((box, i) => {
-    labelTaskItem(box);
     box.disabled = false;
-    box.checked = checked.has(i);
+    box.checked = checked.has(keys[i]);
     box.addEventListener('change', () => {
       // Read again first: another tab may have ticked other boxes of this chapter.
       const now = getChecks(chapterId);
-      if (box.checked) now.add(i);
-      else now.delete(i);
+      if (box.checked) now.add(keys[i]);
+      else now.delete(keys[i]);
       setChecks(chapterId, now);
     });
   });
+}
+
+/** A short, stable key for a checklist item's words (FNV-1a, base 36). */
+export function checkKey(text) {
+  let h = 0x811c9dc5;
+  for (const ch of text.replace(/\s+/g, ' ').trim()) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
 }
 
 /**

@@ -1550,23 +1550,27 @@ Linux 숙련이 **박사의 차별화**.
 4. `find . -name "*.py"`: 파일 찾기.
 
 **텍스트 처리**:
+
 5. `grep -r "keyword" .`: 재귀 검색.
 6. `head -20 file`: 앞 20줄.
 7. `awk '{print $1}' file`: 특정 컬럼.
 8. `sed 's/old/new/g'`: 치환.
 
 **프로세스 관리**:
+
 9. `ps aux | grep process`: 프로세스 확인.
 10. `kill -9 PID`: 강제 종료.
 11. `top` / `htop`: 리소스 모니터.
 12. `nohup ./script &`: 백그라운드.
 
 **네트워크**:
+
 13. `ssh user@host`: 원격 접속.
 14. `scp file user@host:path`: 파일 전송.
 15. `rsync -av src dest`: 동기화.
 
 **시스템**:
+
 16. `nvidia-smi`: GPU 확인.
 17. `free -h`: 메모리.
 18. `history | grep cmd`: 이전 명령.

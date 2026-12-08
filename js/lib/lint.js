@@ -3,27 +3,65 @@
  * (scripts/lib/book-data.mjs, which fails on errors) and the admin page
  * (which refuses to save what the build would reject).
  *
- *   lintChapter(md, outline) -> { errors: [{ line?, message }], warnings: [...] }
+ *   lintChapter(md, outline, { chapterIds }) -> { errors: [{ line?, message }], warnings: [...] }
  *
  * `outline` is analyzeChapter(md).outline from js/lib/markdown.js: every
- * heading, any depth, in document order.
+ * heading, any depth, in document order. `chapterIds`, when given, are the
+ * book's chapters, so a reference to one that does not exist is reported.
  */
 const DASH = /[\u2013\u2014]/;
+
+/** The component classes the stylesheet knows (a typo such as "infoo" renders as a plain box). */
+export const COMPONENT_CLASSES = new Set([
+  'active', 'card', 'card-desc', 'card-grid', 'card-icon', 'card-title', 'check-list', 'do-box', 'do-dont',
+  'do-dont-title', 'dont-box', 'highlight-box', 'highlight-box-content', 'highlight-box-icon', 'highlight-important',
+  'highlight-info', 'highlight-tip', 'highlight-warning', 'important', 'info', 'pipeline', 'pipeline-arrow',
+  'pipeline-step', 'pipeline-step-desc', 'pipeline-step-icon', 'pipeline-step-title', 'tab-btn', 'tab-buttons',
+  'tab-container', 'tab-content', 'tab-title', 'timeline', 'timeline-desc', 'timeline-item', 'timeline-label',
+  'timeline-title', 'tip', 'warning',
+]);
+
+/** Blocks whose markdown headings would become sections the reader cannot see or reach. */
+const LABEL_ONLY = /<div class="(?:tab-content|card|do-box|dont-box|timeline-item|pipeline-step)\b/;
+
+/**
+ * HTML a chapter must not carry: the build and the reader's sanitizer remove
+ * it, so writing it is a mistake (or an attack through the admin page).
+ */
+const UNSAFE = [
+  [/<(script|iframe|object|embed|meta|style|form|link|base)\b/i, (m) => `<${m[1].toLowerCase()}> 태그는 쓸 수 없습니다`],
+  [/\son[a-z]+\s*=/i, () => 'onclick 같은 이벤트 속성은 쓸 수 없습니다'],
+  [/(?:href|src)\s*=\s*["']?\s*(?:javascript|vbscript|data):/i, () => 'javascript:, data: 주소는 쓸 수 없습니다'],
+];
+
+/** The lines of `md` with what is not prose blanked: fenced and indented code, inline code spans. */
+function proseLines(md) {
+  let fence = null;
+  return md.split('\n').map((l) => {
+    const f = /^\s*(```+|~~~+)/.exec(l);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null;
+      return '';
+    }
+    if (f) {
+      fence = f[1];
+      return '';
+    }
+    return l.replace(/(`+)[^`\n]*?\1/g, '');
+  });
+}
 
 /** Raw HTML heading tags outside fenced code: [{ line, tag }]. */
 export function rawHeadings(md) {
   const out = [];
-  let fence = false;
-  md.split('\n').forEach((l, i) => {
-    if (/^\s*(```|~~~)/.test(l)) fence = !fence;
-    else if (!fence) for (const m of l.matchAll(/<(h[1-6])[\s>]/gi)) out.push({ line: i + 1, tag: m[1].toLowerCase() });
+  proseLines(md).forEach((l, i) => {
+    for (const m of l.matchAll(/<(h[1-6])[\s>]/gi)) out.push({ line: i + 1, tag: m[1].toLowerCase() });
   });
   return out;
 }
 
 export function countOutsideCode(md, re) {
-  const prose = md.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '');
-  return (prose.match(re) ?? []).length;
+  return (proseLines(md).join('\n').match(re) ?? []).length;
 }
 
 /** Lines with an em dash or en dash (the house style uses commas, colons or brackets). */
@@ -33,7 +71,7 @@ export function dashLines(text) {
   return out;
 }
 
-export function lintChapter(md, outline) {
+export function lintChapter(md, outline, { chapterIds } = {}) {
   const errors = [];
   const warnings = [];
   if (!md.trim()) warnings.push({ message: '내용이 비어 있음' });
@@ -55,6 +93,63 @@ export function lintChapter(md, outline) {
   }
   for (const line of dashLines(md)) {
     errors.push({ line, message: '긴 줄표(U+2014, U+2013) 사용 금지, 쉼표·콜론·괄호로 바꾸세요' });
+  }
+
+  const lines = proseLines(md);
+  let depth = 0;
+  let labelOnly = -1; // the div depth of an enclosing tab panel, card, etc.
+  lines.forEach((l, i) => {
+    const line = i + 1;
+    if (labelOnly === -1 && LABEL_ONLY.test(l)) labelOnly = depth;
+    depth += (l.match(/<div\b/gi) ?? []).length - (l.match(/<\/div>/gi) ?? []).length;
+    if (labelOnly !== -1 && depth <= labelOnly) labelOnly = -1;
+    if (labelOnly !== -1 && /^#{1,6}\s/.test(l)) {
+      errors.push({ line, message: '탭·카드 같은 구성 요소 안의 # 제목은 숨은 섹션이 됩니다. <p class="tab-title">이름표</p>를 쓰세요' });
+    }
+    // A numbered list that starts past 1 cannot interrupt a paragraph: it would run into it.
+    const n = /^(\d+)[.)]\s/.exec(l);
+    const before = lines[i - 1] ?? '';
+    if (n && n[1] !== '1' && before.trim() && !/^\s*(\d+[.)]|[-*+])\s/.test(before) && !/^\s*[<|>#]/.test(before) && !/^\s/.test(before)) {
+      errors.push({ line, message: `${n[1]}번부터 시작하는 목록이 앞 문단에 붙어 한 문단으로 보입니다. 앞에 빈 줄을 넣으세요` });
+    }
+    if (/\[[ xX]\]/.test(l) && /<br\s*\/?>/i.test(l)) {
+      errors.push({ line, message: '"[ ]"를 글자로 쓴 체크리스트는 체크할 수 없습니다. <div class="check-list"><label><input type="checkbox"> ...</label></div>를 쓰세요' });
+    }
+    for (const [re, say] of UNSAFE) {
+      const m = re.exec(l);
+      if (m) errors.push({ line, message: say(m) });
+    }
+    for (const m of l.matchAll(/<div class="([^"]+)"/g)) {
+      const unknown = m[1].split(/\s+/).filter((c) => !COMPONENT_CLASSES.has(c));
+      if (unknown.length) warnings.push({ line, message: `알 수 없는 구성 요소 class "${unknown.join(' ')}"` });
+    }
+    if (chapterIds) {
+      for (const m of l.matchAll(/(?<![\w/#-])(ch\d{2})(?![\w-])/g)) {
+        if (!chapterIds.has(m[1])) warnings.push({ line, message: `없는 장 ${m[1]}을 가리킴 (링크가 되지 않음)` });
+      }
+    }
+  });
+
+  // Tabs: every button opens a panel and every panel has a button; one is active.
+  const prose = lines.join('\n');
+  for (const box of prose.matchAll(/<div class="tab-container">([\s\S]*?)(?=<div class="tab-container">|$)/g)) {
+    const line = prose.slice(0, box.index).split('\n').length;
+    const targets = [...box[1].matchAll(/data-tab="([^"]+)"/g)].map((m) => m[1]);
+    const panels = [...box[1].matchAll(/<div class="tab-content[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
+    const missing = targets.filter((t) => !panels.includes(t));
+    const orphan = panels.filter((p) => !targets.includes(p));
+    if (missing.length || orphan.length) {
+      errors.push({ line, message: `탭 버튼과 내용이 맞지 않음 (내용 없는 버튼: ${missing.join(', ') || '없음'}, 버튼 없는 내용: ${orphan.join(', ') || '없음'})` });
+    }
+    const active = (box[1].match(/class="tab-btn active"/g) ?? []).length;
+    if (targets.length && active !== 1) warnings.push({ line, message: `처음 열린 탭(class="tab-btn active")이 ${active}개 (하나여야 함)` });
+  }
+
+  const seen = new Map();
+  for (const h of outline) {
+    if (h.depth < 2) continue;
+    if (seen.has(h.text)) warnings.push({ message: `같은 제목 "${h.text}"이 두 번 (두 번째 링크는 -2가 붙어 알아보기 어렵습니다)` });
+    seen.set(h.text, true);
   }
 
   const ids = [...md.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);

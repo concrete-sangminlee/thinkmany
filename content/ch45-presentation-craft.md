@@ -857,18 +857,20 @@ Keynote 또는 한글 PowerPoint의 특수 폰트(나눔바른고딕, 애플 SD 
 
 <div class="highlight-box important">
 <strong>발표 전 기술 체크리스트 (12가지)</strong><br>
-1. [ ] 노트북 + 전원 어댑터 챙겼는가?<br>
-2. [ ] 비디오 어댑터 세트(USB-C/HDMI/VGA/Mini DP) 챙겼는가?<br>
-3. [ ] 클리커 + 여분 배터리 챙겼는가?<br>
-4. [ ] USB 메모리에 슬라이드의 PPTX + PDF 두 버전 저장했는가?<br>
-5. [ ] 슬라이드의 인쇄본 2-3부 챙겼는가?<br>
-6. [ ] 노트북이 100% 충전 상태인가?<br>
-7. [ ] 노트북의 자동 업데이트를 중지했는가?<br>
-8. [ ] 노트북의 알림을 Do Not Disturb로 설정했는가?<br>
-9. [ ] 슬라이드의 동영상이 임베드되어 있는가?<br>
-10. [ ] 슬라이드가 표준 폰트만 사용하는가?<br>
-11. [ ] 발표의 목표 시간이 시계로 확인 가능한가?<br>
-12. [ ] 결론 슬라이드가 발표의 시간 내에 도달 가능한가?
+<div class="check-list">
+<label><input type="checkbox"> 노트북 + 전원 어댑터 챙겼는가?</label>
+<label><input type="checkbox"> 비디오 어댑터 세트(USB-C/HDMI/VGA/Mini DP) 챙겼는가?</label>
+<label><input type="checkbox"> 클리커 + 여분 배터리 챙겼는가?</label>
+<label><input type="checkbox"> USB 메모리에 슬라이드의 PPTX + PDF 두 버전 저장했는가?</label>
+<label><input type="checkbox"> 슬라이드의 인쇄본 2-3부 챙겼는가?</label>
+<label><input type="checkbox"> 노트북이 100% 충전 상태인가?</label>
+<label><input type="checkbox"> 노트북의 자동 업데이트를 중지했는가?</label>
+<label><input type="checkbox"> 노트북의 알림을 Do Not Disturb로 설정했는가?</label>
+<label><input type="checkbox"> 슬라이드의 동영상이 임베드되어 있는가?</label>
+<label><input type="checkbox"> 슬라이드가 표준 폰트만 사용하는가?</label>
+<label><input type="checkbox"> 발표의 목표 시간이 시계로 확인 가능한가?</label>
+<label><input type="checkbox"> 결론 슬라이드가 발표의 시간 내에 도달 가능한가?</label>
+</div>
 </div>
 
 ### 이 섹션의 마지막: 숨은 층의 숙달이 발표의 신뢰를 만든다

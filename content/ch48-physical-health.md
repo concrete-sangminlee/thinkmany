@@ -964,16 +964,18 @@ Apple Watch, Garmin, Fitbit, Oura Ring, Whoop. 이들은 심박수, 심박변이
 
 <div class="highlight-box important">
 <strong>오늘 시작하는 10가지</strong><br>
-1. [ ] 이번 주말에 체중, 허리둘레, 휴식 심박수를 측정하고 기록.<br>
-2. [ ] Google Sheets에 "건강 추적" 시트를 만듦.<br>
-3. [ ] 캘린더에 매주 월요일 아침 "건강 측정 5분"을 반복 일정으로 추가.<br>
-4. [ ] 플랭크, 푸시업, 스쿼트의 현재 최대치를 측정.<br>
-5. [ ] 지난 1주의 수면 시간을 대략 기록.<br>
-6. [ ] 혈압을 약국에서 측정(무료).<br>
-7. [ ] 국가건강검진의 대상이라면 예약.<br>
-8. [ ] 앞·옆·뒤 사진을 거울 앞에서 촬영(본인만의 참고용).<br>
-9. [ ] 스프레드시트에 측정한 모든 값을 기록.<br>
-10. [ ] 캘린더에 3개월 후의 "건강 재측정" 일정을 설정.
+<div class="check-list">
+<label><input type="checkbox"> 이번 주말에 체중, 허리둘레, 휴식 심박수를 측정하고 기록.</label>
+<label><input type="checkbox"> Google Sheets에 "건강 추적" 시트를 만듦.</label>
+<label><input type="checkbox"> 캘린더에 매주 월요일 아침 "건강 측정 5분"을 반복 일정으로 추가.</label>
+<label><input type="checkbox"> 플랭크, 푸시업, 스쿼트의 현재 최대치를 측정.</label>
+<label><input type="checkbox"> 지난 1주의 수면 시간을 대략 기록.</label>
+<label><input type="checkbox"> 혈압을 약국에서 측정(무료).</label>
+<label><input type="checkbox"> 국가건강검진의 대상이라면 예약.</label>
+<label><input type="checkbox"> 앞·옆·뒤 사진을 거울 앞에서 촬영(본인만의 참고용).</label>
+<label><input type="checkbox"> 스프레드시트에 측정한 모든 값을 기록.</label>
+<label><input type="checkbox"> 캘린더에 3개월 후의 "건강 재측정" 일정을 설정.</label>
+</div>
 </div>
 
 이 10가지를 이번 주말의 2-3시간으로 할 수 있다. 이것을 하면 박사 과정 전체의 건강의 출발점을 가진다. 박사 졸업 시점에 5-7년의 건강 데이터를 손에 가지고 있으면, 박사 학위가 건강을 파괴한 것이 아니라 건강을 지키면서 박사 학위를 취득했다는 증거다. 몸이 박사 학위의 한 부분이고, 몸의 데이터가 박사 학위의 한 부분이다.

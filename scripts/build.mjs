@@ -145,6 +145,9 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   for (const { c, ch, tokens } of lexed) {
     configureChapterRefs({ titles: book.titles, current: ch.id });
     const prose = finishProse(renderTokens(tokens));
+    // KaTeX does not throw (throwOnError: false), it marks the formula: a broken formula is a content error.
+    const broken = [...prose.matchAll(/class="katex-error"[^>]*title="([^"]*)"/g)].map((m) => m[1]);
+    if (broken.length) throw new Error(`content/${c.file}: 수식을 그리지 못함 (${broken.slice(0, 3).join(' / ')})`);
     const hasMath = prose.includes('class="katex"');
     const url = `${site}${ch.id}/`;
     const title = `${ch.title} · 연구 많이 된다`;
@@ -434,7 +437,8 @@ function atomFeed(book, site, log) {
     const file = c.files.find((f) => /^content\/.+\.md$/.test(f));
     const ch = file && book.chapters.find((x) => `content/${x.file}` === file);
     if (!ch) continue;
-    const detail = /보강\s*[\u2014\u2013-]+\s*(.+)$/.exec(c.subject)?.[1] ?? c.subject.replace(/^docs:\s*/, '');
+    // "docs: ch07 보강 + 메모 (dash) 주제" -> "주제": what was added, never the commit's own bookkeeping.
+    const detail = /\s[\u2014\u2013-]+\s+(.+)$/.exec(c.subject)?.[1] ?? (c.subject.replace(/^docs:\s*/, '').replace(/^ch\d{2}\s+보강\b.*$/, '') || ch.title);
     const bullets = c.body
       .split('\n')
       .filter((l) => /^\s*-\s+/.test(l))

@@ -158,7 +158,7 @@ RNN 대비 Transformer의 장점은 두 가지다. 첫째, 병렬 처리가 가�
 </div>
 <div class="tab-content active" id="tab-ch22-loss">
 
-### 손실 함수 (Loss Function)
+<p class="tab-title">손실 함수 (Loss Function)</p>
 
 손실 함수는 "모델의 예측이 정답과 얼마나 다른가"를 측정하는 함수다. 학습은 이 손실을 최소화하는 방향으로 진행된다. 어떤 손실 함수를 선택하느냐에 따라 모델이 학습하는 방식이 달라진다.
 
@@ -173,7 +173,7 @@ RNN 대비 Transformer의 장점은 두 가지다. 첫째, 병렬 처리가 가�
 </div>
 <div class="tab-content" id="tab-ch22-optimizer">
 
-### 옵티마이저 (Optimizer)
+<p class="tab-title">옵티마이저 (Optimizer)</p>
 
 옵티마이저는 손실 함수를 최소화하기 위해 가중치를 어떻게 업데이트할지를 결정하는 알고리즘이다. 경사하강법(Gradient Descent)이 기본이고, 이를 개선한 다양한 변종이 있다.
 
@@ -188,7 +188,7 @@ RNN 대비 Transformer의 장점은 두 가지다. 첫째, 병렬 처리가 가�
 </div>
 <div class="tab-content" id="tab-ch22-regularization">
 
-### 정규화 (Regularization)
+<p class="tab-title">정규화 (Regularization)</p>
 
 정규화는 과적합을 방지하기 위한 기법들의 총칭이다. 모델이 학습 데이터에 너무 맞춰지는 것을 억제한다.
 
@@ -368,7 +368,7 @@ Partial Dependence Plot(부분 의존성 그래프, 특정 입력 변수 하나�
 </div>
 <div class="tab-content active" id="tab-ch22-loss-stuck">
 
-### Loss가 줄지 않는다
+<p class="tab-title">Loss가 줄지 않는다</p>
 
 학습을 시작했는데 loss가 초기값 근처에서 움직이지 않거나, 매우 느리게만 감소하는 상황이다. 아래 순서대로 점검한다.
 
@@ -383,7 +383,7 @@ Partial Dependence Plot(부분 의존성 그래프, 특정 입력 변수 하나�
 </div>
 <div class="tab-content" id="tab-ch22-loss-nan">
 
-### Loss가 NaN이 된다
+<p class="tab-title">Loss가 NaN이 된다</p>
 
 학습 도중 loss가 갑자기 NaN(Not a Number)이 되어 학습이 중단되는 상황이다. 원인은 거의 항상 세 가지 중 하나다.
 
@@ -398,7 +398,7 @@ Partial Dependence Plot(부분 의존성 그래프, 특정 입력 변수 하나�
 </div>
 <div class="tab-content" id="tab-ch22-overfit-gap">
 
-### 학습은 되는데 테스트 성능이 낮다
+<p class="tab-title">학습은 되는데 테스트 성능이 낮다</p>
 
 학습 데이터에서는 loss가 잘 줄어들고 성능이 좋은데, 테스트(또는 검증) 데이터에서는 성능이 크게 떨어지는 상황이다. 전형적인 과적합(overfitting)이거나, 데이터 관련 문제일 수 있다.
 

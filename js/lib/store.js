@@ -172,7 +172,11 @@ export function lastChapter() {
 }
 
 /* ---------- checklists inside chapters ---------- */
-const cleanChecks = (v) => new Set(Array.isArray(v) ? v.filter((i) => Number.isInteger(i) && i >= 0 && i < 1000) : []);
+// A ticked box is remembered by its label's words (see enhance.js checkKey), so
+// a box added or removed earlier in the chapter does not move the ticks.
+// Positions (0, 1, 2...) are the older form, still read and converted.
+export const isCheck = (i) => (Number.isInteger(i) && i >= 0 && i < 1000) || (typeof i === 'string' && /^[a-z0-9]{1,8}(\.\d{1,3})?$/.test(i));
+const cleanChecks = (v) => new Set(Array.isArray(v) ? v.filter(isCheck) : []);
 export const getChecks = (id) => cleanChecks(read(`checks:${id}`, []));
 export const setChecks = (id, set) => write(`checks:${id}`, [...set]);
 
@@ -263,7 +267,7 @@ export function summarize(data = exportData(), { isKnown = validId } = {}) {
     bookmarks: (Array.isArray(data.bookmarks) ? data.bookmarks : []).filter(known).length,
     checks: Object.entries(isObject(data.checks) ? data.checks : {})
       .filter(([id]) => known(id))
-      .reduce((n, [, list]) => n + (Array.isArray(list) ? list.filter((i) => Number.isInteger(i) && i >= 0 && i < 1000).length : 0), 0),
+      .reduce((n, [, list]) => n + (Array.isArray(list) ? list.filter(isCheck).length : 0), 0),
     ...markCounts(Object.entries(isObject(data.marks) ? data.marks : {}).filter(([id]) => known(id))),
   };
 }
@@ -306,7 +310,7 @@ export function importData(data, { isKnown = validId } = {}) {
   for (const [id, list] of Object.entries(isObject(data.checks) ? data.checks : {})) {
     if (!known(id) || !Array.isArray(list)) continue;
     const set = getChecks(id);
-    for (const i of list) if (Number.isInteger(i) && i >= 0 && i < 1000) set.add(i);
+    for (const i of list) if (isCheck(i)) set.add(i);
     setChecks(id, set);
   }
   for (const [id, list] of Object.entries(isObject(data.marks) ? data.marks : {})) {

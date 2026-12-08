@@ -458,7 +458,7 @@ Sincerely,
 
 가장 권장되는 것은 첫 번째 형태(완전 공개)다. ch38(오픈 사이언스)에서 다룬 것처럼 Zenodo에 데이터를 올리고 DOI를 받으면 가장 깔끔하다.
 
-**Code Availability Statement.** 코드가 연구의 핵심 구성요소인 경우(특히 ML/시뮬레이션 연구), 코드 공개 여부도 명시한다. "All code used in this study is available at https://github.com/[username]/[repo] under [license]." 코드 공개는 점점 표준이 되고 있다. 공개를 거부할 합리적 이유가 없다면 공개한다.
+**Code Availability Statement.** 코드가 연구의 핵심 구성요소인 경우(특히 ML/시뮬레이션 연구), 코드 공개 여부도 명시한다. "All code used in this study is available at `https://github.com/[username]/[repo]` under [license]." 코드 공개는 점점 표준이 되고 있다. 공개를 거부할 합리적 이유가 없다면 공개한다.
 
 **Ethics Statement.** 인간이나 동물을 대상으로 하는 연구의 경우 IRB(Institutional Review Board) 또는 IACUC(Institutional Animal Care and Use Committee) 승인을 받았음을 명시한다. "All experimental procedures involving human subjects were approved by the [Institution] IRB (Protocol #XXXX) and conducted in accordance with the Declaration of Helsinki." 공학 연구라도 인간 데이터(설문, 사진, 음성)를 사용하면 해당된다(ch29 참조).
 
