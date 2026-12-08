@@ -21,7 +21,7 @@ export function cleanForSpeech(text) {
  * possible, else after a comma or a space; short sentences stay together.
  */
 export function speechChunks(text, max = 160) {
-  const sentences = text.match(/[^.!?。…]+(?:[.!?。…]+["'”’)\]]*|$)\s*/g) ?? [text];
+  const sentences = text.match(/[^.!?\u3002\u2026]+(?:[.!?\u3002\u2026]+["'\u201d\u2019)\]]*|$)\s*/g) ?? [text];
   const out = [];
   let cur = '';
   const push = (s) => {

@@ -94,4 +94,7 @@ test('fragmentFromRuns: whole words, context, one block per term, reserved chara
   // "-", "," and "&" escaped; zero-width characters (from math) dropped; empty runs ignored.
   assert.match(fragmentFromRuns([{ text: 'A-B, C&D\u200b', before: '', after: '' }, { text: '  ', before: '', after: '' }]), /^#:~:text=A%2DB%2C%20C%26D$/);
   assert.equal(fragmentFromRuns([]), '');
+  // A long run of few long words: whole, never a start and an end that overlap (which matches nothing).
+  const longWords = 'Reproducibility-oriented experimentation methodology underpins trustworthy computational research';
+  assert.equal(decode(fragmentFromRuns([{ text: longWords, before: '', after: '' }])).length, 1);
 });

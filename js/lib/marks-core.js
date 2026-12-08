@@ -140,8 +140,12 @@ export function fragmentFromRuns(runs) {
   const after = words(last.after.slice(tail(last).length)).slice(0, 2);
   const parts = [];
   if (before.length) parts.push(`${enc(before)}-`);
-  if (list.length === 1 && lead.join(' ').length <= 80) {
-    parts.push(enc(words(head(first) + first.text + tail(first))));
+  const whole = words(head(first) + first.text + tail(first));
+  if (list.length === 1 && (whole.join(' ').length <= 80 || whole.length <= 8)) {
+    parts.push(enc(whole));
+  } else if (list.length === 1) {
+    // Start and end must not overlap, or nothing matches.
+    parts.push(enc(whole.slice(0, 4)), enc(whole.slice(-4)));
   } else {
     parts.push(enc(lead.slice(0, 4)), enc(end.slice(-4)));
   }

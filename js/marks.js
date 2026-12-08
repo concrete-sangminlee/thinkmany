@@ -564,6 +564,10 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     if (el && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       showMarkBar(el, { focus: true });
+    } else if (mode === 'mark' && !bar.hidden && e.key === 'Escape') {
+      const back = shown;
+      hide();
+      back?.focus({ preventScroll: true });
     } else if (mode === 'select' && !bar.hidden) {
       // H underlines the selection, N adds a note (by key position, so a Korean keyboard works too).
       const plain = !(e.metaKey || e.ctrlKey || e.altKey);
@@ -574,6 +578,16 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       }
     }
   });
+  // A mark's bar whose mark has scrolled out of sight would float over other text.
+  addEventListener(
+    'scroll',
+    () => {
+      if (mode !== 'mark' || !shown || bar.contains(document.activeElement)) return;
+      const r = shown.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) hide();
+    },
+    { passive: true },
+  );
   // Focus gone to a field or a dialog (search, say): the bar no longer applies.
   document.addEventListener('focusin', (e) => {
     if (mode === 'select' && !bar.contains(e.target) && !e.target.closest?.('#prose')) hide();
