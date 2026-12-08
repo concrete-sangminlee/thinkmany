@@ -8,7 +8,6 @@ import { getChecks, setChecks } from './lib/store.js';
 import { icon } from './lib/html.js';
 import { chapterHref } from './lib/paths.js';
 
-const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs';
 
 const mathDone = new WeakMap();
 
@@ -33,7 +32,6 @@ export function enhance(root, chapterId) {
   }
   const done = root.querySelector('.math:not([data-rendered])') ? math(root) : null;
   mathDone.set(root, done);
-  if (root.querySelector('code.language-mermaid')) mermaid(root);
   return done;
 }
 
@@ -79,7 +77,7 @@ function tables(root) {
 function codeBlocks(root) {
   for (const pre of root.querySelectorAll('pre')) {
     const code = pre.querySelector('code');
-    if (!code || code.classList.contains('language-mermaid')) continue;
+    if (!code) continue;
     const lang = [...code.classList].find((c) => c.startsWith('language-'))?.slice(9) ?? '';
 
     const figure = document.createElement('figure');
@@ -279,25 +277,6 @@ async function math(root) {
   }
 }
 
-async function mermaid(root) {
-  try {
-    const { default: m } = await import(MERMAID);
-    const dark = document.documentElement.dataset.theme === 'dark' ||
-      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-    m.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral' });
-    const nodes = [];
-    for (const code of root.querySelectorAll('code.language-mermaid')) {
-      const div = document.createElement('div');
-      div.className = 'mermaid';
-      div.textContent = code.textContent;
-      code.parentElement.replaceWith(div);
-      nodes.push(div);
-    }
-    await m.run({ nodes });
-  } catch {
-    /* leave the source visible */
-  }
-}
 
 /**
  * Highlight `terms` inside the section that starts at `heading` (or the

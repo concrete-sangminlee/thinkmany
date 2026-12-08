@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>미리 보기</title>
@@ -19,24 +20,6 @@
     The editor sends { md, id, titles } with postMessage.
   -->
   <article class="prose" id="prose"></article>
-  <script type="module">
-    import { renderMarkdown } from '../js/render.js';
-    import { enhance } from '../js/enhance.js';
-    import { setBase } from '../js/lib/paths.js';
-
-    setBase(new URL('../', location.href).pathname);
-    const prose = document.getElementById('prose');
-
-    addEventListener('message', (e) => {
-      if (e.origin !== location.origin || e.source !== parent) return;
-      const { md, id, titles } = e.data ?? {};
-      if (typeof md !== 'string') return;
-      const { html } = renderMarkdown(md, { titles: new Map(titles ?? []), current: id ?? '' });
-      prose.innerHTML = html;
-      delete prose.dataset.enhanced; // a fresh render: enhance it again
-      enhance(prose, id ?? 'preview');
-    });
-    parent.postMessage({ type: 'preview-ready' }, location.origin);
-  </script>
+  <script type="module" src="preview.js"></script>
 </body>
 </html>

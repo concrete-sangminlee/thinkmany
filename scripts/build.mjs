@@ -33,7 +33,8 @@ import { makeEpub, EPUB_FILE } from './lib/epub.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const CHECK_ONLY = args.includes('--check');
-const OUT = path.resolve(ROOT, args.includes('--out') ? args[args.indexOf('--out') + 1] : '_site');
+const outArg = args.includes('--out') ? args[args.indexOf('--out') + 1] : '_site';
+const OUT = path.resolve(ROOT, outArg && !outArg.startsWith('--') ? outArg : '');
 
 /** Files and folders copied to the site as they are. */
 const STATIC = ['css', 'js', 'assets', 'content', 'admin', 'sw.js', 'manifest.webmanifest', '.nojekyll'];
@@ -68,6 +69,9 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   setBase(base);
   const book = createBook(data.config, data.index);
 
+  // The output folder is emptied first: never let that be the repository or anything holding it.
+  assertSafeOut(out);
+  if (typeof (await import('node:zlib')).crc32 !== 'function') throw new Error(`Node 22.2 이상이 필요합니다 (지금 ${process.version}): 전자책 ZIP이 zlib.crc32를 씁니다`);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   for (const item of STATIC) {
@@ -198,8 +202,8 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
  * theme script that runs before first paint, the 404 redirect), never by
  * 'unsafe-inline', so an injected <script> or onerror= does nothing. Styles
  * allow inline (KaTeX positions with style attributes). The CDN appears only
- * where a page loads the Pretendard fallback, and for the pinned mermaid
- * build that renders diagrams. A meta CSP cannot set frame-ancestors.
+ * only where a page loads the Pretendard fallback (a character the book
+ * font lacks). A meta CSP cannot set frame-ancestors.
  */
 export function withCsp(html) {
   const hashes = [];
@@ -209,7 +213,7 @@ export function withCsp(html) {
   const cdn = html.includes('https://cdn.jsdelivr.net/gh/orioncactus/pretendard') ? ' https://cdn.jsdelivr.net' : '';
   const policy = [
     "default-src 'self'",
-    `script-src 'self' ${hashes.join(' ')} https://cdn.jsdelivr.net/npm/mermaid@11.12.0/`.replace(/\s+/g, ' '),
+    `script-src 'self' ${hashes.join(' ')}`.trim(),
     `style-src 'self' 'unsafe-inline'${cdn}`,
     `font-src 'self'${cdn}`,
     "img-src 'self' data:",
@@ -324,14 +328,38 @@ function hashFiles(paths) {
  * executable anyway, and turn heading data-slug into ids so #anchors work
  * before the script loads.
  */
+/**
+ * The build's last line of defence for raw HTML in chapters (the lint rejects
+ * all of this first). Repeated until nothing changes, so a tag split to
+ * survive one pass ("<scr<script></script>ipt>") does not survive.
+ */
 export function finishProse(htmlText) {
-  return htmlText
-    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-    .replace(/<\/?(iframe|object|embed)\b[^>]*>/gi, '')
-    // Event handler attributes, inside tags only: prose and code may well say "once = true".
-    .replace(/<[a-zA-Z][^>]*>/g, (tag) => tag.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ''))
-    .replace(/(href|src)\s*=\s*"\s*javascript:[^"]*"/gi, '$1="#"')
-    .replace(/<(h[1-6]) data-slug="([^"]+)">/g, '<$1 id="$2">');
+  const once = (h) =>
+    h
+      .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+      .replace(/<\/?(script|iframe|object|embed|meta|style|form|link|base)\b[^>]*>/gi, '')
+      // Event handler attributes, inside tags only: prose and code may well say "once = true".
+      .replace(/<[a-zA-Z][^>]*>/g, (tag) =>
+        tag
+          .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          .replace(/\s(href|src|action|formaction)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (attr, name, value) =>
+            /^["']?\s*(javascript|vbscript|data):/i.test(value.replace(/&#x?0*(?:61|97);/gi, 'a').replace(/[\s\u0000-\u001f]/g, '')) ? ` ${name}="#"` : attr,
+          ),
+      );
+  let out = htmlText;
+  for (let prev = null; prev !== out; ) {
+    prev = out;
+    out = once(out);
+  }
+  return out.replace(/<(h[1-6]) data-slug="([^"]+)">/g, '<$1 id="$2">');
+}
+
+/** Refuse an output folder that is the repository, holds it, or holds a repository. */
+export function assertSafeOut(out) {
+  const dir = path.resolve(out);
+  const rel = path.relative(dir, ROOT);
+  if (!rel || !rel.startsWith('..')) throw new Error(`빌드 출력 폴더로 저장소나 그 상위 폴더(${dir})는 쓸 수 없습니다`);
+  if (fs.existsSync(path.join(dir, '.git')) || fs.existsSync(path.join(dir, 'package.json'))) throw new Error(`${dir}에는 저장소가 들어 있어 비울 수 없습니다`);
 }
 
 function headTags({ site, title, url, type, description, jsonLd, image = 'assets/og-image.png', imageAlt = '연구 많이 된다, 잘 때도 생각날 거야. 대학원생 연구 가이드' }) {
@@ -483,7 +511,8 @@ function serviceWorker(out, version) {
       const rel = `${dir}/${f}`;
       if (fs.statSync(path.join(out, rel)).isDirectory()) walk(rel);
       // KaTeX is cached when a reader needs it (or saves the book).
-      else if (/\.(m?js)$/.test(f) && !rel.startsWith('js/vendor/katex/')) files.push(`${rel}?v=${version}`);
+      // Not the admin page's checks (lint, config): a reader never runs them.
+      else if (/\.(m?js)$/.test(f) && !rel.startsWith('js/vendor/katex/') && !/^js\/lib\/(lint|config-format)\.js$/.test(rel)) files.push(`${rel}?v=${version}`);
     }
   };
   walk('js');

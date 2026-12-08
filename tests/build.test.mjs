@@ -288,6 +288,11 @@ test('reader pages carry a Content-Security-Policy that allows their own inline 
       assert.ok(scriptSrc.includes(`'sha256-${hash}'`), `${f}: inline script allowed by its hash`);
     }
   }
-  assert.ok(!read('admin/index.html').includes('Content-Security-Policy'), 'the admin page is left as it is');
+  // The admin page has its own policy (written in its file, not by the build): no inline scripts, the token only to GitHub.
+  const admin = read('admin/index.html');
+  assert.match(admin, /Content-Security-Policy" content="default-src 'self'; script-src 'self' https:\/\/cdn\.jsdelivr\.net\/npm\/easymde@2\.21\.0\/;[^"]*connect-src https:\/\/api\.github\.com;/);
+  assert.doesNotMatch(admin, /<script(?![^>]*\bsrc=)[^>]*>/, 'no inline script on the admin page');
+  assert.doesNotMatch(admin, /\son[a-z]+=/, 'no inline event handlers on the admin page');
+  assert.match(read('admin/preview.html'), /Content-Security-Policy" content="default-src 'self'; script-src 'self';/);
   assert.match(withCsp('<meta charset="UTF-8"><link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/x.css">'), /style-src 'self' 'unsafe-inline' https:\/\/cdn\.jsdelivr\.net; font-src 'self' https:\/\/cdn\.jsdelivr\.net/, 'the CDN only with the font fallback');
 });
