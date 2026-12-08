@@ -86,6 +86,11 @@ test('chapter pages carry Chapter and BreadcrumbList structured data', () => {
   }
 });
 
+test('the book font covers every character the reader shows (else every page pulls a CDN font)', () => {
+  const gaps = missingChars(new URL('..', import.meta.url).pathname);
+  assert.deepEqual(gaps, [], 'run `npm run fonts`, or write a character only code needs as an escape (\\u2019)');
+});
+
 test('pages load the book font from this site, and a CDN only while the font has gaps', () => {
   const gaps = missingChars(new URL('..', import.meta.url).pathname);
   assert.match(read('css/styles.css'), /@font-face\s*\{[^}]*'Thinkmany Sans'[^}]*url\('\.\.\/assets\/fonts\/thinkmany-sans\.woff2'\)/);

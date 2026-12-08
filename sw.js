@@ -5,15 +5,17 @@
  * against the registration scope, so the same file works at
  * https://concrete-sangminlee.github.io/thinkmany/ and on the dev server.
  *
- * - Files whose URL carries this deploy's "?v=" never change: the cache
- *   answers them first (the install step stores exactly those URLs).
+ * - Files whose URL carries a "?v=" never change: the cache answers them
+ *   first (the install step stores this deploy's; the last few deploys' are
+ *   kept, so a page saved earlier runs with its own code).
  * - Everything else same-origin is network-first, so a deploy is visible on
  *   the next load; responses are cached as they arrive.
  * - Pages, chapter markdown and the search data go to a cache that outlives
  *   deploys (a book saved for offline reading), keyed without query strings
  *   so links with ?utm=... do not pile up copies.
  * - Offline, a chapter page or markdown file opened before is served from
- *   the cache. Any other page falls back to app.html, the empty reader shell.
+ *   the cache (and on a connection slower than 4 s, too). Any other page
+ *   falls back to app.html, the empty reader shell.
  * - Fonts and KaTeX are served from this site, so they follow the same rules.
  *   Cross-origin requests are left alone.
  */
@@ -22,6 +24,9 @@ const PRECACHE = [/*__PRECACHE__*/];
 
 const SHELL = `thinkmany-shell-${VERSION}`;
 const PAGES = 'thinkmany-pages';
+// Earlier deploys' code is kept a while: a page saved before a deploy goes on
+// running the code it was built with (old HTML with new code can break).
+const KEEP_SHELLS = 3;
 const scope = new URL(self.registration.scope);
 const shellUrl = new URL('app.html', scope).href;
 
@@ -36,34 +41,62 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== PAGES).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      // Shell caches in the order they were made (oldest first): keep the newest few.
+      const keys = await caches.keys();
+      const shells = keys.filter((k) => k.startsWith('thinkmany-shell-') && k !== SHELL);
+      const order = JSON.parse((await (await caches.match(new URL('__shells__', scope).href))?.text()) ?? '[]').filter((k) => shells.includes(k));
+      const known = [...order, ...shells.filter((k) => !order.includes(k)), SHELL];
+      const keep = known.slice(-KEEP_SHELLS);
+      await Promise.all(keys.filter((k) => k.startsWith('thinkmany-') && k !== PAGES && !keep.includes(k)).map((k) => caches.delete(k)));
+      const pages = await caches.open(PAGES);
+      await pages.put(new URL('__shells__', scope).href, new Response(JSON.stringify(keep)));
+      await self.clients.claim();
+    })(),
   );
 });
 
 /** Files a saved book needs (math, search data): kept with the pages, across deploys. */
 const KEPT = /\/js\/vendor\/katex\/|\/content\/(search|toc)\.json$/;
 
+/** One cache key per page: /ch05, /ch05/ and /ch05/index.html are the same page. */
+function pageKey(url) {
+  let path = url.pathname.replace(/index\.html$/, '');
+  if (!path.endsWith('/') && !/\.[a-z0-9]+$/i.test(path.split('/').pop())) path += '/';
+  return url.origin + path;
+}
+
+const keyFor = (request, url) => (request.mode === 'navigate' ? pageKey(url) : url.origin + url.pathname);
+
+async function fromCache(request, url) {
+  if (request.mode === 'navigate') return caches.match(pageKey(url));
+  return (await caches.match(request)) ?? (await caches.match(request, { ignoreSearch: true }));
+}
+
 async function networkFirst(request) {
   const url = new URL(request.url);
-  if (url.searchParams.get('v') === VERSION) {
+  // A versioned file never changes: any deploy's copy, from the cache first.
+  if (url.searchParams.has('v')) {
     const hit = await caches.match(request);
     if (hit) return hit;
   }
   const keep = request.mode === 'navigate' || /\.md$/.test(url.pathname) || KEPT.test(url.pathname);
-  try {
-    const response = await fetch(request);
+  const network = fetch(request).then((response) => {
     if (response.ok) {
-      const cache = await caches.open(keep ? PAGES : SHELL);
       // Long-lived entries are stored without their query string.
-      cache.put(keep ? url.origin + url.pathname : request, response.clone());
+      const stored = response.clone();
+      caches.open(keep ? PAGES : SHELL).then((cache) => cache.put(keep ? keyFor(request, url) : request, stored));
     }
     return response;
+  });
+  network.catch(() => {}); // a late failure after the cache answered is not an error
+  // On a weak connection, a page saved before answers after a few seconds instead of hanging.
+  const slow = request.mode === 'navigate' ? new Promise((resolve) => setTimeout(resolve, 4000)).then(() => fromCache(request, url)) : null;
+  try {
+    const first = slow ? await Promise.race([network, slow.then((r) => r ?? network)]) : await network;
+    return first;
   } catch (err) {
-    // Offline: the exact file first, then any version of it.
-    const cached = (await caches.match(request)) ?? (await caches.match(request, { ignoreSearch: true }));
+    const cached = await fromCache(request, url);
     if (cached) return cached;
     if (request.mode === 'navigate') {
       const shell = await caches.match(shellUrl);
@@ -72,6 +105,27 @@ async function networkFirst(request) {
     throw err;
   }
 }
+
+// The app asks for the page it was opened on (fetched before this worker was
+// in charge) and what that page used, so a first visit can be read offline.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'keep' || !Array.isArray(event.data.urls)) return;
+  event.waitUntil(
+    caches.open(PAGES).then((cache) =>
+      Promise.all(
+        event.data.urls.slice(0, 40).map(async (href) => {
+          const url = new URL(href, scope);
+          if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+          const page = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+          const key = page ? pageKey(url) : url.origin + url.pathname;
+          if (await cache.match(key)) return;
+          const response = await fetch(url.origin + url.pathname + (page ? '' : url.search)).catch(() => null);
+          if (response?.ok) await cache.put(key, response);
+        }),
+      ),
+    ),
+  );
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

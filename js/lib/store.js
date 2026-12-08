@@ -220,6 +220,9 @@ export function onExternalChange(fn) {
 if (typeof addEventListener === 'function') {
   addEventListener('storage', (e) => {
     if (e.key !== null && !e.key.startsWith(PREFIX)) return;
+    // Cleared there (all storage, or these keys): cleared here too, not written back from memory.
+    if (e.key === null || (e.key === PREFIX + 'bookmarks' && e.newValue === null)) bookmarks = new Set();
+    if (e.key === null || (e.key === PREFIX + 'progress' && e.newValue === null)) progress = {};
     freshBookmarks();
     freshProgress();
     for (const fn of listeners) fn(e.key === null ? null : e.key.slice(PREFIX.length));

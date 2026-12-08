@@ -227,6 +227,7 @@ function openSearch() {
  */
 function initOutline() {
   const dialog = $('#outline-dialog');
+  if (!dialog) return; // a page saved offline by an older version of the site
   const holder = dialog.querySelector('[data-outline]');
   $('#outline-btn').addEventListener('click', () => {
     const tree = document.querySelector('.toc-inline .toc-tree, .page-toc .toc-tree');
@@ -255,8 +256,10 @@ function initOutline() {
 function refreshMarksPanel() {
   const c = marks?.counts() ?? { marks: 0, notes: 0 };
   const text = c.marks ? `밑줄 ${c.marks}개${c.notes ? ` · 메모 ${c.notes}개` : ''}` : '본문에서 문장을 고르면 밑줄을 긋고 메모를 남길 수 있습니다.';
-  $('[data-marks-summary]').textContent = text;
-  $('[data-marks="open"]').disabled = !c.marks;
+  const summary = $('[data-marks-summary]');
+  if (summary) summary.textContent = text;
+  const open = $('[data-marks="open"]');
+  if (open) open.disabled = !c.marks;
 }
 
 function onKey(e) {
@@ -303,7 +306,8 @@ function onKey(e) {
 function jumpSection(dir) {
   const hs = [...document.querySelectorAll('#prose h2[id]')];
   const y = topOffset() + 4;
-  let i = hs.findIndex((h) => h.getBoundingClientRect().top > y);
+  // A heading scrolled to sits at y, give or take a fraction of a pixel.
+  let i = hs.findIndex((h) => h.getBoundingClientRect().top > y + 2);
   if (i === -1) i = hs.length;
   const target = dir > 0 ? hs[i] : hs[Math.max(0, i - 2)];
   target?.scrollIntoView({ behavior: smooth(), block: 'start' });
@@ -511,15 +515,21 @@ async function route({ initial = false, pop = false } = {}) {
   }
   if (next.kind === 'external') {
     // Only reachable on first load (e.g. the offline shell at an odd path); never reload in a loop.
-    if (initial) showMissing(decodeURIComponent(location.pathname));
+    if (initial) showMissing(decode(location.pathname));
     else location.reload();
     return;
   }
 
+  // A scroll position still waiting to be saved belongs to the page being left.
+  clearTimeout(onScroll.remember);
+  onScroll.remember = 0;
   persistProgress();
   if (!desktop.matches) toggleSidebar(false);
-  const y = pop ? history.state?.y : undefined;
-  const at = pop ? history.state?.at : undefined;
+  // Back, Forward and reload return to where this entry was read.
+  const nav = initial ? performance.getEntriesByType?.('navigation')?.[0]?.type : null;
+  const restoring = pop || nav === 'reload' || nav === 'back_forward';
+  const y = restoring ? history.state?.y : undefined;
+  const at = restoring ? history.state?.at : undefined;
   const terms = pendingTerms;
   pendingTerms = [];
 
@@ -617,8 +627,17 @@ async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false
       // Offline, a chapter first opened as a page is cached as that page, not as
       // markdown: load the page (the address already points at it).
       if (await cachedPage(ch)) {
-        location.reload();
-        return;
+        // Load the saved page by its own address (this one may lack the
+        // trailing slash), and reload at most once, so this can never loop.
+        const want = chapterHref(ch.id);
+        if (location.pathname !== want) {
+          location.replace(want + location.hash);
+          return;
+        }
+        if (once(`reload:${ch.id}`)) {
+          location.reload();
+          return;
+        }
       }
       const why = navigator.onLine ? '네트워크 상태를 확인한 뒤 다시 시도해 주세요.' : '오프라인에서는 한 번 열어 본 장만 읽을 수 있습니다. 설정에서 책 전체를 저장해 두면 모든 장을 읽을 수 있습니다.';
       $('#prose').removeAttribute('aria-busy');
@@ -658,6 +677,17 @@ async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false
   // In-app arrival: focus the section asked for, or else the chapter title.
   if (!hydrate && !target) $('.chapter-title').focus({ preventScroll: true });
   onScroll();
+}
+
+/** True the first time it is asked about `key` in this tab. */
+function once(key) {
+  try {
+    if (sessionStorage.getItem(`tm:${key}`)) return false;
+    sessionStorage.setItem(`tm:${key}`, '1');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Whether the service worker holds this chapter's prerendered page. */
@@ -751,16 +781,23 @@ function scrollToAnchor(anchor, animate, terms = [], { focus = true } = {}) {
     target = highlightTerms(prose, heading, terms) ?? heading;
     marks?.refresh();
   }
+  if (!target && anchor) {
+    // Not a section but something else on the page (the skip link's #main): the browser's to handle.
+    const other = document.getElementById(anchor);
+    if (other) {
+      other.focus?.({ preventScroll: true });
+      return other;
+    }
+  }
   if (!target) {
     if (anchor) toast(anchor.startsWith('mark-') ? '본문이 고쳐져 이 밑줄의 자리를 찾지 못했습니다' : '해당 섹션을 찾지 못해 장의 처음으로 이동했습니다');
     scrollTo({ top: 0 });
     return null;
   }
+  // A section, search hit or mark inside a closed tab or <details>: open it first.
+  reveal(target);
   const isMark = target.matches('mark.reader-mark');
-  if (isMark) {
-    reveal(target);
-    flash(target);
-  }
+  if (isMark) flash(target);
   const block = target === heading && !isMark ? 'start' : 'center';
   if (animate) target.scrollIntoView({ block, behavior: smooth() });
   else pin(target, block);
@@ -876,8 +913,11 @@ function onScroll() {
   $('#to-top').classList.toggle('is-visible', scrollY > 1600 && scrollY < lastScrollY);
   lastScrollY = scrollY;
   // Remember where this page is scrolled, so Forward (not only Back) returns here.
-  clearTimeout(onScroll.remember);
-  onScroll.remember = setTimeout(rememberScroll, 250);
+  // Throttled, not debounced: Back right after scrolling keeps where this page was.
+  onScroll.remember ||= setTimeout(() => {
+    onScroll.remember = 0;
+    rememberScroll();
+  }, 120);
   if (current.kind !== 'chapter' || !current.headings.length) return;
   spy();
   updateReadingLeft();
@@ -966,7 +1006,16 @@ async function boot() {
   renderSidebar();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register(new URL('sw.js', ROOT).href, { scope: ROOT.pathname }).catch(() => {});
+    navigator.serviceWorker
+      .register(new URL('sw.js', ROOT).href, { scope: ROOT.pathname })
+      .then(() => navigator.serviceWorker.ready)
+      .then((reg) => {
+        // This page (and its math styles and fonts) arrived before the worker was in charge:
+        // ask it to keep them, so a chapter opened from a shared link can be read offline.
+        const used = performance.getEntriesByType('resource').map((r) => r.name).filter((u) => /\/js\/vendor\/katex\//.test(u));
+        reg.active?.postMessage({ type: 'keep', urls: [location.origin + location.pathname, ...used] });
+      })
+      .catch(() => {});
   }
 }
 

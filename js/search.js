@@ -47,6 +47,12 @@ export function initSearch(book, { onOpenResult }) {
       indexState.ready = true;
       return;
     }
+    // The worker failed to load or crashed: say the body search is unavailable
+    // (the next opening of search tries again) instead of "indexing" forever.
+    worker.onerror = () => {
+      indexState = { ...indexState, ready: true, failed: book.chapters.length };
+      renderStatus();
+    };
     worker.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'progress') {

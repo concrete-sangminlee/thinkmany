@@ -1582,36 +1582,6 @@ body.sidebar-collapsed #main {
   box-shadow: 0 0 0 2px var(--mark);
 }
 
-/* Long chapters: blocks well below the first screen are laid out only as
-   they come near, which cuts the layout work of opening the longest chapter
-   about fourfold. Until then each takes a guessed height (the median of its
-   kind, measured over the book), and once seen it keeps its real one (auto).
-   Only where the browser keeps the text in place while sizes settle (scroll
-   anchoring): elsewhere the page would jump when scrolling back up. Headings
-   stay laid out, for the section tracking and J/K, and so do blocks with
-   math, whose superscripts reach a few pixels past their line (a skipped
-   block may not paint outside its box). */
-@supports (overflow-anchor: auto) {
-  #prose > :nth-child(n + 9):not(h2, h3, :has(.katex)) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 3.2rem;
-    /* Focus rings, search hits and marks at a block's edge draw a few pixels outside it. */
-    overflow-clip-margin: 8px;
-  }
-
-  #prose > :is(ul, ol, blockquote, .math):nth-child(n + 9) {
-    contain-intrinsic-size: auto 9rem;
-  }
-
-  #prose > :is(.highlight-box, .codeblock):nth-child(n + 9) {
-    contain-intrinsic-size: auto 16rem;
-  }
-
-  #prose > :is(.table-wrap, .tab-container, .card-grid, .do-dont, .timeline, .pipeline, .check-list):nth-child(n + 9) {
-    contain-intrinsic-size: auto 28rem;
-  }
-}
-
 /* Listening (js/listen.js): the bar at the bottom and the block being read. */
 .chapter-actions [hidden] {
   display: none;
@@ -1779,6 +1749,10 @@ body.is-listening #main {
   background: var(--bg-elev);
   box-shadow: var(--shadow-lg);
   font-size: 0.88rem;
+}
+
+.mark-bar[hidden] {
+  display: none;
 }
 
 .mark-bar[role='toolbar'] {
@@ -2869,10 +2843,6 @@ dialog::backdrop {
   .listen-bar,
   .skip-link {
     display: none !important;
-  }
-
-  #prose > * {
-    content-visibility: visible !important;
   }
 
   /* A reader's own marks are printed with the chapter. */

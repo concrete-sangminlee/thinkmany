@@ -52,7 +52,8 @@ async function buildIndex({ chapters, searchUrl }) {
     failed = await fromSearchData(searchUrl, chapters);
   } catch {
     sections.length = 0;
-    failed = await fromMarkdown(chapters);
+    // Offline without the search data: index the saved chapters (and say how many could not be).
+    failed = await fromMarkdown(chapters).catch(() => chapters.length);
   }
   sections.sort((a, b) => a.order - b.order);
   postMessage({ type: 'ready', failed });
