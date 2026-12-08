@@ -157,6 +157,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Moving focus scrolls the element clear of the fixed top bar (and of the listen bar). */
+  scroll-padding-top: calc(var(--topbar-h) + 16px);
+}
+
+html:has(body.is-listening) {
+  scroll-padding-bottom: 96px;
 }
 
 :target {
@@ -496,7 +502,8 @@ body[data-view='chapter'] .topbar {
 .segmented button[aria-pressed='true'] {
   background: var(--bg-elev);
   color: var(--fg);
-  box-shadow: var(--shadow);
+  /* The chosen one is told apart by a 3:1 edge, not only by a slightly lighter fill. */
+  box-shadow: inset 0 0 0 1.5px var(--fg-muted), var(--shadow);
 }
 
 .segmented .count {
@@ -1826,7 +1833,7 @@ body.is-listening #main {
   width: 100%;
   min-height: 7rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--fg-faint);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--fg);
@@ -2486,6 +2493,11 @@ dialog::backdrop {
   padding: 0.6rem 0.6rem 0.6rem 1.1rem;
   border-bottom: 1px solid var(--line);
   color: var(--fg-muted);
+}
+
+/* The search box itself has no outline; the row shows where the keyboard is. */
+.search-head:has(input:focus-visible) {
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .search-head input {
@@ -3197,6 +3209,23 @@ dialog::backdrop {
   color: var(--fg);
   font-size: 0.85rem;
   line-height: 1.55;
+}
+
+.popover-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  margin-top: 0.6rem;
+  color: var(--fg);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.popover-switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }
 
 .popover-hint {

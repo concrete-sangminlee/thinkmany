@@ -95,6 +95,11 @@ export function setSize(v) {
   write('size', SIZES.includes(v) ? v : 'md');
 }
 
+/* ---------- single-key shortcuts (J, K, /, ...), which a reader can turn off ---------- */
+// Off for speech input and screen readers in focus mode, where a letter is a word or a command.
+export const keysOn = () => read('keys', 'on') !== 'off';
+export const setKeysOn = (on) => write('keys', on ? 'on' : 'off');
+
 /* ---------- bookmarks ---------- */
 const cleanBookmarks = (v) => new Set(Array.isArray(v) ? v.filter(validId) : []);
 let bookmarks = cleanBookmarks(read('bookmarks', []));

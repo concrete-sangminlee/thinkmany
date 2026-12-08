@@ -115,7 +115,7 @@ function initDisplayMenu() {
     if (b) setSize(b.dataset.size);
     if (e.target.closest('[data-marks="open"]')) {
       open(false);
-      marks?.openAll();
+      marks?.openAll({ returnTo: btn }); // the menu is closed: focus comes back to its button
     }
   });
   document.addEventListener('click', (e) => {
@@ -132,6 +132,14 @@ function initDisplayMenu() {
     }
   });
   applySize(store.getSize());
+  const keys = menu.querySelector('[data-keys]');
+  if (keys) {
+    keys.checked = store.keysOn();
+    keys.addEventListener('change', () => {
+      store.setKeysOn(keys.checked);
+      toast(keys.checked ? '한 글자 단축키를 켰습니다' : '한 글자 단축키를 껐습니다. Ctrl K 검색은 그대로입니다');
+    });
+  }
 }
 
 /* ================================================================== */
@@ -205,9 +213,8 @@ function toggleSidebar(force) {
   body.classList.toggle('nav-open', open);
   $('#menu-btn').setAttribute('aria-expanded', String(open));
   $('#scrim').hidden = !open;
-  // Everything the drawer covers leaves the tab order (the top bar included).
-  $('#main').inert = open;
-  $('.topbar').inert = open;
+  // Everything the drawer covers leaves the tab order (the top bar, the skip link and "to top" included).
+  for (const el of [$('#main'), $('.topbar'), $('.skip-link'), $('#to-top')]) if (el) el.inert = open;
   if (open) {
     ($('#sidebar .toc-link[aria-current="page"]') ?? $('#sidebar a'))?.focus({ preventScroll: true });
     revealInSidebar();
@@ -278,6 +285,7 @@ function onKey(e) {
   }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   if (document.querySelector('dialog[open]')) return;
+  if (!store.keysOn()) return; // turned off in the settings menu
 
   const ch = current.kind === 'chapter' ? current.ch : null;
   const go = (target) => target && navigate(chapterHref(target.id));
@@ -747,7 +755,7 @@ function wireChapter(ch) {
       await navigator.clipboard.writeText(url);
       toast('링크를 복사했습니다');
     } catch {
-      toast(url);
+      prompt('이 링크를 복사하세요', url); // a toast would vanish before it could be copied
     }
   });
   view.querySelector('[data-action="print"]').addEventListener('click', () => print());

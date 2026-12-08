@@ -114,9 +114,16 @@ const REF_ALL = new RegExp(REF.source, 'g');
 
 const isRef = (id) => refs.titles.has(id) && id !== refs.current;
 
+/** How a chapter is named in a sentence: "ch05" reads as code, "5장" as Korean. */
+export const chapterLabel = (id) => `${Number(id.slice(2))}장`;
+
 function refLink(id) {
-  return `<a class="xref" href="${escapeHtml(chapterHref(id))}" title="${escapeHtml(refs.titles.get(id))}">${id}</a>`;
+  const title = escapeHtml(refs.titles.get(id));
+  return `<a class="xref" href="${escapeHtml(chapterHref(id))}" title="${title}" aria-label="${chapterLabel(id)}, ${title}">${chapterLabel(id)}</a>`;
 }
+
+/** A mention of the chapter being rendered: named the same way, not a link to itself. */
+const isSelf = (id) => refs.titles.has(id) && id === refs.current;
 
 const chapterRef = {
   name: 'chapterRef',
@@ -127,11 +134,11 @@ const chapterRef = {
   tokenizer(src) {
     if (this.lexer.state.inLink) return undefined;
     const m = /^ch\d{2}(?![A-Za-z0-9_-])/.exec(src);
-    if (!m || !isRef(m[0])) return undefined;
-    return { type: 'chapterRef', raw: m[0], text: m[0], id: m[0] };
+    if (!m || !(isRef(m[0]) || isSelf(m[0]))) return undefined;
+    return { type: 'chapterRef', raw: m[0], text: chapterLabel(m[0]), id: m[0], self: isSelf(m[0]) };
   },
   renderer(token) {
-    return refLink(token.id);
+    return token.self ? chapterLabel(token.id) : refLink(token.id);
   },
 };
 
@@ -156,6 +163,7 @@ function linkHtmlRefs(html, onRef = () => {}) {
       }
       if (skip) return part;
       return part.replace(REF_ALL, (id) => {
+        if (isSelf(id)) return chapterLabel(id);
         if (!isRef(id)) return id;
         onRef(id);
         return refLink(id);
@@ -279,7 +287,46 @@ export function lexChapter(md) {
 
 /** Render lexed tokens to (unsanitized) HTML. */
 export function renderTokens(tokens) {
-  return marked.parser(tokens);
+  return markEnglish(marked.parser(tokens));
+}
+
+/* ------------------------------------------------------------------ */
+/* English inside a Korean page: lang="en", so a screen reader (and the   */
+/* listen mode) reads it with an English voice instead of spelling it.    */
+/* ------------------------------------------------------------------ */
+
+const HANGUL = /[\uac00-\ud7a3\u3131-\u318e]/;
+const LATIN_WORDS = (t) => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) ?? []).length;
+// A quoted English sentence or phrase: "We propose a novel method." (four words or more).
+const QUOTED = /(["\u201c])([A-Za-z][^"\u201c\u201d<>\n]{12,}?)(["\u201d])/g;
+const NO_LANG = /^<(\/?)(code|pre|kbd|samp|script|style|textarea|span class="katex|span class="math|div class="math)/i;
+
+/**
+ * Block elements whose words are all English get lang="en"; quoted English in
+ * a Korean sentence gets a <span lang="en">. Code, math and tags are left alone.
+ */
+export function markEnglish(htmlText) {
+  // Whole blocks: a <p> or <li> with no Hangul and at least four English words.
+  let out = htmlText.replace(/<(p|li|blockquote|td|th)>([\s\S]*?)<\/\1>/g, (all, tag, inner) => {
+    const text = inner.replace(/<[^>]*>/g, ' ');
+    if (HANGUL.test(text) || LATIN_WORDS(text) < 4 || /<(p|li|ul|ol)\b/.test(inner)) return all;
+    return `<${tag} lang="en">${inner}</${tag}>`;
+  });
+  // Quoted runs inside Korean text.
+  let skip = 0;
+  out = out
+    .split(/(<[^>]*>)/)
+    .map((part, i) => {
+      if (i % 2) {
+        const m = NO_LANG.exec(part);
+        if (m && !part.endsWith('/>')) skip = Math.max(0, skip + (m[1] ? -1 : 1));
+        return part;
+      }
+      if (skip || !HANGUL.test(part)) return part;
+      return part.replace(QUOTED, (all, open, inner, close) => (HANGUL.test(inner) || LATIN_WORDS(inner) < 4 ? all : `${open}<span lang="en">${inner}</span>${close}`));
+    })
+    .join('');
+  return out;
 }
 
 /**
@@ -310,7 +357,7 @@ export function analyzeChapter(md) {
   const counts = new Map();
   const count = (id) => counts.set(id, (counts.get(id) ?? 0) + 1);
   marked.walkTokens(tokens, (t) => {
-    if (t.type === 'chapterRef') count(t.id);
+    if (t.type === 'chapterRef' && !t.self) count(t.id);
     else if (t.type === 'html' && t.block) linkHtmlRefs(t.text, count);
   });
   const refs = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([id]) => id);

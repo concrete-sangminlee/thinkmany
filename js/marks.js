@@ -134,7 +134,7 @@ function wrap(ix, rs, re, m) {
   }
   if (first) {
     first.id = `mark-${m.id}`;
-    first.tabIndex = -1;
+    first.tabIndex = 0; // reachable with Tab; Enter opens its bar
   }
   return first;
 }
@@ -517,10 +517,19 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     }
   });
   bar.addEventListener('keydown', (e) => {
+    const back = shown;
     if (e.key === 'Escape') {
-      const back = shown;
       hide();
       back?.focus({ preventScroll: true });
+      return;
+    }
+    // The bar sits at the end of the page: Tab past its ends goes back to the mark, not off the page.
+    const buttons = [...bar.querySelectorAll('button')];
+    const leaving = e.key === 'Tab' && (e.shiftKey ? document.activeElement === buttons[0] : document.activeElement === buttons.at(-1));
+    if (leaving && back) {
+      e.preventDefault();
+      hide();
+      back.focus({ preventScroll: true });
     }
   });
 
@@ -571,8 +580,12 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     } else if (mode === 'select' && !bar.hidden) {
       // H underlines the selection, N adds a note (by key position, so a Korean keyboard works too).
       const plain = !(e.metaKey || e.ctrlKey || e.altKey);
-      if (e.key === 'Escape') hide();
-      else if (plain && (e.code === 'KeyH' || e.code === 'KeyN')) {
+      if (e.key === 'Tab' && !e.shiftKey && !bar.contains(document.activeElement)) {
+        // A keyboard selection (caret browsing): Tab reaches the bar's buttons, 링크 included.
+        e.preventDefault();
+        bar.querySelector('button')?.focus();
+      } else if (e.key === 'Escape') hide();
+      else if (plain && store.keysOn() && (e.code === 'KeyH' || e.code === 'KeyN')) {
         e.preventDefault();
         markSelection({ note: e.code === 'KeyN' });
       }
@@ -657,7 +670,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   }
 
   /** The dialog with every chapter's marks. */
-  function openAll() {
+  function openAll({ returnTo = document.activeElement } = {}) {
     const dialog = document.createElement('dialog');
     dialog.className = 'help-dialog marks-dialog';
     dialog.setAttribute('aria-labelledby', 'marks-title');
@@ -698,7 +711,10 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     };
     render();
     document.body.append(dialog);
-    dialog.addEventListener('close', () => dialog.remove());
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (returnTo?.isConnected && !returnTo.closest('[hidden]') && !document.activeElement?.closest('#prose')) returnTo.focus({ preventScroll: true });
+    });
     dialog.addEventListener('click', async (e) => {
       if (e.target === dialog || e.target.closest('[data-close]') || e.target.closest('a')) {
         dialog.close();
