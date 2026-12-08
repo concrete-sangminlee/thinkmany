@@ -13,10 +13,19 @@ export async function loadBook() {
     fetchJSON(new URL('content/index.json', ROOT)).catch(() => null),
   ]);
   const book = createBook(config, index);
+  // Versions of the big data files (see the build): the URL changes only when the file does.
+  book.assets = index?.assets ?? {};
   let tocLoad = null;
   /** Outlines of every chapter, for heading search. Fetched once, on demand. */
-  book.ensureToc = () => (tocLoad ??= fetchJSON(new URL('content/toc.json', ROOT)).then((toc) => applyToc(book, toc)).catch(() => {}));
+  book.ensureToc = () => (tocLoad ??= fetchJSON(versioned('content/toc.json', book.assets.toc)).then((toc) => applyToc(book, toc)).catch(() => {}));
   return book;
+}
+
+/** A data file's URL, with its version when the book knows it. */
+export function versioned(file, v) {
+  const url = new URL(file, ROOT);
+  if (v) url.searchParams.set('v', v);
+  return url;
 }
 
 const cache = new Map();

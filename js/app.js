@@ -12,8 +12,6 @@
 import { ROOT, loadBook, fetchChapter } from './book.js';
 import { enhance, highlightTerms, clearHighlights } from './enhance.js';
 import { initSearch } from './search.js';
-import { initSync } from './sync.js';
-import { initOffline } from './offline.js';
 import { initMarks, reveal, flash } from './marks.js';
 import { initListen } from './listen.js';
 import { mount, icon, html } from './lib/html.js';
@@ -1092,11 +1090,29 @@ async function boot() {
   }
 
   search = initSearch(book, { onOpenResult: (href, terms) => navigate(href, { terms }) });
+  // The installed app's "검색" shortcut opens ./#search.
+  if (location.hash === '#search') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    searchWanted = true;
+  }
   if (searchWanted) search.open();
-  sync = initSync({ root: ROOT, toast, onImported: refreshReaderState, isKnown: (id) => Boolean(book.chapter(id)) });
+  // Moving the history and saving the book offline load when first needed (the library, an
+  // #import= link), not on every page.
+  let syncReal = null;
+  const loadSync = async () => (syncReal ??= (await import('./sync.js')).initSync({ root: ROOT, toast, onImported: refreshReaderState, isKnown: (id) => Boolean(book.chapter(id)) }));
+  sync = {
+    refresh: () => loadSync().then((s) => s.refresh()).catch(() => {}),
+    takeFromUrl: async () => (location.hash.startsWith('#import=') ? (await loadSync()).takeFromUrl() : false),
+  };
   // Reading in another tab: keep the sidebar, home numbers and bookmark button in step.
   store.onExternalChange(onOtherTab);
-  offline = initOffline({ book, toast });
+  let offlineReal = null;
+  offline = {
+    refresh: () =>
+      import('./offline.js')
+        .then(({ initOffline }) => (offlineReal ??= initOffline({ book, toast })).refresh())
+        .catch(() => {}),
+  };
   listen = initListen({
     toast,
     getProse: () => (current.kind === 'chapter' ? $('#prose') : null),

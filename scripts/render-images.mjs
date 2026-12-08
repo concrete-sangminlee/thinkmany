@@ -2,12 +2,12 @@
 /**
  * Regenerates the raster images from their sources (dev-only, needs Playwright):
  *   assets/favicon.svg     -> assets/icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png
- *   templates/og-image.html -> assets/og-image.png (1200x630 social card)
+ *   templates/og-image.html -> assets/og-image.jpg (1200x630 social card)
  *   templates/cover.html   -> assets/cover.jpg (1600x2400 cover of the EPUB edition)
  *   templates/og-chapter.html -> assets/og/chNN.jpg (one card per chapter)
  *
  * The build uses a chapter's card for its og:image when the file exists and
- * falls back to og-image.png otherwise, so a new chapter works before its
+ * falls back to og-image.jpg otherwise, so a new chapter works before its
  * card is rendered.
  *
  *   node scripts/render-images.mjs
@@ -69,7 +69,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: path.join(ASSETS, 'og-image.png') });
+  await page.screenshot({ path: path.join(ASSETS, 'og-image.jpg'), type: 'jpeg', quality: 86 });
   fs.unlinkSync(tmp);
   await page.close();
 
@@ -115,7 +115,7 @@ try {
       n++;
     }
   }
-  console.log(`assets/icon-{180,192,512,maskable-512}.png, assets/og-image.png, assets/cover.jpg, assets/og/*.jpg ${n}개 생성`);
+  console.log(`assets/icon-{180,192,512,maskable-512}.png, assets/og-image.jpg, assets/cover.jpg, assets/og/*.jpg ${n}개 생성`);
 } finally {
   await browser.close();
 }

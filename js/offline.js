@@ -8,7 +8,7 @@
  * markdown), and full-text search works too. KaTeX goes in with it, since a
  * chapter rendered in the browser needs it for its math.
  */
-import { chapterUrl, ROOT } from './book.js';
+import { chapterUrl, ROOT, versioned } from './book.js';
 
 /** The service worker's cache for pages and markdown (see sw.js). */
 const PAGES = 'thinkmany-pages';
@@ -34,7 +34,7 @@ export function initOffline({ book, toast }) {
   const meter = panel.querySelector('[data-offline-meter]');
   const urls = book.chapters.map(chapterUrl);
   // Besides the chapters: the outline file, so heading search works offline too.
-  const extras = [new URL('content/toc.json', ROOT).href];
+  const extras = [versioned('content/toc.json', book.assets?.toc).href];
   const mb = book.totals?.bytes ? Math.max(1, Math.round((book.totals.bytes + MATH_BYTES) / 1e6)) : 0;
   let saving = false;
 
