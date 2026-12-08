@@ -151,7 +151,7 @@ const NO_LINK = /^<(\/?)(a|code|pre|kbd|samp|script|style|textarea)\b/i;
  * tags changes; attributes, links and code stay as they are. onRef is
  * called with each linked id.
  */
-function linkHtmlRefs(html, onRef = () => {}) {
+function linkHtmlRefs(html, onRef = () => {}, { text = false } = {}) {
   let skip = 0;
   return html
     .split(/(<[^>]*>)/)
@@ -166,7 +166,7 @@ function linkHtmlRefs(html, onRef = () => {}) {
         if (isSelf(id)) return chapterLabel(id);
         if (!isRef(id)) return id;
         onRef(id);
-        return refLink(id);
+        return text ? chapterLabel(id) : refLink(id);
       });
     })
     .join('');
@@ -234,7 +234,8 @@ export function tokenText(t) {
     case 'hr':
       return '';
     case 'html':
-      return decodeEntities(stripTags(t.raw ?? t.text ?? ''));
+      // Name chapters the way the page shows them ("32장", not "ch32").
+      return decodeEntities(stripTags(linkHtmlRefs(t.raw ?? t.text ?? '', undefined, { text: true })));
     case 'code':
     case 'mathBlock':
     case 'mathInline':
@@ -298,8 +299,13 @@ export function renderTokens(tokens) {
 const HANGUL = /[\uac00-\ud7a3\u3131-\u318e]/;
 const LATIN_WORDS = (t) => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) ?? []).length;
 // A quoted English sentence or phrase: "We propose a novel method." (four words or more).
-const QUOTED = /(["\u201c])([A-Za-z][^"\u201c\u201d<>\n]{12,}?)(["\u201d])/g;
-const NO_LANG = /^<(\/?)(code|pre|kbd|samp|script|style|textarea|span class="katex|span class="math|div class="math)/i;
+// marked has already escaped straight quotes to &quot; by the time this runs.
+const QUOTED = /(&quot;|["\u201c])([A-Za-z](?:(?!&quot;)[^"\u201c\u201d<>\n]){12,}?)(&quot;|["\u201d])/g;
+const NO_LANG = /^<(code|pre|kbd|samp|script|style|textarea|svg|math)\b|^<(span|div)\b[^>]*\bclass="[^"]*\b(katex|math)|\blang="en"/i;
+const VOID = new Set(['br', 'hr', 'img', 'input', 'wbr', 'source', 'meta', 'link', 'col', 'area', 'embed', 'track']);
+// The innermost text blocks: no other block opens or closes inside them, so a
+// loose list item's <p> or a quote's <p> is looked at on its own.
+const BLOCK = /<(p|li|blockquote|td|th)>((?:(?!<\/?(?:p|li|blockquote|td|th|ul|ol|table|div)\b)[\s\S])*?)<\/\1>/g;
 
 /**
  * Block elements whose words are all English get lang="en"; quoted English in
@@ -307,22 +313,34 @@ const NO_LANG = /^<(\/?)(code|pre|kbd|samp|script|style|textarea|span class="kat
  */
 export function markEnglish(htmlText) {
   // Whole blocks: a <p> or <li> with no Hangul and at least four English words.
-  let out = htmlText.replace(/<(p|li|blockquote|td|th)>([\s\S]*?)<\/\1>/g, (all, tag, inner) => {
+  let out = htmlText.replace(BLOCK, (all, tag, inner) => {
     const text = inner.replace(/<[^>]*>/g, ' ');
-    if (HANGUL.test(text) || LATIN_WORDS(text) < 4 || /<(p|li|ul|ol)\b/.test(inner)) return all;
+    if (HANGUL.test(text) || LATIN_WORDS(text) < 4) return all;
     return `<${tag} lang="en">${inner}</${tag}>`;
   });
-  // Quoted runs inside Korean text.
-  let skip = 0;
+  // Quoted runs inside Korean text (bold or italic included). A stack of open
+  // elements tells whether the text sits inside code, math or an English
+  // block, however deeply their own spans nest.
+  const stack = [];
   out = out
     .split(/(<[^>]*>)/)
     .map((part, i) => {
       if (i % 2) {
-        const m = NO_LANG.exec(part);
-        if (m && !part.endsWith('/>')) skip = Math.max(0, skip + (m[1] ? -1 : 1));
+        const close = /^<\/([a-z][a-z0-9]*)/i.exec(part);
+        if (close) {
+          const at = stack.map((e) => e.name).lastIndexOf(close[1].toLowerCase());
+          if (at >= 0) stack.length = at;
+          return part;
+        }
+        const open = /^<([a-z][a-z0-9]*)/i.exec(part);
+        if (open && !part.endsWith('/>') && !VOID.has(open[1].toLowerCase())) {
+          const skip = (stack.length && stack[stack.length - 1].skip) || NO_LANG.test(part);
+          stack.push({ name: open[1].toLowerCase(), skip });
+        }
         return part;
       }
-      if (skip || !HANGUL.test(part)) return part;
+      // Inside an English block (already lang="en"), code or math: nothing to mark.
+      if (stack.length && stack[stack.length - 1].skip) return part;
       return part.replace(QUOTED, (all, open, inner, close) => (HANGUL.test(inner) || LATIN_WORDS(inner) < 4 ? all : `${open}<span lang="en">${inner}</span>${close}`));
     })
     .join('');

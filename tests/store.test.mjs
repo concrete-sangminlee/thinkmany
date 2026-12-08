@@ -156,3 +156,15 @@ test('a chapter counts as read only after real reading time, and the reader can 
   assert.equal(store.markDone('ch07', true).done, true);
   assert.equal(store.getProgress('ch07').kept, undefined);
 });
+
+test('a completion the reader cleared stays cleared through an import of the same history', async () => {
+  const store = await load(storage());
+  store.saveProgress('ch01', { p: 0.98, read: 600, needs: 10 });
+  assert.equal(store.getProgress('ch01').done, true);
+  store.markDone('ch01', false);
+  store.importData(store.exportData());
+  store.saveProgress('ch01', { p: 0.99, read: 60, needs: 10 });
+  assert.equal(store.getProgress('ch01').done, false, 'scrolling to the end again does not mark it done');
+  store.markDone('ch01', true);
+  assert.equal(store.getProgress('ch01').done, true);
+});

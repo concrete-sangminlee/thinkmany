@@ -63,3 +63,10 @@ test('config: written back exactly as the repository keeps it, and checked befor
   assert.match(problems, /두 번/);
   assert.match(problems, /ch99/);
 });
+
+test('lint rejects script URLs hidden behind character references', () => {
+  for (const bad of ['<a href="&#106;avascript:alert(1)">x</a>', '<a href="javascript&colon;x">x</a>', '<svg><set attributeName="href" to="x"/></svg>']) {
+    const md = `## 절\n\n${bad}\n`;
+    assert.ok(lintChapter(md, analyzeChapter(md).outline).errors.length, bad);
+  }
+});

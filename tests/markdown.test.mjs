@@ -102,3 +102,21 @@ test('bold closing on punctuation right before Korean text is still bold', () =>
   assert.match(render('2 ** 3 ** 4'), /^<p>2 \*\* 3 \*\* 4<\/p>/, 'spaced operators stay text');
   assert.match(render('`**"x"**이다`'), /<code>\*\*&quot;x&quot;\*\*이다<\/code>/, 'code is untouched');
 });
+
+test('quoted English gets lang="en" with straight quotes, after math, and in quotes and loose lists', () => {
+  configureChapterRefs();
+  const out = (md) => renderTokens(lexChapter(md).tokens);
+  assert.match(out('저자는 "We propose a novel method for this task"라고 썼다.'), /&quot;<span lang="en">We propose a novel method for this task<\/span>&quot;/);
+  assert.match(out('수식 $x^2$ 다음.\n\n저자는 “We propose a novel method for this task”라고 썼다.'), /<span lang="en">We propose/, 'math earlier on the page does not switch marking off');
+  assert.match(out('> 그는 "This is a quoted English line here"라고'), /<span lang="en">This is a quoted/);
+  assert.match(out('- a\n\n- This is all English text here'), /<p lang="en">This is all English text here<\/p>/);
+  assert.doesNotMatch(out('코드 `"We propose a novel method here"` 안.'), /lang="en"/, 'code is left alone');
+});
+
+test('search text of an HTML block names chapters the way the page does', () => {
+  configureChapterRefs({ titles: new Map([['ch32', '서른둘'], ['ch05', '다섯']]), current: 'ch05' });
+  const { sections } = analyzeChapter('<div class="card">ch32를 보라</div>');
+  configureChapterRefs();
+  assert.match(sections[0].text, /32장를 보라/);
+  assert.doesNotMatch(sections[0].text, /ch32/);
+});

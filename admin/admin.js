@@ -216,8 +216,10 @@ async function openFile(filePath, el) {
     });
     editor.codemirror.on('change', () => {
       const mod = isModified();
-      $('save-btn').disabled = !mod;
-      setStatus(mod ? '수정됨' : '', mod ? 'modified' : '');
+      // While a save is on its way the button stays off: a second save would
+      // carry the old sha and come back as a false conflict.
+      $('save-btn').disabled = saving || !mod;
+      if (!saving) setStatus(mod ? '수정됨' : '', mod ? 'modified' : '');
     });
     setStatus('', '');
     $('save-btn').disabled = true;
@@ -285,45 +287,53 @@ function commitMessage(filePath) {
   return `edit: ${filePath}${summary ? ` (${summary})` : ''}`;
 }
 
+let saving = false;
+
 async function doSave() {
-  if (!currentFile || !editor) return;
+  if (!currentFile || !editor || saving) return;
+  saving = true;
   $('save-btn').disabled = true;
   const content = editor.value();
-  const { errors, warnings } = lintChapter(content, analyzeChapter(content).outline, { chapterIds: chapterIds() });
-  if (errors.length) {
-    setStatus(`저장 안 함: 고칠 곳 ${errors.length}개`, 'error');
-    alert(`이대로 저장하면 사이트 빌드가 실패합니다. 먼저 고쳐 주세요.\n\n${listOf(errors)}`);
-    $('save-btn').disabled = false;
-    return;
-  }
-  if (warnings.length && !confirm(`확인해 볼 곳이 ${warnings.length}개 있습니다. 그대로 저장할까요?\n\n${listOf(warnings)}`)) {
-    $('save-btn').disabled = false;
-    return;
-  }
-  setStatus('저장 중...', 'saving');
   try {
-    const path = CONTENT_DIR + '/' + currentFile;
-    currentSha = await saveGHFile(path, content, currentSha, commitMessage(path));
-    originalContent = content;
-    $('save-summary').value = '';
-    $('save-boost').checked = false;
-    setStatus('저장 완료 · 배포는 GitHub Actions에서 확인', 'saved');
-    showToast('저장되었습니다. 1-2분 뒤 사이트에 반영되며, 진행은 저장소의 Actions 탭에서 볼 수 있습니다.', 'success');
-    setTimeout(() => setStatus('', ''), 5000);
-  } catch (e) {
-    setStatus('저장 실패', 'error');
-    if (e.conflict) {
-      // Keep the writing: copy it, so loading the newer version loses nothing.
-      let copied = false;
-      try {
-        await navigator.clipboard.writeText(content);
-        copied = true;
-      } catch {}
-      showToast(`다른 곳에서 먼저 수정되었습니다. ${copied ? '지금 쓴 내용을 클립보드에 복사해 두었습니다. ' : ''}파일을 다시 열어 최신본에 옮겨 주세요.`, 'error', 9000);
-    } else {
-      showToast('저장 실패: ' + e.message, 'error');
+    const { errors, warnings } = lintChapter(content, analyzeChapter(content).outline, { chapterIds: chapterIds() });
+    if (errors.length) {
+      setStatus(`저장 안 함: 고칠 곳 ${errors.length}개`, 'error');
+      alert(`이대로 저장하면 사이트 빌드가 실패합니다. 먼저 고쳐 주세요.\n\n${listOf(errors)}`);
+      return;
     }
-    $('save-btn').disabled = false;
+    if (warnings.length && !confirm(`확인해 볼 곳이 ${warnings.length}개 있습니다. 그대로 저장할까요?\n\n${listOf(warnings)}`)) {
+      return;
+    }
+    setStatus('저장 중...', 'saving');
+    try {
+      const path = CONTENT_DIR + '/' + currentFile;
+      currentSha = await saveGHFile(path, content, currentSha, commitMessage(path));
+      originalContent = content;
+      $('save-summary').value = '';
+      $('save-boost').checked = false;
+      setStatus('저장 완료 · 배포는 GitHub Actions에서 확인', 'saved');
+      showToast('저장되었습니다. 1-2분 뒤 사이트에 반영되며, 진행은 저장소의 Actions 탭에서 볼 수 있습니다.', 'success');
+      setTimeout(() => !saving && !isModified() && setStatus('', ''), 5000);
+    } catch (e) {
+      setStatus('저장 실패', 'error');
+      if (e.conflict) {
+        // Keep the writing: copy it, so loading the newer version loses nothing.
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(content);
+          copied = true;
+        } catch {}
+        showToast(`다른 곳에서 먼저 수정되었습니다. ${copied ? '지금 쓴 내용을 클립보드에 복사해 두었습니다. ' : ''}파일을 다시 열어 최신본에 옮겨 주세요.`, 'error', 9000);
+      } else {
+        showToast('저장 실패: ' + e.message, 'error');
+      }
+    }
+  } finally {
+    saving = false;
+    // Typed during the save: there is something new to save.
+    const mod = isModified();
+    $('save-btn').disabled = !mod;
+    if (mod && editor.value() !== content) setStatus('수정됨', 'modified');
   }
 }
 

@@ -124,10 +124,14 @@ self.addEventListener('message', (event) => {
           const url = new URL(href, scope);
           if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
           const page = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-          const key = page ? pageKey(url) : url.origin + url.pathname;
+          // A versioned file is stored the way a page load stores it: with its ?v=, one version only.
+          const versioned = !page && url.searchParams.has('v');
+          const key = page ? pageKey(url) : versioned ? url.href : url.origin + url.pathname;
           if (await cache.match(key)) return;
-          const response = await fetch(url.origin + url.pathname + (page ? '' : url.search)).catch(() => null);
-          if (response?.ok) await cache.put(key, response);
+          const response = await fetch(page ? url.origin + url.pathname : url.href).catch(() => null);
+          if (!response?.ok) return;
+          if (versioned) for (const old of await cache.keys()) if (new URL(old.url).pathname === url.pathname) await cache.delete(old);
+          await cache.put(key, response);
         }),
       ),
     ),

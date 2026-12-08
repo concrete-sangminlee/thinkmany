@@ -29,10 +29,32 @@ const LABEL_ONLY = /<div class="(?:tab-content|card|do-box|dont-box|timeline-ite
  * it, so writing it is a mistake (or an attack through the admin page).
  */
 const UNSAFE = [
-  [/<(script|iframe|object|embed|meta|style|form|link|base)\b/i, (m) => `<${m[1].toLowerCase()}> 태그는 쓸 수 없습니다`],
+  [/<(script|iframe|object|embed|meta|style|form|link|base|set|animate|animatemotion|animatetransform|handler|listener)\b/i, (m) => `<${m[1].toLowerCase()}> 태그는 쓸 수 없습니다`],
   [/\son[a-z]+\s*=/i, () => 'onclick 같은 이벤트 속성은 쓸 수 없습니다'],
-  [/(?:href|src)\s*=\s*["']?\s*(?:javascript|vbscript|data):/i, () => 'javascript:, data: 주소는 쓸 수 없습니다'],
 ];
+
+/** Attributes a browser follows as a URL (SVG animation's to/values/from/by included). */
+export const URL_ATTRS = /\s((?:xlink:)?href|src|action|formaction|poster|background|to|values|from|by)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
+export const UNSAFE_URL = /^["']?(javascript|vbscript|data):/i;
+
+/**
+ * An attribute value the way a browser reads it as a URL: character references
+ * decoded (with or without the closing ";"), then the whitespace and control
+ * characters it ignores taken out. "&#106;ava&Tab;script&colon;" is "javascript:".
+ */
+export function urlForCheck(value) {
+  const named = { colon: ':', tab: '', newline: '', nbsp: '', lpar: '(', rpar: ')', sol: '/', period: '.' };
+  let v = value;
+  for (let prev = null; prev !== v; ) {
+    prev = v;
+    v = v
+      .replace(/&#x([0-9a-f]+);?/gi, (_, n) => String.fromCodePoint(Math.min(0x10ffff, parseInt(n, 16))))
+      .replace(/&#(\d+);?/g, (_, n) => String.fromCodePoint(Math.min(0x10ffff, Number(n))))
+      .replace(/&([a-z]+);/gi, (all, n) => named[n.toLowerCase()] ?? all);
+  }
+  return v.replace(/[\s\u0000-\u001f\u007f-\u00a0\u200b-\u200f\ufeff]/g, '');
+}
+
 
 /** The lines of `md` with what is not prose blanked: fenced and indented code, inline code spans. */
 function proseLines(md) {
@@ -118,6 +140,12 @@ export function lintChapter(md, outline, { chapterIds } = {}) {
     for (const [re, say] of UNSAFE) {
       const m = re.exec(l);
       if (m) errors.push({ line, message: say(m) });
+    }
+    for (const tag of l.matchAll(/<[a-zA-Z][^>]*>/g)) {
+      if ([...tag[0].matchAll(URL_ATTRS)].some((a) => UNSAFE_URL.test(urlForCheck(a[2])))) {
+        errors.push({ line, message: 'javascript:, data: 주소는 쓸 수 없습니다' });
+        break;
+      }
     }
     for (const m of l.matchAll(/<div class="([^"]+)"/g)) {
       const unknown = m[1].split(/\s+/).filter((c) => !COMPONENT_CLASSES.has(c));

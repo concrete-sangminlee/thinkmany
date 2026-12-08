@@ -23,6 +23,7 @@ import { loadBookData, contentLog } from './lib/book-data.mjs';
 import { missingChars } from './lib/font-chars.mjs';
 import { expectedReadme } from './readme.mjs';
 import { createBook } from '../js/lib/book-model.js';
+import { urlForCheck, UNSAFE_URL, URL_ATTRS } from '../js/lib/lint.js';
 import { setBase } from '../js/lib/paths.js';
 import { configureChapterRefs, configureMath, lexChapter, renderTokens, escapeHtml } from '../js/lib/markdown.js';
 import katex from '../js/vendor/katex/katex.mjs';
@@ -356,13 +357,14 @@ export function finishProse(htmlText) {
   const once = (h) =>
     h
       .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
-      .replace(/<\/?(script|iframe|object|embed|meta|style|form|link|base)\b[^>]*>/gi, '')
+      // SVG animation can set an attribute (an href) to anything: no use for it in a chapter.
+      .replace(/<\/?(script|iframe|object|embed|meta|style|form|link|base|set|animate|animatemotion|animatetransform|handler|listener)\b[^>]*>/gi, '')
       // Event handler attributes, inside tags only: prose and code may well say "once = true".
       .replace(/<[a-zA-Z][^>]*>/g, (tag) =>
         tag
           .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-          .replace(/\s(href|src|action|formaction)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (attr, name, value) =>
-            /^["']?\s*(javascript|vbscript|data):/i.test(value.replace(/&#x?0*(?:61|97);/gi, 'a').replace(/[\s\u0000-\u001f]/g, '')) ? ` ${name}="#"` : attr,
+          .replace(URL_ATTRS, (attr, name, value) =>
+            UNSAFE_URL.test(urlForCheck(value)) ? ` ${name}="#"` : attr,
           ),
       );
   let out = htmlText;
