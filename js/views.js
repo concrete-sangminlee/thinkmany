@@ -119,6 +119,11 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
       <p class="eyebrow">한국 공학 대학원 실전 가이드</p>
       <h1 class="hero-title" tabindex="-1">연구 많이 된다<span>잘 때도 생각날 거야</span></h1>
       <p class="hero-lede">박사 과정의 시행착오를 줄이는 ${book.chapters.length}개의 장. 논문, 실험, AI, 멘탈, 커리어를 한국 연구실의 현실에 맞춰 한 흐름으로 엮었습니다.</p>
+      ${
+        book.paths.length
+          ? html`<div class="persona" role="group" aria-labelledby="persona-label"><span id="persona-label">나는 지금</span>${book.paths.map((p, i) => html`<button type="button" class="persona-chip" data-path="${i + 1}">${p.title}</button>`)}</div>`
+          : ''
+      }
       <div class="hero-actions">
         ${
           resume
@@ -127,6 +132,7 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
             : html`<a class="btn btn-primary" href="${chapterHref(first.id)}">${icon('book')}<span>처음부터 읽기</span></a>`
         }
         <button class="btn btn-ghost" type="button" data-action="search">${icon('search')}<span>검색</span></button>
+        ${mine ? html`<button class="btn btn-ghost" type="button" data-action="library">${icon('bookmark')}<span>내 서재</span></button>` : ''}
       </div>
       ${
         mine
@@ -165,20 +171,27 @@ export function homeView(book, { state = NO_STATE, resume = null } = {}) {
         <p>처음부터 읽지 않아도 됩니다. 지금 있는 자리에서 시작하세요.</p>
       </div>
       <div class="paths">
-        ${book.paths.map(
-          (p) => html`<article class="path-card">
-          <h3>${p.title}</h3>
+        ${book.paths.map((p, i) => {
+          const minutes = p.chapters.reduce((n, c) => n + (c.minutes ?? 0), 0);
+          const read = p.chapters.filter((c) => state.progress(c.id)?.done).length;
+          return html`<article class="path-card" id="path-${i + 1}" tabindex="-1" aria-labelledby="path-${i + 1}-title">
+          <h3 id="path-${i + 1}-title">${p.title}</h3>
           <p>${p.desc}</p>
-          <ol>${p.chapters.map((c) => html`<li><a href="${chapterHref(c.id)}"><span class="num">${c.num}</span>${c.title}</a></li>`)}</ol>
-        </article>`,
-        )}
+          <p class="path-meta">${p.chapters.length}장${minutes ? ` · 약 ${minutes >= 90 ? `${Math.round(minutes / 60)}시간` : `${minutes}분`}` : ''}${read ? ` · ${read}장 읽음` : ''}</p>
+          <ol>${p.chapters.map((c) => {
+            const done = state.progress(c.id)?.done;
+            return html`<li${done ? html` class="is-done"` : ''}><a href="${chapterHref(c.id)}"><span class="num">${c.num}</span>${c.title}${done ? html`<span class="path-done">${icon('check')}<span class="sr-only">완독</span></span>` : ''}</a></li>`;
+          })}</ol>
+        </article>`;
+        })}
       </div>
     </section>`
         : ''
     }
 
     ${
-      book.recent.length
+      // Shown once chapters were revised on different days (one day's batch is not news).
+      book.recent.length && new Set(book.recent.map((c) => c.updated.slice(0, 10))).size > 1
         ? html`<section class="home-block" aria-labelledby="recent-title">
       <div class="block-head">
         <h2 id="recent-title">최근 보강된 장</h2>
@@ -256,7 +269,6 @@ export function footerView() {
       <a href="${assetHref('feed.xml')}" type="application/atom+xml">보강 소식 피드</a>
       <a href="${assetHref('thinkmany.epub')}" type="application/epub+zip" download>전자책 (EPUB)</a>
       <button type="button" class="link-btn" data-help>단축키</button>
-      <a href="${assetHref('admin/')}">관리</a>
     </nav>
   </footer>`;
 }
@@ -335,7 +347,7 @@ export function chapterView(book, ch, { state = NO_STATE, lead = ch.lead, toc = 
         }
       </nav>
     </article>
-    ${toc.length ? html`<aside class="page-toc" aria-label="이 장의 차례"><p class="page-toc-title">이 장의 차례</p>${pageToc(ch, toc)}<p class="reading-left" data-reading-left></p></aside>` : ''}
+    ${toc.length ? html`<aside class="page-toc" aria-label="이 장의 차례"><p class="page-toc-title">이 장의 차례</p>${pageToc(ch, toc)}<p class="reading-left" data-reading-left></p><button type="button" class="link-btn rail-marks" data-rail-marks hidden></button></aside>` : ''}
   </div>
   ${footerView()}`;
 }

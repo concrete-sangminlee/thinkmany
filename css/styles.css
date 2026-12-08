@@ -929,6 +929,76 @@ body.sidebar-collapsed #main {
   font-variant-numeric: tabular-nums;
 }
 
+/* "나는 지금 ...": a way in for each kind of reader, to their reading path. */
+.persona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  color: var(--fg-muted);
+  font-size: 0.88rem;
+}
+
+.persona > span {
+  margin-right: 0.25rem;
+  font-weight: 600;
+}
+
+.persona-chip {
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.persona-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .persona-chip {
+    min-height: 44px;
+  }
+}
+
+.path-card {
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+
+.path-card:focus {
+  outline: none;
+}
+
+.path-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.path-meta {
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.path-done {
+  display: inline-flex;
+  margin-left: 0.35rem;
+  color: var(--green);
+  vertical-align: -0.1em;
+}
+
+.path-done svg {
+  width: 14px;
+  height: 14px;
+}
+
 .hero-stats dt {
   color: var(--fg-muted);
   font-size: 0.85rem;
@@ -2058,6 +2128,19 @@ body.is-listening #main {
 .mark-list .icon-btn {
   flex: none;
   margin-top: 0.3rem;
+}
+
+.rail-marks {
+  margin-top: 0.75rem;
+  color: var(--accent);
+  font-size: 0.82rem;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rail-marks[hidden] {
+  display: none;
 }
 
 .outline-dialog .mark-list {
@@ -3333,6 +3416,33 @@ dialog::backdrop {
     left: 8px;
     width: auto;
   }
+}
+
+.library-dialog {
+  width: min(30rem, calc(100vw - 24px));
+}
+
+.library-note {
+  margin: -0.25rem 0 0.25rem;
+}
+
+.library-section {
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.library-section[hidden] {
+  display: none;
+}
+
+.library-section .popover-actions {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.popover-wide {
+  justify-content: center;
+  width: 100%;
 }
 
 .popover-section {

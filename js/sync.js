@@ -128,7 +128,7 @@ export function initSync({ root, toast, onImported, isKnown }) {
     if (!file) return;
     try {
       // The settings menu closed while the file was picked: focus comes back to its button.
-      confirmImport(JSON.parse(await file.text()), document.getElementById('display-btn'));
+      confirmImport(JSON.parse(await file.text()), panel.querySelector('[data-sync="load"]'));
     } catch {
       toast('읽기 기록 파일을 읽지 못했습니다');
     }
