@@ -120,7 +120,7 @@
 | 25 | [컴퓨터 비전과 공학 응용](https://concrete-sangminlee.github.io/thinkmany/ch25/) | 94분 |
 | 26 | [생성형 AI 활용법](https://concrete-sangminlee.github.io/thinkmany/ch26/) | 84분 |
 | 37 | [시계열과 신호 데이터 분석](https://concrete-sangminlee.github.io/thinkmany/ch37/) | 70분 |
-| 54 | [AI 시대의 박사 과정 일상](https://concrete-sangminlee.github.io/thinkmany/ch54/) | 61분 |
+| 54 | [AI 시대의 박사 과정 일상](https://concrete-sangminlee.github.io/thinkmany/ch54/) | 60분 |
 
 </details>
 
@@ -164,7 +164,7 @@
 | 32 | [멘탈 관리와 건강](https://concrete-sangminlee.github.io/thinkmany/ch32/) | 78분 |
 | 48 | [박사 과정의 신체 건강 관리](https://concrete-sangminlee.github.io/thinkmany/ch48/) | 71분 |
 | 51 | [박사 과정 중 결혼과 가족](https://concrete-sangminlee.github.io/thinkmany/ch51/) | 61분 |
-| 55 | [박사 과정 중 갑작스런 변화 대응](https://concrete-sangminlee.github.io/thinkmany/ch55/) | 71분 |
+| 55 | [박사 과정 중 갑작스런 변화 대응](https://concrete-sangminlee.github.io/thinkmany/ch55/) | 70분 |
 | 33 | [네트워킹과 개인 브랜딩](https://concrete-sangminlee.github.io/thinkmany/ch33/) | 96분 |
 | 34 | [졸업 후 커리어](https://concrete-sangminlee.github.io/thinkmany/ch34/) | 87분 |
 | 39 | [연구비와 제안서 작성](https://concrete-sangminlee.github.io/thinkmany/ch39/) | 69분 |
