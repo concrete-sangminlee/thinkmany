@@ -123,7 +123,7 @@ export function toggleBookmark(id) {
 }
 
 /* ---------- reading progress ---------- */
-// { [chapterId]: { p: 0..1 furthest point, at: heading id, done: bool, t: epoch ms } }
+// { [chapterId]: { p: 0..1 furthest point, at: heading id, done: bool, t: epoch ms, s: seconds read, kept?: true } }
 function cleanProgress(v) {
   const out = {};
   if (!isObject(v)) return out;
@@ -134,6 +134,9 @@ function cleanProgress(v) {
       at: typeof q.at === 'string' ? q.at.slice(0, 120) : '',
       done: q.done === true,
       t: Number.isFinite(q.t) ? q.t : 0,
+      // Seconds spent reading it, and whether the reader took back "read" (then only they set it again).
+      s: Number.isFinite(q.s) && q.s > 0 ? Math.min(q.s, 360000) : 0,
+      ...(q.kept === true ? { kept: true } : {}),
     };
   }
   return out;
@@ -149,18 +152,38 @@ function freshProgress() {
 export const getProgress = (id) => progress[id] ?? null;
 export const readCount = () => Object.values(progress).filter((p) => p.done).length;
 
-export function saveProgress(id, { p, at }) {
+/**
+ * Where the reader is in a chapter. `read`: seconds read since the last call;
+ * `needs`: seconds of reading before the end counts as having read it (a jump
+ * to the end to find the next chapter is not reading it).
+ */
+export function saveProgress(id, { p, at, read = 0, needs = 0 }) {
   freshProgress();
-  const prev = progress[id] ?? { p: 0, done: false };
+  const prev = progress[id] ?? { p: 0, done: false, s: 0 };
+  const s = (prev.s ?? 0) + Math.max(0, Math.min(read, 60));
   const next = {
     p: Math.max(prev.p, p),
     at: at ?? prev.at ?? '',
-    done: prev.done || p >= 0.97,
+    done: prev.done || (!prev.kept && p >= 0.97 && s >= needs),
     t: Date.now(),
+    s,
+    ...(prev.kept ? { kept: true } : {}),
   };
   progress = { ...progress, [id]: next };
   write('progress', progress);
   write('last', id);
+  return next;
+}
+
+/** "다 읽음": set by the reader (true), or taken back (false, and not set again by scrolling). */
+export function markDone(id, done) {
+  freshProgress();
+  const prev = progress[id] ?? { p: 0, at: '', s: 0 };
+  const next = { ...prev, done, t: Date.now() };
+  if (done) delete next.kept;
+  else next.kept = true;
+  progress = { ...progress, [id]: next };
+  write('progress', progress);
   return next;
 }
 
@@ -307,6 +330,7 @@ export function importData(data, { isKnown = validId } = {}) {
       at: (theirs ? String(q.at ?? '').slice(0, 120) : cur.at) || cur?.at || '',
       done: cur?.done === true || q.done === true,
       t: Math.max(cur?.t ?? 0, t),
+      s: Math.max(cur?.s ?? 0, Number.isFinite(q.s) ? Math.min(q.s, 360000) : 0),
     };
   }
   progress = merged;

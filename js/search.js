@@ -109,6 +109,10 @@ export function initSearch(book, { onOpenResult }) {
     }, 400);
   }
 
+  let limit = 40;
+  let lastQuery = '';
+  let moreAt = -1;
+
   function query() {
     const q = input.value.trim();
     seq++;
@@ -118,7 +122,9 @@ export function initSearch(book, { onOpenResult }) {
       render();
       return;
     }
-    worker.postMessage({ type: 'query', q, seq });
+    if (q !== lastQuery) limit = 40; // a new search starts from the first results again
+    lastQuery = q;
+    worker.postMessage({ type: 'query', q, seq, limit });
     render(); // show instant matches right away
   }
 
@@ -172,7 +178,7 @@ export function initSearch(book, { onOpenResult }) {
 
     const groups = [];
     if (chapters.length) {
-      groups.push(group('챕터', '', chapters.map((c) => item(chapterHref(c.id), html`${c.part.number} · ${c.part.title}`, mark(c.title, ts), c.lead ? mark(c.lead, ts) : ''))));
+      groups.push(group('장', '', chapters.map((c) => item(chapterHref(c.id), html`${Number(c.num)}장 · ${Number(c.part.number)}부 ${c.part.title}`, mark(c.title, ts), c.lead ? mark(c.lead, ts) : ''))));
     }
     if (headings.length) {
       groups.push(group('섹션', '', headings.map(({ c, h }) => item(chapterHref(c.id, h.id), html`${c.title}`, mark(h.text, ts), ''))));
@@ -181,7 +187,11 @@ export function initSearch(book, { onOpenResult }) {
       .map((r) => [r, book.chapter(r.ch)])
       .filter(([, c]) => c)
       .map(([r, c]) => item(chapterHref(c.id, r.id), html`${c.title}`, r.title ? mark(r.title, ts) : html`들어가며`, mark(r.snippet, ts), true));
-    if (bodyItems.length) groups.push(group('본문', `${body.total}곳`, bodyItems));
+    if (bodyItems.length) {
+      // More than shown: one more option at the end loads the next 40.
+      const more = body.total > body.results.length ? html`<a role="option" id="sr-more-${++uid}" aria-selected="false" href="#" tabindex="-1" data-more="1"><span class="sr-title">본문 결과 더 보기</span><span class="sr-snippet">${body.total - body.results.length}곳 더</span></a>` : '';
+      groups.push(group('본문', `${body.total}곳`, html`${bodyItems}${more}`));
+    }
 
     const waiting = worker && !indexState.ready;
     if (!groups.length) {
@@ -193,8 +203,9 @@ export function initSearch(book, { onOpenResult }) {
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
       mount(list, html`${groups}`);
-      const i = keep ? options().findIndex((o) => o.getAttribute('href') === keep) : -1;
-      if (i >= 0) setActive(i, false);
+      const i = moreAt >= 0 ? moreAt : keep ? options().findIndex((o) => o.getAttribute('href') === keep) : -1;
+      if (i >= 0) setActive(i, moreAt >= 0);
+      moreAt = -1;
       announce(`결과 ${options().length}개${waiting ? ', 본문 색인 중' : ''}`);
     }
     renderStatus();
@@ -233,6 +244,13 @@ export function initSearch(book, { onOpenResult }) {
 
   function choose(a) {
     if (!a) return;
+    if (a.dataset.more) {
+      limit += 40;
+      moreAt = options().indexOf(a); // the first of the new results takes the selection
+      seq++;
+      worker.postMessage({ type: 'query', q: input.value.trim(), seq, limit });
+      return;
+    }
     const ts = a.dataset.body ? terms() : [];
     close();
     onOpenResult(a.getAttribute('href'), ts);

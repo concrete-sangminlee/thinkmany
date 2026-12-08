@@ -18,6 +18,7 @@ const SPEAK = [
 ].join(', ');
 const SKIP = '.codeblock, pre, table, .table-wrap, .math-display, .tab-buttons, .anchor, button, svg, script, style, .katex-mathml';
 const RATES = [0.8, 1, 1.2, 1.5, 1.8];
+const NO_VOICE = '이 기기에 한국어 음성이 없습니다. 휴대폰은 설정의 텍스트 음성 변환(또는 손쉬운 사용 > 읽기 및 말하기)에서, 컴퓨터는 시스템의 음성 설정에서 한국어 음성을 더해 주세요';
 const RATE_KEY = 'tm:listen-rate';
 
 export const canListen = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance === 'function';
@@ -151,7 +152,7 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
     u.onerror = (e) => {
       if (id !== session || e.error === 'interrupted' || e.error === 'canceled') return;
       stop();
-      toast('이 브라우저에서 읽어 주기를 시작하지 못했습니다');
+      toast(koreanVoice() ? '이 브라우저에서 읽어 주기를 시작하지 못했습니다' : NO_VOICE);
     };
     speechSynthesis.speak(u);
   }
@@ -249,6 +250,11 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
     toggle() {
       if (!bar.hidden) {
         stop();
+        return;
+      }
+      // Voices are listed, none of them Korean: an English voice would spell the text out.
+      if (speechSynthesis.getVoices().length && !koreanVoice()) {
+        toast(NO_VOICE);
         return;
       }
       const prose = getProse();

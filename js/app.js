@@ -18,7 +18,7 @@ import { initMarks, reveal, flash } from './marks.js';
 import { initListen } from './listen.js';
 import { mount, icon, html } from './lib/html.js';
 import { setBase, getBase, chapterHref, partHref } from './lib/paths.js';
-import { sidebarView, homeView, chapterView, chapterHead, missingView } from './views.js';
+import { sidebarView, homeView, chapterView, chapterHead, missingView, inProgress } from './views.js';
 import * as store from './lib/store.js';
 
 setBase(ROOT.pathname);
@@ -70,14 +70,22 @@ function initTheme() {
     btn.setAttribute('aria-label', text);
     btn.title = `${text} (D)`;
   };
-  btn.addEventListener('click', () => {
-    const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    store.setTheme(next);
+  // null: follow the system (a phone that turns dark at night keeps doing so).
+  const apply = (choice) => {
+    if (choice) document.documentElement.dataset.theme = choice;
+    else delete document.documentElement.dataset.theme;
+    store.setTheme(choice);
     label();
+    for (const b of document.querySelectorAll('#display-menu [data-theme-choice]')) b.setAttribute('aria-pressed', String((b.dataset.themeChoice || null) === choice));
+  };
+  btn.addEventListener('click', () => apply(effectiveTheme() === 'dark' ? 'light' : 'dark'));
+  $('#display-menu')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-theme-choice]');
+    if (b) apply(b.dataset.themeChoice || null);
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
   label();
+  for (const b of document.querySelectorAll('#display-menu [data-theme-choice]')) b.setAttribute('aria-pressed', String((b.dataset.themeChoice || null) === store.getTheme()));
 }
 
 function applySize(size) {
@@ -354,12 +362,28 @@ function topOffset() {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) + 16 || 72;
 }
 
-function toast(msg) {
+/**
+ * A short message at the bottom. With `action` ({ label, run }), it carries a
+ * button (되돌리기, 취소) and stays longer, long enough to press it.
+ */
+function toast(msg, { action } = {}) {
   const el = $('#toast');
-  el.textContent = msg;
+  el.replaceChildren(msg);
+  el.classList.toggle('has-action', Boolean(action));
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toast-action';
+    b.textContent = action.label;
+    b.addEventListener('click', () => {
+      el.classList.remove('is-visible');
+      action.run();
+    });
+    el.append(' ', b);
+  }
   el.classList.add('is-visible');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove('is-visible'), 2000);
+  toast.t = setTimeout(() => el.classList.remove('is-visible'), action ? 7000 : 2000);
 }
 
 /* ================================================================== */
@@ -574,8 +598,12 @@ function showHome({ part, y, hydrate }) {
   document.title = '연구 많이 된다 · 대학원생 연구 가이드';
   document.body.dataset.view = 'home';
 
-  let resume = store.lastChapter() ? book.chapter(store.lastChapter()) : null;
-  if (resume && store.getProgress(resume.id)?.done) resume = book.next(resume);
+  // Resume what was being read: the latest unfinished chapter, else the one after the last finished.
+  let resume = inProgress(book, readerState)[0]?.c ?? null;
+  if (!resume && store.lastChapter()) {
+    resume = book.chapter(store.lastChapter());
+    while (resume && store.getProgress(resume.id)?.done) resume = book.next(resume);
+  }
 
   mount(view, homeView(book, { state: readerState, resume }));
   view.querySelector('[data-action="search"]').addEventListener('click', openSearch);
@@ -759,6 +787,8 @@ function wireChapter(ch) {
     }
   });
   view.querySelector('[data-action="print"]').addEventListener('click', () => print());
+  current.tick = Date.now();
+  showFinish(ch);
   const ear = view.querySelector('[data-action="listen"]');
   if (listen && ear) {
     ear.hidden = false;
@@ -935,21 +965,56 @@ function onScroll() {
   onScroll.save = setTimeout(persistProgress, 400);
 }
 
+/** Seconds of reading before reaching the end counts as having read a chapter: a quarter of it, at most 5 minutes. */
+const secondsToRead = (ch) => Math.min(300, Math.round((ch.minutes || 10) * 60 * 0.25));
+
 function persistProgress() {
   if (current.kind !== 'chapter' || !current.headings?.length) return;
-  current.saved = Date.now();
+  const now = Date.now();
+  // Time on the page since the last save, while it is shown (a gap of over a minute is not reading).
+  const read = document.hidden ? 0 : Math.min(60, (now - (current.tick ?? now)) / 1000);
+  current.tick = now;
+  current.saved = now;
   const f = chapterFraction();
   if (f < 0.02 || scrollY < innerHeight / 2) return; // opening a chapter is not reading it
-  const before = store.getProgress(current.ch.id);
-  const after = store.saveProgress(current.ch.id, { p: f, at: currentHeading()?.id });
+  const ch = current.ch;
+  const before = store.getProgress(ch.id);
+  const after = store.saveProgress(ch.id, { p: f, at: currentHeading()?.id, read, needs: secondsToRead(ch) });
   // Rebuilding the sidebar forces a layout of the whole page: not inside a scroll frame.
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
   if (after.done && !before?.done) {
     idle(renderSidebar);
-    toast(`“${current.ch.title}” 완독`);
+    showFinish(ch);
+    toast(`“${ch.title}” 완독`, { action: { label: '취소', run: () => setDone(ch, false) } });
   } else if (!before) {
     idle(renderSidebar);
   }
+}
+
+/** The reader sets or takes back "read" (the chapter's end, or 취소 on the toast). */
+function setDone(ch, done) {
+  store.markDone(ch.id, done);
+  renderSidebar();
+  showFinish(ch);
+  toast(done ? `“${ch.title}”을 다 읽은 장으로 표시했습니다` : '완독 표시를 지웠습니다');
+}
+
+/** The chapter's end: mark it read, or take that back. */
+function showFinish(ch) {
+  const box = view.querySelector('[data-finish]');
+  if (!box || current.kind !== 'chapter' || current.ch !== ch) return;
+  const done = store.getProgress(ch.id)?.done;
+  mount(
+    box,
+    done
+      ? html`<p>${icon('check')} 다 읽은 장입니다.</p><button type="button" class="btn btn-ghost btn-small" data-done="false">완독 표시 지우기</button>`
+      : html`<p>끝까지 읽었다면 표시해 두세요. 목차와 홈의 읽은 장에 셉니다.</p><button type="button" class="btn btn-ghost btn-small" data-done="true">${icon('check')} 다 읽음으로 표시</button>`,
+  );
+  box.hidden = false;
+  box.querySelector('[data-done]').addEventListener('click', (e) => {
+    setDone(ch, e.currentTarget.dataset.done === 'true');
+    box.querySelector('[data-done]')?.focus();
+  });
 }
 
 /* ================================================================== */

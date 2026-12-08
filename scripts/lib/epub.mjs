@@ -136,9 +136,9 @@ export function makeEpub({ book, chapters, site, base, root }) {
     add(
       partFile,
       page(
-        `Part ${part.number}. ${part.title}`,
+        `${Number(part.number)}부. ${part.title}`,
         `<section epub:type="part" role="doc-part" class="part" aria-labelledby="t">
-  <p class="part-num">Part ${xml(part.number)}</p>
+  <p class="part-num">${Number(part.number)}부</p>
   <h1 id="t">${xml(part.title)}</h1>
   ${part.desc ? `<p class="part-desc">${xml(part.desc)}</p>` : ''}
   <ol class="part-toc">${chs.map((c) => `<li><a href="${c.id}.xhtml">${xml(c.num)}. ${xml(c.title)}</a></li>`).join('')}</ol>
@@ -151,7 +151,7 @@ export function makeEpub({ book, chapters, site, base, root }) {
       const doc = page(
         c.title,
         `<section epub:type="chapter" role="doc-chapter" aria-labelledby="t">
-  <p class="chapter-num">Chapter ${xml(c.num)}</p>
+  <p class="chapter-num">${Number(c.num)}장</p>
   <h1 id="t">${xml(c.title)}</h1>
   ${c.lead ? `<p class="lead">${xml(c.lead)}</p>` : ''}
   ${body}
@@ -159,7 +159,7 @@ export function makeEpub({ book, chapters, site, base, root }) {
       );
       add(`${c.id}.xhtml`, doc, { id: c.id, spine: true, properties: doc.includes('<math') ? 'mathml' : '' });
     }
-    navItems.push({ href: partFile, label: `Part ${part.number}. ${part.title}`, children: chs.map((c) => ({ href: `${c.id}.xhtml`, label: `${c.num}. ${c.title}` })) });
+    navItems.push({ href: partFile, label: `${Number(part.number)}부. ${part.title}`, children: chs.map((c) => ({ href: `${c.id}.xhtml`, label: `${c.num}. ${c.title}` })) });
   }
 
   const firstChapter = chapters[0]?.id;

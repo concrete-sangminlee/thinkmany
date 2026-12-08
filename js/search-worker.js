@@ -64,6 +64,6 @@ onmessage = (e) => {
   if (msg.type === 'index') {
     indexing ??= buildIndex(msg);
   } else if (msg.type === 'query') {
-    postMessage({ type: 'results', seq: msg.seq, ...search(sections, msg.q) });
+    postMessage({ type: 'results', seq: msg.seq, ...search(sections, msg.q, Math.min(Number(msg.limit) || 40, 400)) });
   }
 };

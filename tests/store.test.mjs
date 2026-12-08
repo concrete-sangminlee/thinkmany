@@ -53,7 +53,7 @@ test('damaged or foreign stored values read as empty instead of breaking the pag
   assert.deepEqual(store.summarize(), { done: 0, reading: 0, bookmarks: 0, checks: 0, marks: 1, notes: 0 });
 
   const odd = await load(storage({ 'tm:migrated': '1', 'tm:progress': JSON.stringify({ ch01: { p: 'lots', done: 'yes' }, '../x': { p: 1 }, ch02: null }) }));
-  assert.deepEqual(odd.getProgress('ch01'), { p: 0, at: '', done: false, t: 0 }, 'only a real true marks a chapter done');
+  assert.deepEqual(odd.getProgress('ch01'), { p: 0, at: '', done: false, t: 0, s: 0 }, 'only a real true marks a chapter done');
   assert.equal(odd.getProgress('../x'), null);
   assert.equal(odd.getProgress('ch02'), null);
 });
@@ -140,4 +140,19 @@ test('marks: a full chapter refuses a new mark instead of dropping an old one; b
   const blocked = await load(storage({}, { broken: true }));
   assert.equal(blocked.saveMark('ch05', { id: 'newmark01', q: '새 문장' }), 'failed');
   assert.equal(blocked.removeMark('ch05', 'newmark01'), false);
+});
+
+test('a chapter counts as read only after real reading time, and the reader can take it back', async () => {
+  const store = await load(storage({ 'tm:migrated': '1' }));
+  // A jump to the end a second after opening: not read.
+  assert.equal(store.saveProgress('ch07', { p: 1, at: 'end', read: 1, needs: 300 }).done, false);
+  // Reading time adds up (each call at most a minute, so a tab left open does not count for hours).
+  for (let i = 0; i < 5; i++) store.saveProgress('ch07', { p: 0.5, read: 3600, needs: 300 });
+  assert.equal(store.getProgress('ch07').s, 301);
+  assert.equal(store.saveProgress('ch07', { p: 0.98, read: 1, needs: 300 }).done, true);
+  // Taken back: scrolling to the end again does not set it; the reader setting it does.
+  assert.equal(store.markDone('ch07', false).done, false);
+  assert.equal(store.saveProgress('ch07', { p: 1, read: 60, needs: 300 }).done, false);
+  assert.equal(store.markDone('ch07', true).done, true);
+  assert.equal(store.getProgress('ch07').kept, undefined);
 });

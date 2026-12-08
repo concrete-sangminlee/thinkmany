@@ -23,7 +23,8 @@
 :root {
   --font-sans: 'Thinkmany Sans', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, 'D2Coding', monospace;
+  /* Hangul in code (comments, strings) from the book font, not a wide fallback. */
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, 'D2Coding', 'Thinkmany Sans', monospace;
 
   --topbar-h: 56px;
   --sidebar-w: 288px;
@@ -406,6 +407,52 @@ body[data-view='chapter'] .topbar {
 .toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+.toast.has-action.is-visible {
+  pointer-events: auto;
+}
+
+.toast-action {
+  min-height: 32px;
+  margin-left: 0.5rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 18%, transparent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chapter-finish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-top: 3rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--fg-muted);
+  font-size: 0.92rem;
+}
+
+.chapter-finish[hidden] {
+  display: none;
+}
+
+.chapter-finish p {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chapter-finish svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* 4. Sidebar --------------------------------------------------------------- */
@@ -833,6 +880,53 @@ body.sidebar-collapsed #main {
   height: 3px;
   border-radius: 2px;
   background: var(--accent);
+}
+
+/* A returning reader's chapters in progress, under their numbers. */
+.reading-now {
+  margin-top: 1.75rem;
+}
+
+.reading-now-title {
+  margin-bottom: 0.5rem;
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.reading-now ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.reading-now a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.65rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.reading-now a:hover .reading-now-name {
+  color: var(--accent);
+}
+
+.reading-now-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.reading-now-meta {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-stats dt {
@@ -1855,11 +1949,39 @@ body.is-listening #main {
   font-size: 0.75rem;
 }
 
+/* Touch screens: every icon button at least 44 px, as fingers need. */
+@media (pointer: coarse) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .topbar .icon-btn,
+  .topbar .search-trigger {
+    min-width: 40px;
+    height: 44px;
+  }
+}
+
 @media (pointer: coarse) {
   .mark-bar kbd,
   .note-keys {
     display: none;
   }
+}
+
+.marks-undo {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  font-size: 0.88rem;
+}
+
+.marks-undo .link-btn {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .marks-dialog {
@@ -2846,6 +2968,7 @@ dialog::backdrop {
   .site-footer,
   .anchor,
   .codeblock-copy,
+  .chapter-finish,
   .mark-bar,
   .listen-bar,
   .skip-link {
@@ -2996,6 +3119,19 @@ dialog::backdrop {
   color: var(--fg-muted);
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+.popover-title-next {
+  margin-top: 0.9rem;
+}
+
+.segmented-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.segmented-3 button {
+  min-height: 36px;
 }
 
 .segmented-4 {

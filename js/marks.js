@@ -414,6 +414,32 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   }
 
   /**
+   * Remove a mark, with 되돌리기 on the message for a few seconds: a note is
+   * the reader's own writing, and there is no copy anywhere else.
+   */
+  function removeWithUndo(chapterId, m, after = () => {}) {
+    if (!store.removeMark(chapterId, m.id)) {
+      toast('브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
+      return;
+    }
+    if (getChapter()?.id === chapterId) repaint();
+    else onChange();
+    after();
+    toast(m.note ? '밑줄과 메모를 지웠습니다' : '밑줄을 지웠습니다', {
+      action: {
+        label: '되돌리기',
+        run: () => {
+          store.saveMark(chapterId, m);
+          if (getChapter()?.id === chapterId) repaint();
+          else onChange();
+          after();
+          toast('되돌렸습니다');
+        },
+      },
+    });
+  }
+
+  /**
    * A link that opens the chapter at this passage, highlighted by the browser:
    * the phone's share sheet (with the words), or else the clipboard.
    */
@@ -507,11 +533,8 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       hide();
       if (!m) return;
       if (b.dataset.act === 'link') sharePassage(ch, m);
-      else if (b.dataset.act === 'remove') {
-        const okay = store.removeMark(ch.id, id);
-        repaint();
-        toast(okay ? '밑줄을 지웠습니다' : '브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
-      } else {
+      else if (b.dataset.act === 'remove') removeWithUndo(ch.id, m);
+      else {
         editNote(m.q, m.note, (text) => save(ch.id, { ...m, note: text }, text ? '메모를 저장했습니다' : '메모를 지웠습니다'), back);
       }
     }
@@ -723,12 +746,33 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       const rm = e.target.closest('[data-remove]');
       if (rm) {
         const [chId, id] = rm.dataset.remove.split(':');
-        const okay = store.removeMark(chId, id);
+        const m = store.getMarks(chId).find((x) => x.id === id);
+        if (!m || !store.removeMark(chId, id)) {
+          toast('브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
+          return;
+        }
         if (getChapter()?.id === chId) repaint();
         else onChange();
         render();
-        (dialog.querySelector('[data-remove]') ?? dialog.querySelector('[data-close]')).focus();
-        toast(okay ? '밑줄을 지웠습니다' : '브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
+        // The page behind a modal dialog cannot be clicked: 되돌리기 goes in the dialog.
+        const undo = document.createElement('p');
+        undo.className = 'marks-undo';
+        undo.setAttribute('role', 'status');
+        undo.append(m.note ? '밑줄과 메모를 지웠습니다. ' : '밑줄을 지웠습니다. ');
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'link-btn';
+        back.textContent = '되돌리기';
+        back.addEventListener('click', () => {
+          store.saveMark(chId, m);
+          if (getChapter()?.id === chId) repaint();
+          else onChange();
+          render();
+          dialog.querySelector('[data-close]').focus();
+        });
+        undo.append(back);
+        dialog.querySelector('.help-head').after(undo);
+        back.focus();
         return;
       }
       const md = e.target.closest('[data-md]');
