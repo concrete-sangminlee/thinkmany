@@ -121,9 +121,9 @@ function initDisplayMenu() {
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('[data-size]');
     if (b) setSize(b.dataset.size);
-    if (e.target.closest('[data-marks="open"]')) {
+    if (e.target.closest('[data-open-library]')) {
       open(false);
-      marks?.openAll({ returnTo: btn }); // the menu is closed: focus comes back to its button
+      openLibrary(btn); // the menu is closed: focus comes back to its button
     }
   });
   document.addEventListener('click', (e) => {
@@ -167,6 +167,7 @@ function initChrome() {
   resetSidebar();
 
   initOutline();
+  initLibrary();
 
   const help = $('#help-dialog');
   help.querySelector('[data-close]').addEventListener('click', () => help.close());
@@ -256,6 +257,13 @@ function initOutline() {
     here?.focus();
   });
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  // The rail's "이 장의 밑줄" opens this dialog at the chapter's marks.
+  view.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-rail-marks]')) return;
+    $('#outline-btn').click();
+    dialog.querySelector('.mark-list')?.scrollIntoView({ block: 'start' });
+    dialog.querySelector('.mark-list a')?.focus();
+  });
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || e.target.closest('a')) dialog.close();
     const lost = e.target.closest('[data-remove-mark]');
@@ -267,7 +275,44 @@ function initOutline() {
   });
 }
 
-/** The settings menu's line about marks. */
+/**
+ * 내 서재: what this browser keeps for the reader (marks and notes, moving the
+ * history to another device, the whole book offline, the EPUB), in one place.
+ */
+let libraryReturn = null;
+function initLibrary() {
+  const dialog = $('#library-dialog');
+  if (!dialog) return; // a page saved offline by an older version of the site
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+    const all = e.target.closest('[data-marks="open"]');
+    if (all) marks?.openAll({ returnTo: all });
+  });
+  dialog.addEventListener('close', () => libraryReturn?.isConnected && libraryReturn.focus({ preventScroll: true }));
+}
+
+function openLibrary(returnTo = document.activeElement) {
+  const dialog = $('#library-dialog');
+  if (!dialog) return;
+  libraryReturn = returnTo;
+  sync?.refresh();
+  offline?.refresh();
+  refreshMarksPanel();
+  dialog.showModal();
+}
+
+/** The outline rail's line about this chapter's marks (wide screens, where the outline button is hidden). */
+function railMarks() {
+  const b = view.querySelector('[data-rail-marks]');
+  if (!b || current.kind !== 'chapter') return;
+  const list = store.getMarks(current.ch.id);
+  const notes = list.filter((m) => m.note).length;
+  b.hidden = !list.length;
+  b.textContent = list.length ? `이 장의 밑줄 ${list.length}개${notes ? ` · 메모 ${notes}개` : ''}` : '';
+}
+
+/** The library's line about marks. */
 function refreshMarksPanel() {
   const c = marks?.counts() ?? { marks: 0, notes: 0 };
   const text = c.marks ? `밑줄 ${c.marks}개${c.notes ? ` · 메모 ${c.notes}개` : ''}` : '본문에서 문장을 고르면 밑줄을 긋고 메모를 남길 수 있습니다.';
@@ -607,6 +652,15 @@ function showHome({ part, y, hydrate }) {
 
   mount(view, homeView(book, { state: readerState, resume }));
   view.querySelector('[data-action="search"]').addEventListener('click', openSearch);
+  view.querySelector('[data-action="library"]')?.addEventListener('click', (e) => openLibrary(e.currentTarget));
+  // "나는 지금 ..." chips: to that reading path.
+  view.querySelector('.persona')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-path]');
+    const card = chip && document.getElementById(`path-${chip.dataset.path}`);
+    if (!card) return;
+    card.scrollIntoView({ block: 'start', behavior: smooth() });
+    card.focus({ preventScroll: true });
+  });
   markSidebar();
 
   if (part) pin(document.getElementById(part.id));
@@ -1059,6 +1113,7 @@ async function boot() {
     getBook: () => book,
     onChange: () => {
       if (current.kind === 'home') showHome({ hydrate: true, y: scrollY });
+      else if (current.kind === 'chapter') railMarks();
     },
   });
   await sync.takeFromUrl();
