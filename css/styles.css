@@ -930,14 +930,29 @@ body.sidebar-collapsed #main {
 }
 
 /* "나는 지금 ...": a way in for each kind of reader, to their reading path. */
+/* One row that scrolls sideways when it does not fit: its height never
+   depends on which font has arrived, so nothing below it jumps when the
+   book font replaces the fallback. The padding keeps focus rings inside. */
 .persona {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 1.25rem;
+  margin: calc(1.25rem - 4px) -4px -4px;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   color: var(--fg-muted);
   font-size: 0.88rem;
+}
+
+.persona::-webkit-scrollbar {
+  display: none;
+}
+
+.persona > * {
+  flex: none;
+  white-space: nowrap;
 }
 
 .persona > span {

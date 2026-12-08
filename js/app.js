@@ -168,6 +168,17 @@ function initChrome() {
   initLibrary();
   initToast();
 
+  // On paper nothing can be clicked open: print folded sections open, then fold them back.
+  let folded = [];
+  addEventListener('beforeprint', () => {
+    folded = [...document.querySelectorAll('#prose details:not([open])')];
+    for (const d of folded) d.open = true;
+  });
+  addEventListener('afterprint', () => {
+    for (const d of folded) d.open = false;
+    folded = [];
+  });
+
   const help = $('#help-dialog');
   help.querySelector('[data-close]').addEventListener('click', () => help.close());
   help.addEventListener('click', (e) => e.target === help && help.close());
