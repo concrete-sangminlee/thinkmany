@@ -41,6 +41,12 @@ function readable(prose) {
   return out;
 }
 
+/** An English voice if the system has one (local voices first). */
+function englishVoice() {
+  const voices = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
+  return voices.find((v) => v.localService) ?? voices[0] ?? null;
+}
+
 /** A Korean voice if the system has one (the best known ones first). */
 function koreanVoice() {
   const voices = speechSynthesis.getVoices().filter((v) => /^ko(-|_|$)/i.test(v.lang));
@@ -140,8 +146,10 @@ export function initListen({ toast, getProse, getTitle, onState = () => {} }) {
       render();
     }
     const u = new SpeechSynthesisUtterance(pieces[j]);
-    u.lang = 'ko-KR';
-    const voice = koreanVoice();
+    // A paragraph marked as English (lang="en") is read by an English voice.
+    const english = blocks[i].el?.closest?.('[lang]')?.getAttribute('lang')?.startsWith('en');
+    u.lang = english ? 'en-US' : 'ko-KR';
+    const voice = english ? englishVoice() : koreanVoice();
     if (voice) u.voice = voice;
     u.rate = rate;
     u.onend = () => {

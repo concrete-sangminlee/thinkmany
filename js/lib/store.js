@@ -325,12 +325,15 @@ export function importData(data, { isKnown = validId } = {}) {
     const cur = merged[id];
     const t = Number.isFinite(q.t) ? q.t : 0;
     const theirs = !cur || t > (cur.t ?? 0);
+    // A completion the reader cleared stays cleared when that side is the later one.
+    const kept = (theirs ? q.kept : cur?.kept) === true;
     merged[id] = {
       p: Math.max(cur?.p ?? 0, Math.min(1, Math.max(0, Number(q.p) || 0))),
       at: (theirs ? String(q.at ?? '').slice(0, 120) : cur.at) || cur?.at || '',
-      done: cur?.done === true || q.done === true,
+      done: !kept && (cur?.done === true || q.done === true),
       t: Math.max(cur?.t ?? 0, t),
       s: Math.max(cur?.s ?? 0, Number.isFinite(q.s) ? Math.min(q.s, 360000) : 0),
+      ...(kept ? { kept: true } : {}),
     };
   }
   progress = merged;

@@ -166,6 +166,7 @@ function initChrome() {
 
   initOutline();
   initLibrary();
+  initToast();
 
   const help = $('#help-dialog');
   help.querySelector('[data-close]').addEventListener('click', () => help.close());
@@ -189,7 +190,11 @@ function initChrome() {
     { passive: true },
   );
   addEventListener('resize', onScroll, { passive: true });
-  document.addEventListener('visibilitychange', () => document.hidden && persistProgress());
+  // Hiding: count the time read until now. Showing again: the time away is not reading.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) persistProgress({ leaving: true });
+    else current.tick = Date.now();
+  });
   addEventListener('pagehide', () => {
     persistProgress();
     rememberScroll();
@@ -407,26 +412,72 @@ function topOffset() {
 
 /**
  * A short message at the bottom. With `action` ({ label, run }), it carries a
- * button (되돌리기, 취소) and stays longer, long enough to press it.
+ * button (되돌리기, 취소) and stays longer, long enough to press it: the time
+ * stops while the pointer or focus is on it, Ctrl+Z (Cmd+Z) presses it, and a
+ * hidden message takes its button with it so nothing invisible stays in the
+ * tab order.
  */
-function toast(msg, { action } = {}) {
+function toast(msg, { action, returnTo } = {}) {
   const el = $('#toast');
   el.replaceChildren(msg);
   el.classList.toggle('has-action', Boolean(action));
+  toast.action = null;
+  toast.returnTo = returnTo;
   if (action) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'toast-action';
     b.textContent = action.label;
-    b.addEventListener('click', () => {
-      el.classList.remove('is-visible');
+    b.setAttribute('aria-keyshortcuts', 'Control+Z Meta+Z');
+    b.title = `${action.label} (Ctrl+Z)`;
+    toast.action = () => {
+      hideToast();
       action.run();
-    });
+    };
+    b.addEventListener('click', toast.action);
     el.append(' ', b);
+    // Focus fell to the page itself (the thing it was on is gone): give it the button.
+    const was = document.activeElement;
+    if (!was || was === document.body || was.closest('[hidden], [inert]') || (was.checkVisibility && !was.checkVisibility())) b.focus({ preventScroll: true });
   }
   el.classList.add('is-visible');
+  toast.ms = action ? 8000 : Math.min(6000, Math.max(2000, String(msg).length * 70));
+  armToast();
+}
+
+function armToast() {
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove('is-visible'), action ? 7000 : 2000);
+  const el = $('#toast');
+  if (el.matches(':hover, :focus-within')) return;
+  toast.t = setTimeout(hideToast, toast.ms);
+}
+
+function hideToast() {
+  clearTimeout(toast.t);
+  const el = $('#toast');
+  const had = el.contains(document.activeElement);
+  el.classList.remove('is-visible');
+  el.querySelector('.toast-action')?.remove();
+  toast.action = null;
+  if (!had) return;
+  const back = toast.returnTo?.isConnected ? toast.returnTo : $('#main');
+  if (back && !back.hasAttribute('tabindex') && !back.matches('a, button, input, textarea, select')) back.tabIndex = -1;
+  back?.focus({ preventScroll: true });
+}
+
+function initToast() {
+  const el = $('#toast');
+  el.addEventListener('pointerleave', armToast);
+  el.addEventListener('focusout', () => setTimeout(armToast));
+  el.addEventListener('pointerenter', () => clearTimeout(toast.t));
+  el.addEventListener('focusin', () => clearTimeout(toast.t));
+  document.addEventListener('keydown', (e) => {
+    if (!toast.action || e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    // Undo inside a text field is the field's own.
+    if (e.target.closest?.('input, textarea, [contenteditable="true"]')) return;
+    e.preventDefault();
+    toast.action();
+  });
 }
 
 /* ================================================================== */
@@ -700,6 +751,10 @@ async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false
   const prose = hydrate ? $('#prose') : null;
   if (prose) {
     // The page arrived prerendered: keep its prose, refresh the header with reader state.
+    // It loaded, so a later offline visit to this chapter may reload to it again.
+    try {
+      sessionStorage.removeItem(`tm:reload:${ch.id}`);
+    } catch {}
     if (!ch.toc.length) ch.toc = tocFromDom(prose);
     refreshChapterHead(ch);
   } else {
@@ -722,7 +777,7 @@ async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false
           location.replace(want + location.hash);
           return;
         }
-        if (once(`reload:${ch.id}`)) {
+        if (once(`reload:${ch.id}`, 15000)) {
           location.reload();
           return;
         }
@@ -767,11 +822,16 @@ async function showChapter(ch, { anchor = '', terms = [], y, at, hydrate = false
   onScroll();
 }
 
-/** True the first time it is asked about `key` in this tab. */
-function once(key) {
+/**
+ * True the first time it is asked about `key` in this tab, or, given `within`
+ * (ms), the first time since that long ago: enough to stop a reload loop while
+ * a later visit to the same chapter may still reload once.
+ */
+function once(key, within = Infinity) {
   try {
-    if (sessionStorage.getItem(`tm:${key}`)) return false;
-    sessionStorage.setItem(`tm:${key}`, '1');
+    const at = Number(sessionStorage.getItem(`tm:${key}`)) || 0;
+    if (at && Date.now() - at < within) return false;
+    sessionStorage.setItem(`tm:${key}`, String(Date.now()));
     return true;
   } catch {
     return false;
@@ -799,6 +859,7 @@ function refreshChapterHead(ch) {
 /** After importing history from another device, redraw everything that shows it. */
 function refreshReaderState() {
   renderSidebar();
+  refreshMarksPanel();
   if (current.kind === 'home') showHome({ hydrate: true });
   else if (current.kind === 'chapter') {
     refreshChapterHead(current.ch);
@@ -863,7 +924,9 @@ function scrollToAnchor(anchor, animate, terms = [], { focus = true } = {}) {
   const prose = $('#prose');
   if (!prose) return null;
   clearHighlights(prose);
-  const heading = anchor ? prose.querySelector(`#${CSS.escape(anchor)}`) : null;
+  // Older links named chapters "ch08" in heading ids; the page now says "8장".
+  const legacy = anchor && /ch\d{2}/.test(anchor) ? anchor.replace(/ch(\d{2})/g, (_, n) => `${Number(n)}장`) : '';
+  const heading = anchor ? prose.querySelector(`#${CSS.escape(anchor)}`) ?? (legacy ? prose.querySelector(`#${CSS.escape(legacy)}`) : null) : null;
   let target = heading;
   if (terms.length) {
     // Search terms first, then marks over them: a term may run across a mark's edge.
@@ -1020,11 +1083,11 @@ function onScroll() {
 /** Seconds of reading before reaching the end counts as having read a chapter: a quarter of it, at most 5 minutes. */
 const secondsToRead = (ch) => Math.min(300, Math.round((ch.minutes || 10) * 60 * 0.25));
 
-function persistProgress() {
+function persistProgress({ leaving = false } = {}) {
   if (current.kind !== 'chapter' || !current.headings?.length) return;
   const now = Date.now();
   // Time on the page since the last save, while it is shown (a gap of over a minute is not reading).
-  const read = document.hidden ? 0 : Math.min(60, (now - (current.tick ?? now)) / 1000);
+  const read = document.hidden && !leaving ? 0 : Math.min(60, (now - (current.tick ?? now)) / 1000);
   current.tick = now;
   current.saved = now;
   const f = chapterFraction();
@@ -1128,6 +1191,7 @@ async function boot() {
     getChapter: () => (current.kind === 'chapter' ? current.ch : null),
     getBook: () => book,
     onChange: () => {
+      refreshMarksPanel();
       if (current.kind === 'home') showHome({ hydrate: true, y: scrollY });
       else if (current.kind === 'chapter') railMarks();
     },

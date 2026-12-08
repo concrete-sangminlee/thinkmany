@@ -95,7 +95,9 @@ export function initSync({ root, toast, onImported, isKnown }) {
     document.body.append(dialog);
     dialog.addEventListener('close', () => {
       dialog.remove();
-      if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+      // From an #import= link there is nothing to go back to: the page's main part takes focus.
+      const back = returnTo?.isConnected && !returnTo.closest('[hidden]') ? returnTo : document.getElementById('main');
+      back?.focus({ preventScroll: true });
     });
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog || e.target.closest('[data-cancel]')) dialog.close();

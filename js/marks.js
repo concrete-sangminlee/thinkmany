@@ -417,7 +417,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
    * Remove a mark, with 되돌리기 on the message for a few seconds: a note is
    * the reader's own writing, and there is no copy anywhere else.
    */
-  function removeWithUndo(chapterId, m, after = () => {}) {
+  function removeWithUndo(chapterId, m, after = () => {}, returnTo = null) {
     if (!store.removeMark(chapterId, m.id)) {
       toast('브라우저 저장 공간을 쓸 수 없어 지우지 못했습니다');
       return;
@@ -426,6 +426,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     else onChange();
     after();
     toast(m.note ? '밑줄과 메모를 지웠습니다' : '밑줄을 지웠습니다', {
+      returnTo,
       action: {
         label: '되돌리기',
         run: () => {
@@ -530,10 +531,12 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       const id = shown.dataset.mark;
       const m = store.getMarks(ch.id).find((x) => x.id === id);
       const back = shown;
+      // The mark goes away with its element: afterwards the reader is back on its paragraph.
+      const block = back.closest('p, li, blockquote, td, th, dd, h2, h3, h4, figcaption');
       hide();
       if (!m) return;
       if (b.dataset.act === 'link') sharePassage(ch, m);
-      else if (b.dataset.act === 'remove') removeWithUndo(ch.id, m);
+      else if (b.dataset.act === 'remove') removeWithUndo(ch.id, m, undefined, block);
       else {
         editNote(m.q, m.note, (text) => save(ch.id, { ...m, note: text }, text ? '메모를 저장했습니다' : '메모를 지웠습니다'), back);
       }

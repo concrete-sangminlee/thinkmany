@@ -302,3 +302,11 @@ test('reader pages carry a Content-Security-Policy that allows their own inline 
   assert.match(read('admin/preview.html'), /Content-Security-Policy" content="default-src 'self'; script-src 'self';/);
   assert.match(withCsp('<meta charset="UTF-8"><link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/x.css">'), /style-src 'self' 'unsafe-inline' https:\/\/cdn\.jsdelivr\.net; font-src 'self' https:\/\/cdn\.jsdelivr\.net/, 'the CDN only with the font fallback');
 });
+
+test('finishProse sees through character references and SVG animation in URLs', () => {
+  for (const bad of ['<a href="&#106;avascript:alert(1)">x</a>', '<a href="javascript&colon;alert(1)">x</a>', '<a href="java&Tab;script:alert(1)">x</a>', '<a href="&#x6a;avascript:alert(1)">x</a>', '<svg><a xlink:href="javascript:alert(1)">x</a></svg>']) {
+    assert.doesNotMatch(finishProse(bad), /javascript|&#|&colon;|&Tab;/i, bad);
+  }
+  assert.equal(finishProse('<svg><set attributeName="href" to="javascript:alert(1)"/></svg>'), '<svg></svg>');
+  assert.equal(finishProse('<a href="https://example.com/?a=1&amp;b=2">ok</a>'), '<a href="https://example.com/?a=1&amp;b=2">ok</a>');
+});
