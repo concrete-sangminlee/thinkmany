@@ -28,6 +28,9 @@
   <link rel="stylesheet" href="{{base}}css/styles.css?v={{version}}">
   {{modulepreload}}
   <script type="module" src="{{base}}js/app.js?v={{version}}"></script>
+  <!-- The book's index, which the app fetches first: one round trip earlier. -->
+  <link rel="preload" href="{{base}}content/config.json" as="fetch" crossorigin>
+  <link rel="preload" href="{{base}}content/index.json" as="fetch" crossorigin>
 </head>
 <body data-view="{{viewName}}">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>

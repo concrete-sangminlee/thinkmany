@@ -2796,7 +2796,10 @@ dialog::backdrop {
 .search-foot {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
+  /* One line tall from the start: the indexing status arriving does not move the results. */
+  min-height: 2.4rem;
   padding: 0.55rem 1rem;
   border-top: 1px solid var(--line);
   background: var(--bg-sunken);

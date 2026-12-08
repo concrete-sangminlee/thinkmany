@@ -83,9 +83,16 @@ async function networkFirst(request) {
   const keep = request.mode === 'navigate' || /\.md$/.test(url.pathname) || KEPT.test(url.pathname);
   const network = fetch(request).then((response) => {
     if (response.ok) {
-      // Long-lived entries are stored without their query string.
       const stored = response.clone();
-      caches.open(keep ? PAGES : SHELL).then((cache) => cache.put(keep ? keyFor(request, url) : request, stored));
+      caches.open(keep ? PAGES : SHELL).then(async (cache) => {
+        if (keep && url.searchParams.has('v')) {
+          // A versioned file kept across deploys (search data): this version only, not the old ones.
+          for (const old of await cache.keys()) if (new URL(old.url).pathname === url.pathname) await cache.delete(old);
+          return cache.put(request, stored);
+        }
+        // Long-lived entries are stored without their query string.
+        return cache.put(keep ? keyFor(request, url) : request, stored);
+      });
     }
     return response;
   });

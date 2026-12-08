@@ -82,19 +82,33 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   // only matter to search, so they live in toc.json, fetched when search opens.
   const { chapters: withToc, ...indexRest } = data.index;
   const toc = Object.fromEntries(Object.entries(withToc).map(([id, c]) => [id, c.toc]));
-  const slim = { ...indexRest, chapters: Object.fromEntries(Object.entries(withToc).map(([id, { toc: _t, ...c }]) => [id, c])) };
-  writeFile(out, 'content/index.json', JSON.stringify(slim));
-  writeFile(out, 'content/toc.json', JSON.stringify(toc));
+  const tocJson = JSON.stringify(toc);
   // Full-text search data, split into sections at build time: the search
   // worker fetches this one file instead of all chapters and parsing each.
-  writeFile(out, 'content/search.json', JSON.stringify(searchData(data)));
+  const searchJson = JSON.stringify(searchData(data));
+  // Big files that rarely change are fetched with "?v=<their own hash>": the
+  // service worker keeps them across deploys (a deploy changes every ETag on
+  // GitHub Pages, and the 2.4 MB search data would otherwise come again).
+  const assets = { toc: contentHash(tocJson), search: contentHash(searchJson) };
+  const slim = { ...indexRest, assets, chapters: Object.fromEntries(Object.entries(withToc).map(([id, { toc: _t, ...c }]) => [id, c])) };
+  writeFile(out, 'content/index.json', JSON.stringify(slim));
+  writeFile(out, 'content/toc.json', tocJson);
+  writeFile(out, 'content/search.json', searchJson);
 
   const version = hashFiles(['css', 'js', 'templates', 'sw.js', 'assets/fonts'].map((p) => path.join(ROOT, p))).slice(0, 10);
   const graph = moduleGraph(path.join(out, 'js'), 'app.js');
   versionModules(path.join(out, 'js'), version);
   const modulepreload = graph.map((m) => `<link rel="modulepreload" href="${base}js/${m}?v=${version}">`).join('\n  ');
   const page = fillIcons(fs.readFileSync(path.join(ROOT, 'templates/page.html'), 'utf8'));
-  const fonts = fontTags(base, fontGaps);
+  // The font and KaTeX's stylesheet, by their own hashes too (pages and the stylesheet ask for these URLs).
+  const fontFile = path.join(out, 'assets/fonts/thinkmany-sans.woff2');
+  const fontV = fs.existsSync(fontFile) ? contentHash(fs.readFileSync(fontFile)) : '';
+  const katexV = contentHash(fs.readFileSync(path.join(out, 'js/vendor/katex/katex.min.css')));
+  if (fontV) {
+    const css = path.join(out, 'css/styles.css');
+    fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replace("url('../assets/fonts/thinkmany-sans.woff2')", `url('../assets/fonts/thinkmany-sans.woff2?v=${fontV}')`));
+  }
+  const fonts = fontTags(base, fontGaps, fontV);
 
   // Every chapter is lexed once; the site pages and the EPUB both render from these tokens.
   const lexed = data.chapters.map((c) => {
@@ -145,7 +159,7 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   /* ---------- chapters ---------- */
   // Math is rendered here, so a reader sees it at once and without KaTeX's script.
   configureMath((tex, display) => katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' }));
-  const katexCss = `<link rel="stylesheet" href="${base}js/vendor/katex/katex.min.css" data-katex>`;
+  const katexCss = `<link rel="stylesheet" href="${base}js/vendor/katex/katex.min.css?v=${katexV}" data-katex>`;
   for (const { c, ch, tokens } of lexed) {
     configureChapterRefs({ titles: book.titles, current: ch.id });
     const prose = finishProse(renderTokens(tokens));
@@ -185,7 +199,7 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   writeFile(out, 'sitemap.xml', sitemap(book, site));
   writeFile(out, 'feed.xml', atomFeed(book, site, contentLog(ROOT)));
   writeFile(out, 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
-  writeFile(out, 'sw.js', serviceWorker(out, version));
+  writeFile(out, 'sw.js', serviceWorker(out, version, fontV));
 
   log(`${path.relative(ROOT, out) || out}/ 작성: 장 ${data.chapters.length}개 페이지 (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
   // Last: a Content-Security-Policy in every reader page (admin/ keeps its own rules).
@@ -261,8 +275,8 @@ const PRETENDARD_CDN = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.
  * now uses (gaps), or is missing altogether (null), Pretendard from the CDN
  * is loaded as well and fills in: it is next in the font stack.
  */
-export function fontTags(base, gaps) {
-  const own = `<link rel="preload" href="${base}assets/fonts/thinkmany-sans.woff2" as="font" type="font/woff2" crossorigin>`;
+export function fontTags(base, gaps, v = '') {
+  const own = `<link rel="preload" href="${base}assets/fonts/thinkmany-sans.woff2${v ? `?v=${v}` : ''}" as="font" type="font/woff2" crossorigin>`;
   const cdn = `<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n  <link rel="stylesheet" href="${PRETENDARD_CDN}">`;
   if (gaps === null) return cdn;
   return gaps.length ? `${own}\n  ${cdn}` : own;
@@ -311,6 +325,11 @@ function writeFile(out, rel, body) {
   const p = path.join(out, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, body);
+}
+
+/** A short hash of some bytes: a file's version in its URL. */
+function contentHash(data) {
+  return crypto.createHash('sha256').update(data).digest('hex').slice(0, 10);
 }
 
 function hashFiles(paths) {
@@ -362,7 +381,7 @@ export function assertSafeOut(out) {
   if (fs.existsSync(path.join(dir, '.git')) || fs.existsSync(path.join(dir, 'package.json'))) throw new Error(`${dir}에는 저장소가 들어 있어 비울 수 없습니다`);
 }
 
-function headTags({ site, title, url, type, description, jsonLd, image = 'assets/og-image.png', imageAlt = '연구 많이 된다, 잘 때도 생각날 거야. 대학원생 연구 가이드' }) {
+function headTags({ site, title, url, type, description, jsonLd, image = 'assets/og-image.jpg', imageAlt = '연구 많이 된다, 잘 때도 생각날 거야. 대학원생 연구 가이드' }) {
   const d = escapeHtml(description.slice(0, 200));
   const t = escapeHtml(title);
   const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
@@ -386,9 +405,20 @@ function headTags({ site, title, url, type, description, jsonLd, image = 'assets
   ].join('\n  ');
 }
 
-function describe(c) {
-  if (!c.lead) return c.summary;
-  return `${c.lead}${/[.?!"'”’]$/.test(c.lead) ? '' : '.'} ${c.summary}`;
+/**
+ * A chapter's description (search results, shared links): its opening
+ * sentence, then what it covers, its first sections. Korean snippets are cut
+ * at about 80 to 100 characters, so the topics must come early, not after a
+ * long narrative opening.
+ */
+export function describe(c) {
+  const opening = (c.lead || c.summary || '').replace(/\s+/g, ' ').trim();
+  let first = /^.*?[.?!](?=\s|$)/.exec(opening)?.[0] ?? opening;
+  if (first && !/[.?!"'\u201d\u2019\u2026]$/.test(first)) first += '.';
+  const topics = (c.info?.headings ?? []).filter((h) => h.depth === 2).map((h) => h.text).slice(0, 5);
+  let text = topics.length ? `${first.length > 70 ? `${first.slice(0, 68).replace(/\s+\S*$/, '')}…` : first} 다루는 내용: ${topics.join(', ')}` : opening;
+  if (text.length > 155) text = `${text.slice(0, 153).replace(/[\s,]+[^\s,]*$/, '')}…`;
+  return text;
 }
 
 function bookDescription(book) {
@@ -432,8 +462,8 @@ function chapterJsonLd(book, ch, site, url, summary) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
+          // No part level: a part has no page of its own (#part-2 is the home page to a crawler).
           { name: '연구 많이 된다', item: site },
-          { name: `Part ${ch.part.number} · ${ch.part.title}`, item: `${site}#${ch.part.id}` },
           { name: ch.title, item: url },
         ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
       },
@@ -502,9 +532,10 @@ ${entries.join('\n')}
  * modules are listed with "?v=", exactly as pages request them, so the
  * install reuses what the page just downloaded instead of fetching it again.
  */
-function serviceWorker(out, version) {
+function serviceWorker(out, version, fontV = '') {
   const files = ['app.html', 'manifest.webmanifest', 'assets/favicon.svg', 'content/config.json', 'content/index.json', 'assets/fonts/thinkmany-sans.woff2']
-    .filter((f) => fs.existsSync(path.join(out, f)));
+    .filter((f) => fs.existsSync(path.join(out, f)))
+    .map((f) => (f.endsWith('.woff2') && fontV ? `${f}?v=${fontV}` : f)); // as the pages ask for it
   files.push(`css/styles.css?v=${version}`);
   const walk = (dir) => {
     for (const f of fs.readdirSync(path.join(out, dir)).sort()) {

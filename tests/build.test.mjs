@@ -44,7 +44,11 @@ test('deployed modules are versioned and the first load skips the markdown parse
 
 test('index.json stays small; outlines live in toc.json', () => {
   assert.ok(fs.statSync(path.join(out, 'content/index.json')).size < 30 * 1024);
-  assert.ok(!read('content/index.json').includes('"toc"'));
+  assert.ok(!/"toc":\[/.test(read('content/index.json')), 'no outlines in index.json');
+  // The big data files' versions, so their URLs change only when they do.
+  const { assets } = JSON.parse(read('content/index.json'));
+  const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(out, f))).digest('hex').slice(0, 10);
+  assert.deepEqual(assets, { toc: hash('content/toc.json'), search: hash('content/search.json') });
 });
 
 test('prerendered heading ids match content/toc.json', () => {
@@ -80,9 +84,9 @@ test('chapter pages carry Chapter and BreadcrumbList structured data', () => {
     const byType = Object.fromEntries(ld['@graph'].map((n) => [n['@type'], n]));
     assert.equal(byType.Chapter.url, `${SITE}${ch.id}/`, ch.id);
     const crumbs = byType.BreadcrumbList.itemListElement;
-    assert.deepEqual(crumbs.map((c) => c.position), [1, 2, 3]);
-    assert.deepEqual(crumbs.map((c) => c.item), [SITE, `${SITE}#${ch.part.id}`, `${SITE}${ch.id}/`]);
-    assert.equal(crumbs[2].name, ch.title);
+    assert.deepEqual(crumbs.map((c) => c.position), [1, 2]);
+    assert.deepEqual(crumbs.map((c) => c.item), [SITE, `${SITE}${ch.id}/`], 'every crumb a real page (no #part fragment)');
+    assert.equal(crumbs[1].name, ch.title);
   }
 });
 
@@ -93,12 +97,14 @@ test('the book font covers every character the reader shows (else every page pul
 
 test('pages load the book font from this site, and a CDN only while the font has gaps', () => {
   const gaps = missingChars(new URL('..', import.meta.url).pathname);
-  assert.match(read('css/styles.css'), /@font-face\s*\{[^}]*'Thinkmany Sans'[^}]*url\('\.\.\/assets\/fonts\/thinkmany-sans\.woff2'\)/);
-  assert.ok(fs.existsSync(path.join(out, 'assets/fonts/thinkmany-sans.woff2')));
-  assert.match(read('sw.js'), /"assets\/fonts\/thinkmany-sans\.woff2"/, 'the font is precached for offline reading');
+  // One URL for the font everywhere, with its own version: the preload, the stylesheet and the precache.
+  const v = /thinkmany-sans\.woff2\?v=([0-9a-f]{10})/.exec(read('css/styles.css'))?.[1];
+  assert.ok(v, 'the stylesheet asks for the versioned font');
+  assert.equal(v, crypto.createHash('sha256').update(fs.readFileSync(path.join(out, 'assets/fonts/thinkmany-sans.woff2'))).digest('hex').slice(0, 10));
+  assert.match(read('sw.js'), new RegExp(`"assets/fonts/thinkmany-sans\\.woff2\\?v=${v}"`), 'the font is precached for offline reading');
   for (const f of ['index.html', 'app.html', '404.html', 'ch01/index.html']) {
     const page = read(f);
-    assert.equal((page.match(/rel="preload"[^>]*thinkmany-sans\.woff2/g) ?? []).length, 1, f);
+    assert.equal((page.match(new RegExp(`rel="preload"[^>]*thinkmany-sans\\.woff2\\?v=${v}"`, 'g')) ?? []).length, 1, f);
     assert.equal(page.includes('cdn.jsdelivr.net/gh/orioncactus/pretendard'), gaps.length > 0, `${f}: CDN fallback only when the font lacks characters (${gaps.join(' ')})`);
   }
 });
@@ -192,7 +198,7 @@ test('reference graph is symmetric and rendered as connected chapters', () => {
 test('chapter pages use their own share card when it exists', () => {
   for (const ch of book.chapters) {
     const card = fs.existsSync(new URL(`../assets/og/${ch.id}.jpg`, import.meta.url));
-    const expected = card ? `${SITE}assets/og/${ch.id}.jpg` : `${SITE}assets/og-image.png`;
+    const expected = card ? `${SITE}assets/og/${ch.id}.jpg` : `${SITE}assets/og-image.jpg`;
     assert.ok(read(`${ch.id}/index.html`).includes(`<meta property="og:image" content="${expected}">`), ch.id);
   }
 });
