@@ -1330,10 +1330,6 @@ body.sidebar-collapsed #main {
   font-variant-numeric: tabular-nums;
 }
 
-.chapter-num::before {
-  content: 'Chapter ';
-}
-
 .chapter-lead {
   margin-top: 0.85rem;
   color: var(--fg-muted);

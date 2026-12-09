@@ -1,0 +1,17 @@
+# Same layout in every editor: the build and tests read these files as UTF-8 with LF.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.md]
+# Two trailing spaces can be a line break in Markdown.
+trim_trailing_whitespace = false
+
+[*.py]
+indent_size = 4
