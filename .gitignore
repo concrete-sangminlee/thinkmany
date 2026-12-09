@@ -1,4 +1,13 @@
-.claude/
+# Build output and local tools
 _site/
-templates/.og-render.html
 node_modules/
+.claude/
+templates/.og-render.html
+
+# Downloads and scratch files that never belong in the book
+*.whl
+*.zip
+*.tar.gz
+*.log
+__pycache__/
+.DS_Store
