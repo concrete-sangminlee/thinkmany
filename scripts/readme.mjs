@@ -36,7 +36,7 @@ export function readmeBlocks(book, site) {
       const minutes = p.chapters.reduce((n, c) => n + (c.minutes ?? 0), 0);
       return [
         '<details>',
-        `<summary><b>Part ${p.number}. ${p.title}</b> (${p.chapters.length}장 · 약 ${hours(minutes)}시간)</summary>`,
+        `<summary><b>${Number(p.number)}부. ${p.title}</b> (${p.chapters.length}장 · 약 ${hours(minutes)}시간)</summary>`,
         '',
         ...(p.desc ? [p.desc, ''] : []),
         '| 장 | 제목 | 분량 |',

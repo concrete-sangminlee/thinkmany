@@ -297,7 +297,7 @@ export function chapterHead(book, ch, { state = NO_STATE, lead = ch.lead, toc = 
 
   return html`<header class="chapter-head">
     <a class="crumb" href="${partHref(ch.part.id)}">${Number(ch.part.number)}부 · ${ch.part.title}</a>
-    <h1 class="chapter-title" tabindex="-1">${ch.num ? html`<span class="chapter-num">${ch.num}</span>` : ''}${ch.title}</h1>
+    <h1 class="chapter-title" tabindex="-1">${ch.num ? html`<span class="chapter-num">${Number(ch.num)}장 </span>` : ''}${ch.title}</h1>
     ${lead ? html`<p class="chapter-lead">${lead}</p>` : ''}
     <div class="chapter-meta">
       <span>${meta}</span>

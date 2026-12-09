@@ -2,6 +2,14 @@
   "name": "thinkmany",
   "private": true,
   "description": "연구 많이 된다: 대학원생 연구 가이드 웹북",
+  "homepage": "https://concrete-sangminlee.github.io/thinkmany/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/concrete-sangminlee/thinkmany.git"
+  },
+  "bugs": {
+    "url": "https://github.com/concrete-sangminlee/thinkmany/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.2"

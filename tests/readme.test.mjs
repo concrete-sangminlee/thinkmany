@@ -15,7 +15,7 @@ test('the generated blocks come from the book', () => {
   const b = readmeBlocks(book, 'https://x.test/b/');
   assert.equal(b.stats, '1개 파트 · 2개 장 · 1,234개 섹션 · 약 12만 자 (읽는 데 약 3시간)');
   assert.equal(b.paths, '- **입문**: [02 나](https://x.test/b/ch02/), [01 가](https://x.test/b/ch01/)');
-  assert.match(b.toc, /<summary><b>Part 01\. 하나<\/b> \(2장 · 약 3시간\)<\/summary>\n\n첫 파트\.\n\n\| 장 \| 제목 \| 분량 \|/);
+  assert.match(b.toc, /<summary><b>1부\. 하나<\/b> \(2장 · 약 3시간\)<\/summary>\n\n첫 파트\.\n\n\| 장 \| 제목 \| 분량 \|/);
   assert.match(b.toc, /\| 01 \| \[가\]\(https:\/\/x\.test\/b\/ch01\/\) \| 100분 \|/);
 });
 
