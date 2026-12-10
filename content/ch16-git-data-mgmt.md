@@ -1180,7 +1180,7 @@ README는 저장소의 "얼굴"이다. 5분 안에 독자가 알아야 할 것�
 **README의 길이**: 500-2000 단어가 이상적. 너무 짧으면 부실, 너무 길면 읽지 않음. 상세한 것은 docs/ 폴더로.
 
 **예시 README 시작**:
-```markdown
+````markdown
 # PhysicsNet: Physics-Informed Neural Network for Crack Detection
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -1203,7 +1203,7 @@ pip install -r requirements.txt
 python scripts/demo.py
 ```
 ...
-```
+````
 
 **단계 D: 코드의 정리와 리팩터링.**
 
@@ -1285,7 +1285,7 @@ Docker는 가장 재현성이 높지만 초보자에게는 부담. 최소한 req
 3. **폐쇄**: 데이터는 비공개. 단, 코드의 실행 가능성을 위해 synthetic 데이터 또는 예시 데이터 제공.
 
 **README의 데이터 섹션 예시**:
-```markdown
+````markdown
 ## Data
 
 ### Public Dataset
@@ -1312,7 +1312,7 @@ data/
 └── test/
     └── ...
 ```
-```
+````
 
 **단계 G: 라이선스 명시.**
 
