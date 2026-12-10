@@ -5,7 +5,7 @@
 **읽기 →** https://concrete-sangminlee.github.io/thinkmany/
 
 <!-- generated:stats -->
-8개 파트 · 60개 장 · 1,211개 섹션 · 약 234만 자 (읽는 데 약 78시간)
+8개 파트 · 60개 장 · 1,207개 섹션 · 약 235만 자 (읽는 데 약 78시간)
 <!-- /generated:stats -->
 
 ---
@@ -94,7 +94,7 @@
 | 장 | 제목 | 분량 |
 |---:|---|---:|
 | 15 | [프로그래밍: 연구의 기본 언어](https://concrete-sangminlee.github.io/thinkmany/ch15/) | 68분 |
-| 16 | [버전 관리와 데이터 관리](https://concrete-sangminlee.github.io/thinkmany/ch16/) | 70분 |
+| 16 | [버전 관리와 데이터 관리](https://concrete-sangminlee.github.io/thinkmany/ch16/) | 71분 |
 | 17 | [시뮬레이션과 해석 도구](https://concrete-sangminlee.github.io/thinkmany/ch17/) | 85분 |
 | 18 | [논문 작성과 생산성 도구](https://concrete-sangminlee.github.io/thinkmany/ch18/) | 79분 |
 | 19 | [실험 없이 연구하기](https://concrete-sangminlee.github.io/thinkmany/ch19/) | 89분 |
@@ -125,14 +125,14 @@
 </details>
 
 <details>
-<summary><b>6부. 학습 리소스</b> (3장 · 약 3시간)</summary>
+<summary><b>6부. 학습 리소스</b> (3장 · 약 4시간)</summary>
 
 교과서, 강의, 데이터셋, 커뮤니티. 연구에 필요한 자원을 어디서 찾을 것인가.
 
 | 장 | 제목 | 분량 |
 |---:|---|---:|
 | 27 | [교과서, 강의, 필독 논문](https://concrete-sangminlee.github.io/thinkmany/ch27/) | 77분 |
-| 28 | [공개 데이터셋과 학술 커뮤니티](https://concrete-sangminlee.github.io/thinkmany/ch28/) | 64분 |
+| 28 | [공개 데이터셋과 학술 커뮤니티](https://concrete-sangminlee.github.io/thinkmany/ch28/) | 83분 |
 | 60 | [분야의 학파와 계보 이해](https://concrete-sangminlee.github.io/thinkmany/ch60/) | 53분 |
 
 </details>

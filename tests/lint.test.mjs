@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lintChapter, rawHeadings, dashLines } from '../js/lib/lint.js';
+import { lintChapter, rawHeadings, dashLines, nestedFences } from '../js/lib/lint.js';
 import { analyzeChapter } from '../js/lib/markdown.js';
 
 const lint = (md) => lintChapter(md, analyzeChapter(md).outline);
@@ -69,4 +69,13 @@ test('lint rejects script URLs hidden behind character references', () => {
     const md = `## 절\n\n${bad}\n`;
     assert.ok(lintChapter(md, analyzeChapter(md).outline).errors.length, bad);
   }
+});
+
+test('nested code fences are caught, four-backtick outer fences pass', () => {
+  const bad = '```markdown\n## Quick Start\n```bash\nrun\n```\n...\n```\n';
+  assert.deepEqual(nestedFences(bad), [{ line: 3, outer: 1 }, { line: 7, unclosed: true }]);
+  assert.deepEqual(nestedFences('````markdown\n```bash\nrun\n```\n````\n'), []);
+  assert.deepEqual(nestedFences('```\na\n```\n~~~\n```js\n~~~\n'), []);
+  const { errors } = lintChapter(bad, []);
+  assert.ok(errors.some((e) => e.line === 3 && /백틱 4개/.test(e.message)));
 });

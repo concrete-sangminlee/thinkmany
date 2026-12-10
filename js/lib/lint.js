@@ -60,9 +60,9 @@ export function urlForCheck(value) {
 function proseLines(md) {
   let fence = null;
   return md.split('\n').map((l) => {
-    const f = /^\s*(```+|~~~+)/.exec(l);
+    const f = /^\s*(```+|~~~+)(.*)$/.exec(l);
     if (fence) {
-      if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null;
+      if (f && closesFence(f, fence)) fence = null;
       return '';
     }
     if (f) {
@@ -71,6 +71,33 @@ function proseLines(md) {
     }
     return l.replace(/(`+)[^`\n]*?\1/g, '');
   });
+}
+
+/** A closing fence uses the opener's character, at least as many of it, and no info string (CommonMark). */
+function closesFence(f, fence) {
+  return f[1][0] === fence[0] && f[1].length >= fence.length && !f[2].trim();
+}
+
+/**
+ * Fences that look nested: inside a ``` block, a line like ```bash opens nothing, so the
+ * next bare ``` closes the outer block early and the rest of the example leaks into prose.
+ * Returns [{ line, outer }] for each such line, plus { line, unclosed: true } for a block never closed.
+ */
+export function nestedFences(md) {
+  const out = [];
+  let fence = null;
+  let start = 0;
+  md.split('\n').forEach((l, i) => {
+    const f = /^\s{0,3}(```+|~~~+)(.*)$/.exec(l);
+    if (!f) return;
+    if (!fence) {
+      fence = f[1];
+      start = i + 1;
+    } else if (closesFence(f, fence)) fence = null;
+    else if (f[1][0] === fence[0] && f[1].length >= fence.length) out.push({ line: i + 1, outer: start });
+  });
+  if (fence) out.push({ line: start, unclosed: true });
+  return out;
 }
 
 /** Raw HTML heading tags outside fenced code: [{ line, tag }]. */
@@ -112,6 +139,14 @@ export function lintChapter(md, outline, { chapterIds } = {}) {
   }
   for (const { line, tag } of rawHeadings(md)) {
     errors.push({ line, message: `HTML <${tag}> 제목 대신 class="card-title", "do-dont-title", "tab-title" 같은 이름표를 쓰세요` });
+  }
+  for (const { line, outer, unclosed } of nestedFences(md)) {
+    errors.push({
+      line,
+      message: unclosed
+        ? '닫히지 않은 코드 블록 (``` 짝이 맞지 않음)'
+        : `${outer}번째 줄에서 연 코드 블록 안에 또 코드 블록이 있어 앞 블록이 일찍 끝납니다. 감싸는 블록을 \`\`\`\`처럼 백틱 4개로 여닫으세요`,
+    });
   }
   for (const line of dashLines(md)) {
     errors.push({ line, message: '긴 줄표(U+2014, U+2013) 사용 금지, 쉼표·콜론·괄호로 바꾸세요' });

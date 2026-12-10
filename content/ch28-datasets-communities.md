@@ -1463,7 +1463,7 @@ Best regards,
 **박사생의 가치**: 박사생은 도구를 극한까지 사용. 많은 버그를 발견.
 
 **예시 버그 리포트**:
-```
+````
 Title: Memory leak in DataLoader with num_workers > 0
 
 Description:
@@ -1487,7 +1487,7 @@ Expected: Stable memory usage.
 Actual: Memory grows by ~100MB per epoch.
 
 Environment: Ubuntu 22.04, Python 3.10, PyTorch 2.1, CUDA 11.8
-```
+````
 
 **형태 3: 기능 요청**.
 새 기능의 제안. 왜 필요한지 설명.
