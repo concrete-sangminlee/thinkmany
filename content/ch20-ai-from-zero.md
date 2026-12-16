@@ -950,14 +950,6 @@ AI 기업 (Google DeepMind, OpenAI, Anthropic, 국내 AI 기업)의 과학/공�
 
 ---
 
-## 마지막: 교차점이 고유한 자리다
-
-박사 과정에서 ML을 학습할 때 ML 연구자와 경쟁하려 하지 않는다. 공학 분야의 전문가로 ML을 도구로 사용하는 사람이 된다. 교차점이 고유한 자리다.
-
-공학 분야의 깊이와 ML의 실용적 지식을 결합하면 분야의 다음 세대의 한 사람이 된다. 박사 학위가 분야의 ML 적용의 한 기초를 놓는다. 박사 졸업 후 30년 동안 분야의 ML 기반 방법론의 한 부분을 이끈다.
-
-박사 1년차부터 교차점을 의식한다. 공학 기초와 ML 도구를 균형 있게 학습. 박사 졸업 시점에 분야의 "이 사람이 ML의 한 부분을 이끄는 사람이다"로 인식된다. 이 인식이 박사 학위의 가장 큰 자산 중 하나가 된다.
-
 ## 박사 중반 이후의 AI 전환: 3-4년차의 재시작
 
 이 챕터의 대부분은 "박사 1-2년차부터 AI를 배우자"를 전제한다. 그러나 현실에는 다른 경로의 박사생이 많다. 2-3년 동안 전통 방법(시뮬레이션, 실험, 이론)으로 연구하다가 박사 중반에 "AI를 접목해야 할 것 같다"고 느끼는 학생이다. 이것은 패닉과 혼란을 동반한다. "너무 늦었나?", "동기보다 뒤처진 건 아닌가?", "이걸 해서 남은 2-3년 안에 논문이 나올까?" 이 질문들에 대한 명확한 답이 필요하다. 이 섹션은 박사 중반 이후 AI로 전환하려는 학생을 위한 현실적 전략이다.
@@ -2364,3 +2356,13 @@ Input: "magnetic" → Output: ???
 박사의 일상이 LLM과 함께. 5가지 원칙 (Specificity·Context·Format·Examples·Iteration)·CLEAR·Role·CoT·Few-shot·System Prompt·Temperature·10가지 사용 시나리오·Meta-prompting·RAG·한계·Citation 검증·코드 프롬프트·Refinement·여러 모델·템플릿 라이브러리·7가지 함정·보안·Tokens·학습 자료·한국 특수·AI 진화·연구 패턴·체크리스트·5년 진화, 이 모든 것을 의식적으로 다루면 박사가 **AI를 진정한 연구 동료**로 활용한다. 프롬프트는 현대 박사의 언어.
 
 > 프롬프트 엔지니어링은 2020년대 박사 필수 역량. 5가지 원칙 (Specificity·Context·Format·Examples·Iteration). CLEAR Framework. Role Prompting·Chain-of-Thought·Few-shot·System Prompt. Temperature 0.3-0.7 연구용. 10가지 주요 사용 (논문·코드·수식·번역·문체·BS·LitRev·Caption·Email·Learning). Meta-prompting으로 프롬프트 개선. RAG로 Hallucination 방어. LLM 한계 (Hallucination·cutoff·수학·Citation). Citation 반드시 검증. 코드 생성의 기술 명세. Refinement Loop 5-10회. 여러 모델 활용 (ChatGPT·Claude·Gemini·Copilot·Perplexity). 템플릿 라이브러리. 7가지 함정 (짧은·긴·첫 답 수용·Hallucination 믿음·민감 정보·단일 모델·공유 부재). Prompt Injection 보안. Tokens 비용 관리. 학습 자료 (OpenAI·Anthropic·DAIR). 한국 이중언어. 2024+ Reasoning·Multi-modal·Agent. 연구 특화 Patterns. 10가지 체크리스트. 5년 진화. 프롬프트는 현대 박사의 언어.
+
+---
+
+## 마지막: 교차점이 고유한 자리다
+
+박사 과정에서 ML을 학습할 때 ML 연구자와 경쟁하려 하지 않는다. 공학 분야의 전문가로 ML을 도구로 사용하는 사람이 된다. 교차점이 고유한 자리다.
+
+공학 분야의 깊이와 ML의 실용적 지식을 결합하면 분야의 다음 세대의 한 사람이 된다. 박사 학위가 분야의 ML 적용의 한 기초를 놓는다. 박사 졸업 후 30년 동안 분야의 ML 기반 방법론의 한 부분을 이끈다.
+
+박사 1년차부터 교차점을 의식한다. 공학 기초와 ML 도구를 균형 있게 학습. 박사 졸업 시점에 분야의 "이 사람이 ML의 한 부분을 이끄는 사람이다"로 인식된다. 이 인식이 박사 학위의 가장 큰 자산 중 하나가 된다.
