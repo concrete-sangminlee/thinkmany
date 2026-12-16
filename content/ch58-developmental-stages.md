@@ -696,18 +696,6 @@
 
 ---
 
-## 마지막: 단계 발달은 평생의 여정
-
-박사 과정의 5단계와 박사 후의 5단계를 안다. 7가지 능력 차원의 비대칭 발달도 안다. 단계 발달은 박사 졸업으로 끝나지 않는다. 평생의 여정이다.
-
-박사 과정에서 비대칭을 인식하면 박사 후의 30-40년의 발달을 더 의식적으로 만든다.
-
-박사 학위가 한 단계의 시작이라는 것을 박사 1년차부터 안다. 다음 단계들이 박사 학위의 매일의 결정 위에 만들어진다. 박사 과정의 비대칭을 인식하고 강점의 차원을 키우면 박사 학위 후의 길을 강점 위에 세운다.
-
-> 박사 학위는 완성이 아니라 한 단계의 시작이다. 박사 과정의 비대칭(강한 차원과 약한 차원)을 인식하고 강점을 키우는 사람이 박사 후의 30-40년을 강점 위에 세운다. 모든 차원을 평균화하려는 사람보다 차별화된 궤적을 만든다.
-
----
-
 ## 단계에 갇히는 함정: 전환을 막는 5가지 패턴과 탈출법
 
 단계 발달은 자동으로 일어나지 않는다. 박사 5-7년을 보내면서도 단계 2 또는 단계 3에서 멈추는 박사들이 있다. 박사 학위는 받았지만 독립 연구자가 되지 못한 채 졸업하는 경우. 단계는 시간이 흐른다고 자동으로 올라가는 것이 아니라 **전환을 위한 의식적 선택**을 요구한다. 이 섹션은 각 단계에 갇히는 흔한 패턴과 그 탈출 전략을 다룬다.
@@ -1745,3 +1733,15 @@ ch32 멘탈 헬스 연결.
 학위·논문·기술을 넘어 본인이 되는 과정. 3가지 층위·Kegan 5단계·긍정·장애물·6가지 Identity 요소·Research Identity 질문·Elevator Pitch·Online Profile·Self-authoring 5단계·학위논문·Imposter·Rite of Passage·Socialization·위기 시기·Multiple Identity·가치관·7가지 함정·시간축·작업 실천·Dark Side·한국 특수·2024+·Identity 질문·졸업·체크리스트·5년 궤적, 이 모든 것을 의식적으로 다루면 박사가 **진짜 학자**가 된다. Identity 전환이 박사의 본질.
 
 > Identity Transformation은 박사의 진짜 결과. 3가지 층위 (Ascribed·Achieved·Aspirational). Kegan 5단계 (Instrumental·Socialized·Self-authoring·Self-transforming). 긍정적 신호 (자신 있는 소개·동료·견해·후배·비전·장기·수평). 7가지 장애물 (Imposter·의존·고집·비교·완벽·Tourist·주변화). 6가지 Identity 요소 (Research·Methodological·Epistemic·Community·Values·Public). Research Identity 질문. Elevator Pitch 월간. 온라인 존재 (Scholar·ORCID·Website·Twitter·LinkedIn). Self-authoring 5단계. 학위논문 = Identity 결정체. Imposter가 성장 신호. Rite of Passage (Qualifying·Proposal·First Author·Defense·Talk·Funding). Socialization (학회·논문·Mentor·Peer·Controversy·Norms). 정체성 위기 시기. Multiple Identity 통합. 가치관이 방향. 7가지 함정. 10-15년 시간축. 의식적 Identity 작업. Dark Side (Overidentification·Work=Self). 한국 집단주의·체면 특수. 2024+ AI·Global·Interdisciplinary·Public. Identity 질문. 졸업의 외적+내적 전환. 10가지 체크리스트. 5년 궤적. Identity 전환이 박사의 본질.
+
+---
+
+## 마지막: 단계 발달은 평생의 여정
+
+박사 과정의 5단계와 박사 후의 5단계를 안다. 7가지 능력 차원의 비대칭 발달도 안다. 단계 발달은 박사 졸업으로 끝나지 않는다. 평생의 여정이다.
+
+박사 과정에서 비대칭을 인식하면 박사 후의 30-40년의 발달을 더 의식적으로 만든다.
+
+박사 학위가 한 단계의 시작이라는 것을 박사 1년차부터 안다. 다음 단계들이 박사 학위의 매일의 결정 위에 만들어진다. 박사 과정의 비대칭을 인식하고 강점의 차원을 키우면 박사 학위 후의 길을 강점 위에 세운다.
+
+> 박사 학위는 완성이 아니라 한 단계의 시작이다. 박사 과정의 비대칭(강한 차원과 약한 차원)을 인식하고 강점을 키우는 사람이 박사 후의 30-40년을 강점 위에 세운다. 모든 차원을 평균화하려는 사람보다 차별화된 궤적을 만든다.
