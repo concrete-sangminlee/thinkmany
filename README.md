@@ -120,7 +120,7 @@
 | 25 | [컴퓨터 비전과 공학 응용](https://concrete-sangminlee.github.io/thinkmany/ch25/) | 94분 |
 | 26 | [생성형 AI 활용법](https://concrete-sangminlee.github.io/thinkmany/ch26/) | 84분 |
 | 37 | [시계열과 신호 데이터 분석](https://concrete-sangminlee.github.io/thinkmany/ch37/) | 70분 |
-| 54 | [AI 시대의 박사 과정 일상](https://concrete-sangminlee.github.io/thinkmany/ch54/) | 60분 |
+| 54 | [AI 시대의 박사 과정 일상](https://concrete-sangminlee.github.io/thinkmany/ch54/) | 61분 |
 
 </details>
 
