@@ -86,11 +86,14 @@ npm run dev -- --host 0.0.0.0
 
 `.github/workflows/deploy.yml`이 PR과 `main` 푸시마다 원고 검사, 테스트, 빌드, 브라우저 테스트를 돌린다. 원고 검사의 오류와 경고는 PR의 해당 파일·줄에 표시된다. `main`에서는 이어서 GitHub Pages에 배포한다(1~2분).
 
+저장소의 Pages 설정(Settings → Pages → Source)이 "Deploy from a branch"이면 GitHub가 빌드 전 파일을 먼저 올려, 배포가 끝날 때까지 모든 페이지가 없는 상태가 된다. 워크플로의 `keep-online` 작업이 그 업로드를 취소한다. 취소가 늦으면 처음 온 독자에게는 루트의 `404.html`("새 내용을 올리는 중입니다")이, 전에 온 독자에게는 저장된 글이 보인다. Source를 "GitHub Actions"로 바꾸면 이 장치는 필요 없다.
+
 ## 구조
 
 ```
 content/chNN-*.md       본문 (60개 장)
 content/config.json     파트·장 구성, 읽기 경로, siteUrl
+404.html                배포 중에 잠깐 보이는 안내 (사이트의 404는 templates/404.html)
 templates/              페이지 틀(page.html), 404, 공유 카드·표지 원본, 전자책 스타일(epub.css)
 sw.js                   Service Worker (오프라인 읽기, 버전 붙은 파일 캐시)
 manifest.webmanifest    앱으로 설치할 때의 정보

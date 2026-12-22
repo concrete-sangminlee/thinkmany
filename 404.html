@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  Not the site's 404 page (that one is templates/404.html, and the build writes it).
+  GitHub Pages may publish the repository's source files for a moment before each
+  deploy. Every page is missing then, and Pages answers with this file: it waits
+  for the built site (app.html exists only there) and opens the page again.
+  sw.js looks for the "thinkmany-updating" mark and shows a saved copy instead.
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <meta name="thinkmany-updating" content="1">
+  <noscript><meta http-equiv="refresh" content="20"></noscript>
+  <title>업데이트 중 · 연구 많이 된다</title>
+  <style>
+    :root { --bg: #fbfbfa; --fg: #1b1c1f; --muted: #696c74; --line: #e7e6e2; --accent: #4f46e5; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111214; --fg: #ededf0; --muted: #9a9ca5; --line: #24262a; --accent: #908cff; }
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      display: grid; place-items: center; min-height: 100vh; padding: 24px;
+      background: var(--bg); color: var(--fg); line-height: 1.7; word-break: keep-all;
+      font-family: Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    }
+    main { max-width: 30rem; }
+    .spin {
+      width: 32px; height: 32px; margin-bottom: 1.5rem; border-radius: 50%;
+      border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+    h1 { font-size: 1.6rem; line-height: 1.35; letter-spacing: -0.02em; }
+    p { margin-top: 0.75rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="spin" aria-hidden="true"></div>
+    <h1>새 내용을 올리는 중입니다</h1>
+    <p>보통 1분 안에 끝납니다. 그대로 두면 보려던 글이 저절로 열립니다.</p>
+  </main>
+  <script>
+    (function check() {
+      fetch('/thinkmany/app.html?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+        .then(function (r) { return r.ok; }, function () { return false; })
+        .then(function (ready) {
+          if (ready) location.reload();
+          else setTimeout(check, 4000);
+        });
+    })();
+  </script>
+</body>
+</html>

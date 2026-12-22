@@ -15,6 +15,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # While the repository's Pages source is "Deploy from a branch", every push
+  # also starts GitHub's own "pages build and deployment", which publishes the
+  # source files: every page is missing until the deploy below replaces them.
+  # Cancelled here before it publishes. If this comes too late, readers see
+  # /404.html ("updating"), which opens their page when the deploy is done.
+  # With the source set to "GitHub Actions" that run does not exist.
+  keep-online:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Cancel the source-file deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/runs"
+          for _ in $(seq 1 15); do
+            run=$(gh api "$runs?head_sha=$GITHUB_SHA&per_page=50" --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment")][0] | select(.) | "\(.id) \(.status)"')
+            case "$run" in
+              '') ;;
+              *' completed') echo "ended: $run"; exit 0 ;;
+              *) echo "cancelling: $run"; gh api -X POST "$runs/${run% *}/cancel" --silent || true ;;
+            esac
+            sleep 2
+          done
+          echo "no such run, or it did not stop in time"
+
   build:
     runs-on: ubuntu-latest
     steps:
