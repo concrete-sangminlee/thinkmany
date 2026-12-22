@@ -16,6 +16,8 @@
  * - Offline, a chapter page or markdown file opened before is served from
  *   the cache (and on a connection slower than 4 s, too). Any other page
  *   falls back to app.html, the empty reader shell.
+ * - While a deploy is under way GitHub Pages may answer every page with the
+ *   repository's 404.html ("updating"): a saved copy is shown instead.
  * - Fonts and KaTeX are served from this site, so they follow the same rules.
  *   Cross-origin requests are left alone.
  */
@@ -31,6 +33,8 @@ const scope = new URL(self.registration.scope);
 const shellUrl = new URL('app.html', scope).href;
 
 self.addEventListener('install', (event) => {
+  // The source file, not the build's (served for a moment during a deploy): keep the worker in charge.
+  if (!PRECACHE.length) throw new Error('sw.js has not been built');
   event.waitUntil(
     caches
       .open(SHELL)
@@ -73,6 +77,12 @@ async function fromCache(request, url) {
   return (await caches.match(request)) ?? (await caches.match(request, { ignoreSearch: true }));
 }
 
+/** The "updating" page a deploy may show for a moment (404.html at the repository root). */
+async function isUpdating(response) {
+  if (response.status !== 404 || !/html/.test(response.headers.get('content-type') ?? '')) return false;
+  return (await response.clone().text()).includes('name="thinkmany-updating"');
+}
+
 async function networkFirst(request) {
   const url = new URL(request.url);
   // A versioned file never changes: any deploy's copy, from the cache first.
@@ -81,7 +91,8 @@ async function networkFirst(request) {
     if (hit) return hit;
   }
   const keep = request.mode === 'navigate' || /\.md$/.test(url.pathname) || KEPT.test(url.pathname);
-  const network = fetch(request).then((response) => {
+  const network = fetch(request).then(async (response) => {
+    if (await isUpdating(response)) return (await fromCache(request, url)) ?? response;
     if (response.ok) {
       const stored = response.clone();
       caches.open(keep ? PAGES : SHELL).then(async (cache) => {
