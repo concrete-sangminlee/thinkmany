@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { build, finishProse, withCsp } from '../scripts/build.mjs';
 import crypto from 'node:crypto';
+import { escapeHtml } from '../js/lib/escape.js';
 import { missingChars } from '../scripts/lib/font-chars.mjs';
 
 const SITE = 'https://example.test/book/';
@@ -24,7 +25,7 @@ test('every chapter gets a prerendered page with its own head', () => {
   for (const ch of book.chapters) {
     const page = read(`${ch.id}/index.html`);
     assert.ok(page.includes(`<link rel="canonical" href="${SITE}${ch.id}/">`), `${ch.id} canonical`);
-    assert.ok(page.includes(`<title>${ch.title.replace(/&/g, '&amp;')} · 연구 많이 된다</title>`), `${ch.id} title`);
+    assert.ok(page.includes(`<title>${escapeHtml(ch.title)} · 연구 많이 된다</title>`), `${ch.id} title`);
     assert.ok(page.includes(`data-prerendered="${ch.id}"`), `${ch.id} hydration marker`);
     assert.ok(page.includes('"@type":"Chapter"'), `${ch.id} JSON-LD`);
     assert.doesNotMatch(page, /\{\{\w+(:\w+)?\}\}/, `${ch.id} has no unfilled placeholders`);
@@ -33,7 +34,8 @@ test('every chapter gets a prerendered page with its own head', () => {
 
 test('deployed modules are versioned and the first load skips the markdown parser', () => {
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
-  for (const f of walk(path.join(out, 'js')).filter((f) => /\.m?js$/.test(f))) {
+  // admin/ too: with another URL it would get a second copy of a module the rest shares (js/lib/paths.js).
+  for (const f of ['js', 'admin'].flatMap((d) => walk(path.join(out, d))).filter((f) => /\.m?js$/.test(f))) {
     const unversioned = [...fs.readFileSync(f, 'utf8').matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bnew URL\(\s*)['"](\.{1,2}\/[^'"]+?\.m?js)['"]/g)];
     assert.deepEqual(unversioned.map((m) => m[1]), [], path.relative(out, f));
   }
@@ -90,9 +92,12 @@ test('chapter pages carry Chapter and BreadcrumbList structured data', () => {
   }
 });
 
-test('the book font covers every character the reader shows (else every page pulls a CDN font)', () => {
+// Not a failure: an edit from the admin page may well use a syllable the book did not have,
+// and it must not stop the deploy. The build warns, and the next test checks the fallback.
+test('characters the book font lacks are reported (every page then pulls a CDN font)', (t) => {
   const gaps = missingChars(new URL('..', import.meta.url).pathname);
-  assert.deepEqual(gaps, [], 'run `npm run fonts`, or write a character only code needs as an escape (\\u2019)');
+  assert.ok(Array.isArray(gaps), 'the font and its character list are in the repository');
+  if (gaps.length) t.diagnostic(`${gaps.join(' ')}: run \`npm run fonts\`, or write a character only code needs as an escape (\\u2019)`);
 });
 
 test('pages load the book font from this site, and a CDN only while the font has gaps', () => {
@@ -235,8 +240,10 @@ test('reformatting commits in .git-blame-ignore-revs never count as an update', 
 test('no markdown syntax leaks into the text readers see (** or `)', () => {
   for (const ch of book.chapters) {
     const page = read(`${ch.id}/index.html`);
+    // The prose only: a chapter title is plain text and shows its characters as typed.
+    const end = page.indexOf('<section class="connected"') > 0 ? page.indexOf('<section class="connected"') : page.indexOf('class="pager"');
     const prose = page
-      .slice(page.indexOf('id="prose"'))
+      .slice(page.indexOf('id="prose"'), end)
       .replace(/<pre[\s\S]*?<\/pre>/g, '')
       .replace(/<code[\s\S]*?<\/code>/g, '')
       .replace(/<span class="katex[\s\S]*?<\/annotation>/g, '')

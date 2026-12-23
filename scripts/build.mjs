@@ -99,6 +99,7 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   const version = hashFiles(['css', 'js', 'templates', 'sw.js', 'assets/fonts'].map((p) => path.join(ROOT, p))).slice(0, 10);
   const graph = moduleGraph(path.join(out, 'js'), 'app.js');
   versionModules(path.join(out, 'js'), version);
+  versionModules(path.join(out, 'admin'), version);
   const modulepreload = graph.map((m) => `<link rel="modulepreload" href="${base}js/${m}?v=${version}">`).join('\n  ');
   const page = fillIcons(fs.readFileSync(path.join(ROOT, 'templates/page.html'), 'utf8'));
   // The font and KaTeX's stylesheet, by their own hashes too (pages and the stylesheet ask for these URLs).
@@ -307,7 +308,7 @@ function moduleGraph(jsDir, entry) {
  * Append ?v=<version> to every relative module URL in the deployed scripts, so
  * a deploy never mixes a new module with an old one still in a browser cache.
  */
-function versionModules(jsDir, version) {
+function versionModules(root, version) {
   const walk = (dir) => {
     for (const f of fs.readdirSync(dir)) {
       const p = path.join(dir, f);
@@ -315,7 +316,7 @@ function versionModules(jsDir, version) {
       else if (/\.m?js$/.test(f)) fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(RELATIVE_SPECIFIER, `$1$2$3?v=${version}$2`));
     }
   };
-  walk(jsDir);
+  walk(root);
 }
 
 function fillIcons(tpl) {
