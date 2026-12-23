@@ -43,10 +43,10 @@ jobs:
         run: npm run build
 
       # The built site in Chromium: hydration, navigation, search, marks,
-      # Content-Security-Policy and axe (WCAG A/AA). Installed for this step only.
+      # Content-Security-Policy, axe (WCAG A/AA) and the admin page. Installed for this step only.
       - name: Browser tests
         run: |
-          npm i --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.11.0
+          npm i --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.11.0 easymde@2.21.0
           npx playwright install --with-deps chromium
           npm run e2e
 
