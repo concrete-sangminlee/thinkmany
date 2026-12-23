@@ -225,6 +225,7 @@ async function openFile(filePath, el) {
   if (isModified() && !leave()) return;
   const given = editor?.value(); // the text the author agreed to leave
   const mine = ++opening;
+  const before = currentSha;
   $('no-file').style.display = 'none';
   $('editor-header').style.display = 'flex';
   setStatus('불러오는 중...', '');
@@ -232,6 +233,8 @@ async function openFile(filePath, el) {
     const { content, sha } = await loadGHFile(CONTENT_DIR + '/' + filePath);
     await saving; // one that started while this was loading
     if (mine !== opening) return; // another file was asked for meanwhile
+    // The open chapter itself, saved while it was read again: what was read is older than what is open.
+    if (filePath === currentFile && currentSha !== before) return;
     if (isModified() && editor.value() !== given && !leave()) return setStatus('수정됨', 'modified'); // typed while this was loading
     // Only now is this the open file: a failed load leaves the previous one as it was.
     currentFile = filePath;
