@@ -17,12 +17,14 @@ const syllables = (from, to) => `[${String.fromCharCode(0xac00 + from)}-${String
 /**
  * What a term matches, as regular expression source: the one place that says
  * so, for titles, body text, snippets and the hits lit on the page. Three or
- * more whole syllables may have a space between any two of them. With `open`,
- * the term's last syllable may still be missing its final consonant.
+ * more whole syllables may have a space between any two of them, unless
+ * `spaces` is false (30 at most: no word is longer, and thousands of optional
+ * spaces are more than a regular expression can hold). With `open`, the term's
+ * last syllable may still be missing its final consonant.
  */
-export function termPattern(term, { open = false } = {}) {
+export function termPattern(term, { open = false, spaces = true } = {}) {
   const last = term.length - 1;
-  const spaced = /^[\uac00-\ud7a3]{3,}$/.test(term);
+  const spaced = spaces && /^[\uac00-\ud7a3]{3,30}$/.test(term);
   return term
     .split('')
     .map((c, j) => {

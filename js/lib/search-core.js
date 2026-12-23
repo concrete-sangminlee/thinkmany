@@ -21,9 +21,12 @@ export function makeSection(ch, order, s) {
   return { ch, order, id: s.id, title: s.title, text: s.text, lower: `${s.title}\n${s.text}`.toLowerCase(), titleLower: s.title.toLowerCase() };
 }
 
-/** Up to about 140 characters of `text` around the first term found. */
+/** Up to about 140 characters of `text` around the first term found, as typed if it occurs so (대학원생, not 대학원 생활). */
 export function snippet(text, terms) {
-  const at = terms.length ? text.toLowerCase().search(new RegExp(terms.map((t) => termPattern(t)).join('|'))) : -1;
+  const lower = text.toLowerCase();
+  const find = (spaces) => (terms.length ? lower.search(new RegExp(terms.map((t) => termPattern(t, { spaces })).join('|'))) : -1);
+  const typed = find(false);
+  const at = typed === -1 ? find(true) : typed;
   if (at === -1) return text.slice(0, 120).replace(/\s+/g, ' ');
   const start = Math.max(0, at - 50);
   const end = Math.min(text.length, at + 90);
