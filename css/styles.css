@@ -158,16 +158,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Moving focus scrolls the element clear of the fixed top bar (and of the listen bar). */
+  /* Whatever is scrolled to (a section, a part, focus) stays clear of the fixed top bar (and of the
+     listen bar). Only here: a scroll-margin-top on the target would be added to it. */
   scroll-padding-top: calc(var(--topbar-h) + 16px);
 }
 
 html:has(body.is-listening) {
   scroll-padding-bottom: 96px;
-}
-
-:target {
-  scroll-margin-top: calc(var(--topbar-h) + 16px);
 }
 
 body {
@@ -983,10 +980,6 @@ body.sidebar-collapsed #main {
   }
 }
 
-.path-card {
-  scroll-margin-top: calc(var(--topbar-h) + 16px);
-}
-
 .path-card:focus {
   outline: none;
 }
@@ -1121,7 +1114,6 @@ body.sidebar-collapsed #main {
   display: grid;
   grid-template-columns: minmax(12rem, 16rem) 1fr;
   gap: 1rem 2.5rem;
-  scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
 .part-head {
@@ -1616,7 +1608,6 @@ body.sidebar-collapsed #main {
   position: relative;
   color: var(--fg);
   letter-spacing: -0.02em;
-  scroll-margin-top: calc(var(--topbar-h) + 20px);
   text-wrap: balance;
 }
 
@@ -2298,7 +2289,7 @@ body.is-listening #main {
 .pipeline-step-title {
   margin-top: 0.35rem;
   color: var(--fg);
-  font-size: 0.88rem;
+  font-size: 0.83em;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -2306,7 +2297,7 @@ body.is-listening #main {
 .pipeline-step-desc {
   margin-top: 0.25rem;
   color: var(--fg-muted);
-  font-size: 0.78rem;
+  font-size: 0.735em;
   line-height: 1.55;
 }
 
@@ -2599,7 +2590,7 @@ ul.check-list {
   margin: 0;
   padding: 0.95rem 1.1rem;
   overflow-x: auto;
-  font-size: 0.85rem;
+  font-size: 0.8em; /* em: follows the reader's text size */
   line-height: 1.65;
   tab-size: 4;
   scrollbar-width: thin;
@@ -3091,9 +3082,20 @@ dialog::backdrop {
     padding: 0;
   }
 
-  .prose {
+  /* One size on paper, whatever the size on screen (this outranks the [data-size] rules below). */
+  .prose,
+  :root[data-size][data-size] .prose {
     font-size: 10.5pt;
     line-height: 1.75;
+  }
+
+  .prose pre {
+    font-size: 9pt;
+  }
+
+  /* "MATLAB", "bash": a tab's name or a code block's bar stays with what it names. */
+  .codeblock figcaption {
+    break-after: avoid;
   }
 
   .prose h2 {
@@ -3145,6 +3147,7 @@ dialog::backdrop {
     display: block;
     margin: 0.75rem 0 0.25rem;
     font-weight: 700;
+    break-after: avoid;
   }
 
   .prose pre code {
@@ -3307,6 +3310,23 @@ dialog::backdrop {
   color: var(--bg);
   font-size: 0.85rem;
   text-align: center;
+}
+
+/* Touch screens: the long lists one moves around by (drawer, outline) and the copy button, a finger tall. */
+@media (pointer: coarse) {
+  .toc-link,
+  .codeblock-copy {
+    min-height: 40px;
+  }
+
+  .sidebar .segmented button {
+    height: 40px;
+  }
+
+  .toc-inline .toc-tree a,
+  .outline-dialog .toc-tree a {
+    padding-block: 0.65rem;
+  }
 }
 
 /* 15. Connected chapters, remaining time --------------------------------- */
@@ -3571,6 +3591,28 @@ dialog::backdrop {
   .toc-link[data-state='done'] .toc-state {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+
+  /* Forced text on the translucent --mark would be black on near-black in a dark theme. */
+  .prose mark,
+  .prose mark.reader-mark,
+  .search-results mark {
+    background: Mark;
+    color: MarkText;
+  }
+
+  ::target-text {
+    background: Mark;
+    color: MarkText;
+  }
+
+  .is-speaking {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .toast {
+    border: 1px solid CanvasText;
   }
 
   .hero-stats[data-reader]::before,
