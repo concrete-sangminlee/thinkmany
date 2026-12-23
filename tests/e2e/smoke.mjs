@@ -29,10 +29,20 @@ const SITE = path.join(ROOT, '_site');
 const BASE = '/thinkmany/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 
+/**
+ * What the server says instead of _site's files, to stand in for another deploy:
+ * path -> body, sent with GitHub Pages' max-age. `down`: no answer at all.
+ */
+const other = new Map();
+let down = false;
+
 /** A static server for _site at /thinkmany/, like GitHub Pages (404.html for what is missing). */
 function serve() {
   const server = http.createServer((req, res) => {
+    if (down) return req.socket.destroy();
     const url = new URL(req.url, 'http://x');
+    const instead = other.get(url.pathname.slice(BASE.length));
+    if (instead) return res.writeHead(200, { 'content-type': TYPES[path.extname(url.pathname)], 'cache-control': 'max-age=600' }).end(instead);
     if (!url.pathname.startsWith(BASE)) return res.writeHead(404).end();
     let file = path.join(SITE, decodeURIComponent(url.pathname.slice(BASE.length)));
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
@@ -495,7 +505,66 @@ try {
     check(p.errors.length === 0, 'no page errors in search', p.errors.join(' | '));
   }
 
-  // 21. axe on the main page types, light and dark.
+  // 21. A deploy adds a chapter: a reader who was here before can open it at once, and offline later.
+  {
+    const file = (f) => fs.readFileSync(path.join(SITE, f), 'utf8');
+    const config = JSON.parse(file('content/config.json'));
+    const index = JSON.parse(file('content/index.json'));
+    const added = config.sections.at(-1).subsections.pop();
+    delete index.chapters[added.id];
+    const before = () => {
+      other.set('content/config.json', JSON.stringify(config));
+      other.set('content/index.json', JSON.stringify(index));
+    };
+    const shows = (p) => p.evaluate((id) => !!document.querySelector('#prose') && !!document.querySelector(`#sidebar a[href*="/${id}/"]`), added.id);
+    const shells = (p) => p.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('thinkmany-shell-')));
+
+    const a = await page(quiet);
+    before();
+    await a.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' });
+    const had = await a.evaluate((id) => !!document.querySelector(`#sidebar a[href*="/${id}/"]`), added.id);
+    other.clear();
+    await a.goto(`${origin}${BASE}${added.id}/`, { waitUntil: 'networkidle' });
+    check(!had && (await shows(a)), 'a new chapter opens while the browser still holds the old index', await a.title());
+
+    const b = await page(quiet);
+    before();
+    other.set('sw.js', file('sw.js').replace(/VERSION = '\w+'/, "VERSION = 'before'"));
+    await b.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' });
+    // The app registers the worker over HTTPS only; here the test does.
+    await b.evaluate(async (base) => {
+      await navigator.serviceWorker.register(`${base}sw.js`);
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+    }, BASE);
+    other.clear();
+    await b.goto(`${origin}${BASE}${added.id}/`, { waitUntil: 'networkidle' });
+    await b.evaluate(async () => {
+      const taken = new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+      await (await navigator.serviceWorker.getRegistration()).update();
+      await taken;
+    });
+    await b.reload({ waitUntil: 'networkidle' });
+    // The source files, published for a moment before a deploy: their sw.js must not take over.
+    other.set('sw.js', fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'));
+    const refused = await b.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const worker = await reg.update().then((r) => r.installing ?? r.waiting, () => null);
+      if (worker?.state === 'installing') await new Promise((resolve) => worker.addEventListener('statechange', resolve, { once: true }));
+      return !reg.waiting && (!worker || worker.state === 'redundant');
+    });
+    other.clear();
+    check(refused, 'the unbuilt sw.js is not installed');
+    down = true;
+    await b.reload({ waitUntil: 'load' });
+    await b.waitForTimeout(500);
+    check((await shells(b)).length === 2 && (await shows(b)), 'offline, a saved new chapter opens although an older deploy is cached too', `${await b.title()} ${await shells(b)}`);
+    down = false;
+    await a.context().close();
+    await b.context().close();
+  }
+
+  // 22. axe on the main page types, light and dark.
   for (const [where, dark] of [['', false], ['ch03/', false], ['ch19/', true], ['nope/', false]]) {
     const p = await page({ bypassCSP: true });
     if (dark) await p.emulateMedia({ colorScheme: 'dark' });
