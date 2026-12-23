@@ -19,9 +19,11 @@ export function cleanForSpeech(text) {
 /**
  * `text` in pieces of at most `max` characters, cut after a sentence when
  * possible, else after a comma or a space; short sentences stay together.
+ * The point in a number (0.0001, 5.3%) ends no sentence. It is matched without
+ * a lookbehind, which Safari before 16.4 cannot parse: this file loads with every page.
  */
 export function speechChunks(text, max = 160) {
-  const sentences = text.match(/[^.!?\u3002\u2026]+(?:[.!?\u3002\u2026]+["'\u201d\u2019)\]]*|$)\s*/g) ?? [text];
+  const sentences = text.match(/(?:\d\.(?=\d)|[^.!?\u3002\u2026])+(?:[.!?\u3002\u2026]+["'\u201d\u2019)\]]*|$)\s*/g) ?? [text];
   const out = [];
   let cur = '';
   const push = (s) => {

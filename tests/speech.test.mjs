@@ -15,3 +15,15 @@ test('speechChunks: short pieces cut at sentence ends, long sentences at commas 
   assert.equal(parts.join(' ').replace(/\s+/g, ' '), text.trim().replace(/\s+/g, ' '), 'nothing lost');
   assert.deepEqual(speechChunks('짧다'), ['짧다']);
 });
+
+test('speechChunks: a number with a point is never cut in two', () => {
+  const numbers = ['0.0001', '5.3%', '1.5-2년', '3.11'];
+  // Every place the cut can fall: the number moves along the text one character at a time.
+  for (const n of numbers) {
+    for (let pad = 0; pad < 170; pad++) {
+      const text = `${'가'.repeat(pad)} 값은 ${n} 정도다. ${'뒤 문장은 길게 이어진다 '.repeat(15)}.`;
+      assert.ok(speechChunks(text).some((p) => p.includes(n)), `${n} after ${pad} characters`);
+    }
+  }
+  assert.deepEqual(speechChunks('버전은 3.11. 다음 문장이다.', 12), ['버전은 3.11.', '다음 문장이다.']);
+});
