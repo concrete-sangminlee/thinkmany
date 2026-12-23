@@ -69,7 +69,7 @@
 
 ### 리샘플링 (Resampling)
 
-서로 다른 샘플링 주파수의 센서 데이터를 통합하려면, 하나의 공통 시간 축으로 맞춰야 한다. 업샘플링(up-sampling: 저주파 → 고주파)에는 보간(interpolation)이 필요하고, 다운샘플링(down-sampling: 고주파 → 저주파)에는 앨리어싱(aliasing) 방지를 위한 안티앨리어싱 필터가 필요하다. 나이퀴스트 정리(Nyquist theorem)에 의해, 관심 주파수의 2배 이상으로 샘플링해야 정보 손실이 없다.
+서로 다른 샘플링 주파수의 센서 데이터를 통합하려면, 하나의 공통 시간 축으로 맞춰야 한다. 업샘플링(up-sampling: 저주파 → 고주파)에는 보간(interpolation)이 필요하고, 다운샘플링(down-sampling: 고주파 → 저주파)에는 앨리어싱(aliasing) 방지를 위한 안티앨리어싱 필터가 필요하다. 나이퀴스트 정리(Nyquist theorem)에 의해, 신호에 포함된 최고 주파수의 2배보다 높게 샘플링해야 정보 손실이 없다.
 
 ### 결측치 처리
 
@@ -275,7 +275,7 @@ scikit-learn의 `TimeSeriesSplit`을 사용하면 쉽게 구현할 수 있다. �
 
 ## 실전 파이프라인
 
-센서 데이터에서 최종 모델까지의 전체 흐름을 정리한다. ch21에서 다룬 ML 프로젝트 파이프라인의 시계열 특화 버전이다.
+센서 데이터에서 최종 모델까지의 전체 흐름을 정리한다. ch23에서 다룬 ML 프로젝트 파이프라인의 시계열 특화 버전이다.
 
 <div class="pipeline">
 <div class="pipeline-step">
@@ -358,14 +358,6 @@ scikit-learn의 `TimeSeriesSplit`을 사용하면 쉽게 구현할 수 있다. �
 
 ---
 
-## 다음 단계
-
-이 장에서 시계열 데이터의 특성, 전처리, 특징 추출, 모델링, 그리고 실전 파이프라인을 다뤘다. ch21의 ML 기초, ch22의 딥러닝 아키텍처, ch23의 ML 파이프라인에서 배운 내용이 시계열이라는 구체적인 데이터 유형에 어떻게 적용되는지를 보았다.
-
-시계열 분석은 공학 연구에서 갈수록 중요해지고 있다. IoT 센서의 보급으로 수집 가능한 시계열 데이터가 폭발적으로 증가하고 있고, 이 데이터를 의미 있는 정보로 변환하는 능력이 연구자의 핵심 역량이 되고 있다. 시간축이 있는 데이터를 다룰 때는, 항상 "이 데이터의 시간적 구조를 내 분석이 존중하고 있는가?"를 스스로에게 물어라.
-
----
-
 ## 확률적 시계열 예측: 점 예측을 넘어 불확실성까지
 
 대부분의 시계열 예측 연구는 "내일 온도는 20도가 될 것이다"와 같은 **점 예측(point forecast)**에 집중한다. 그러나 공학의 실제 의사결정에서는 "내일 온도가 18-22도 사이일 확률이 80%이고, 극단적으로 15도 이하로 떨어질 확률이 5%"와 같은 **확률적 예측(probabilistic forecast)**이 훨씬 더 가치 있다. 리스크 관리, 안전 기준 설정, 자원 계획에서는 점 예측만으로는 부족하고, 예측의 불확실성 범위가 필수적이다.
@@ -393,6 +385,8 @@ scikit-learn의 `TimeSeriesSplit`을 사용하면 쉽게 구현할 수 있다. �
 **방법 1: 잔차 기반(Residual-Based).** 가장 단순한 접근. 점 예측 모델을 학습한 후, 학습 데이터에서의 잔차(residual = 실제값 - 예측값)의 분포를 본다. 95% 구간은 잔차의 2.5%와 97.5% 분위수를 점 예측에 더하여 만든다.
 
 ```python
+import numpy as np
+
 # 점 예측
 y_pred = model.predict(X_test)
 
@@ -442,6 +436,9 @@ for m in [model_median, model_lower, model_upper]:
 **방법 3: 몬테카를로 드롭아웃(MC Dropout) 또는 앙상블.** 딥러닝 모델의 경우. 드롭아웃을 학습뿐 아니라 추론 시에도 활성화하고, 같은 입력에 대해 여러 번 예측(예: 100번)하여 예측 분포를 얻는다. 각 예측이 약간씩 다르므로 평균과 표준편차를 계산할 수 있다.
 
 ```python
+import numpy as np
+import torch
+
 # 추론 시에도 드롭아웃 활성
 model.train()  # PyTorch에서 드롭아웃이 활성화됨
 predictions = []
@@ -454,7 +451,7 @@ predictions = np.array(predictions)
 y_mean = predictions.mean(axis=0)
 y_std = predictions.std(axis=0)
 
-# 95% PI
+# 95% 구간 (모델 불확실성만 반영, PI로 쓰려면 관측 노이즈 분산도 더해야 함)
 y_lower = y_mean - 1.96 * y_std
 y_upper = y_mean + 1.96 * y_std
 ```
@@ -488,11 +485,11 @@ $$\text{CRPS}(F, y) = \int_{-\infty}^{\infty} (F(z) - \mathbb{1}\{y \le z\})^2 d
 3. **이 비율이 95%에서 얼마나 벗어나는지 확인**.
 4. **벗어나면 재교정(recalibration)**: 구간을 조정하여 목표 coverage를 달성.
 
-간단한 재교정 방법: 95% PI가 실제로 90%만 커버한다면, 구간을 1.1배 늘린다. 더 정교한 방법은 **Conformal Prediction**이다.
+간단한 재교정 방법: 95% PI가 실제로 90%만 커버한다면, 구간을 약 1.2배 늘린다(정규분포라면 1.96/1.645 ≈ 1.19). 더 정교한 방법은 **Conformal Prediction**이다.
 
 **Conformal Prediction: 분포 가정 없는 확률적 예측.**
 
-최근 활발히 연구되는 방법. 가장 큰 장점은 **분포 가정 없이 마진 유효성(marginal validity)**을 보장한다는 것이다. 즉 데이터가 어떤 분포를 따르든, 생성된 95% PI는 정확히 95% coverage를 보장한다.
+최근 활발히 연구되는 방법. 가장 큰 장점은 **분포 가정 없이 주변 유효성(marginal validity)**을 보장한다는 것이다. 즉 데이터가 교환 가능(exchangeable)하기만 하면 어떤 분포를 따르든, 생성된 95% PI는 평균적으로 95% 이상의 coverage를 보장한다.
 
 **기본 아이디어**:
 1. 학습 데이터를 훈련 세트와 교정(calibration) 세트로 나눈다.
@@ -503,15 +500,15 @@ $$\text{CRPS}(F, y) = \int_{-\infty}^{\infty} (F(z) - \mathbb{1}\{y \le z\})^2 d
 이 방법은 모델 불가지론적(model-agnostic)이라 어떤 예측 모델에도 적용할 수 있다. Python의 `mapie` 라이브러리가 사용하기 쉽다.
 
 ```python
-from mapie.regression import MapieRegressor
+from mapie.regression import CrossConformalRegressor  # mapie 1.0 이상
 
-mapie = MapieRegressor(estimator=base_model)
-mapie.fit(X_train, y_train)
-y_pred, y_pis = mapie.predict(X_test, alpha=0.05)
+mapie = CrossConformalRegressor(estimator=base_model, confidence_level=0.95)
+mapie.fit_conformalize(X_train, y_train)
+y_pred, y_pis = mapie.predict_interval(X_test)
 # y_pis[:,:,0] = 95% 구간
 ```
 
-시계열 데이터에서는 **Conformal Prediction for Time Series (CPTS)** 같은 변형이 필요하다. 시간 순서를 고려한 분할이 중요하다.
+시계열은 자기상관과 추세 때문에 교환 가능성이 깨지므로 위 보장이 그대로 성립하지 않는다. **Conformal Prediction for Time Series (CPTS)** 같은 변형이 필요하다. 시간 순서를 고려한 분할이 중요하다.
 
 **공학 응용에서의 확률적 예측 활용.**
 
@@ -523,7 +520,7 @@ y_pred, y_pis = mapie.predict(X_test, alpha=0.05)
 - **환경 모니터링**: 대기오염, 수질 이상 가능성.
 - **의료 시계열**: 환자 상태 악화 확률.
 
-이런 응용에서는 점 예측만 제공하는 연구보다 확률적 예측을 제공하는 연구가 훨씬 더 많이 인용되고 산업 적용된다.
+이런 응용에서는 점 예측만 제공하는 연구보다 확률적 예측을 제공하는 연구가 훨씬 더 많이 인용되고 산업에도 적용된다.
 
 **연구 논문에서 확률적 예측을 소개하는 법.**
 
@@ -643,11 +640,12 @@ def cusum(data, threshold, drift):
             change_points.append(i)
             s_pos[i] = 0
             s_neg[i] = 0
+            mean_init = data[i:i+20].mean()  # 새 수준으로 기준 평균 갱신
 
     return change_points
 ```
 
-장점: 단순, 빠름, 이론적 기반 탄탄
+장점: 단순, 빠름, 이론적 기반 탄탄<br>
 단점: 평균 변화만 탐지, 임계값 튜닝 필요
 
 **방법 2: PELT (Pruned Exact Linear Time).**
@@ -665,7 +663,7 @@ algo = rpt.Pelt(model="l2").fit(signal)
 change_points = algo.predict(pen=10)
 
 # 다른 cost function
-# "l1": 평균 변화 (강건)
+# "l1": 중앙값 변화 (이상치에 강건)
 # "l2": 평균 변화 (표준)
 # "rbf": 일반 분포 변화
 # "normal": 평균과 분산 동시
@@ -673,7 +671,7 @@ algo = rpt.Pelt(model="rbf").fit(signal)
 change_points = algo.predict(pen=5)
 ```
 
-장점: 빠름, 정확, 여러 변화점 지원
+장점: 빠름, 정확, 여러 변화점 지원<br>
 단점: penalty 파라미터 튜닝 필요
 
 **방법 3: Binary Segmentation.**
@@ -704,9 +702,9 @@ def sliding_ks_test(data, window_size):
 통계가 큰 지점이 변화점 후보.
 
 **방법 5: Bayesian Online Change Point Detection.**
-Adams & MacKay (2007)의 방법. 각 시점에서 "마지막 변화 이후 얼마나 지났는가"의 posterior 분포를 계산.
+Adams & MacKay (2007)의 방법. 이름대로 온라인 탐지용이지만 저장된 데이터의 사후 분석에도 쓸 수 있다. 각 시점에서 "마지막 변화 이후 얼마나 지났는가"의 posterior 분포를 계산.
 
-장점: 온라인, 불확실성 제공
+장점: 온라인, 불확실성 제공<br>
 단점: 구현 복잡, 계산 비용
 
 **온라인 탐지의 주요 방법.**
@@ -717,12 +715,12 @@ Adams & MacKay (2007)의 방법. 각 시점에서 "마지막 변화 이후 얼�
 ```python
 def ewma_detection(data, alpha, threshold):
     ewma = data[0]
-    variance = 0
+    variance = np.var(data[:20])  # 초기 구간의 분산
     alerts = []
     for i in range(1, len(data)):
-        ewma = alpha * data[i] + (1 - alpha) * ewma
+        z = (data[i] - ewma) / np.sqrt(variance + 1e-6)  # 갱신 전 통계와 비교
         variance = alpha * (data[i] - ewma)**2 + (1 - alpha) * variance
-        z = (data[i] - ewma) / np.sqrt(variance + 1e-6)
+        ewma = alpha * data[i] + (1 - alpha) * ewma
         if abs(z) > threshold:
             alerts.append(i)
     return alerts
@@ -908,7 +906,7 @@ change_points = (reconstruction_error > threshold).nonzero()
 
 - **ruptures**: 가장 인기. PELT, Binary Segmentation, Dynamic Programming 구현.
 - **bayesian-changepoint-detection**: Bayesian online 방법.
-- **changepoint (R 포팅)**: 고전 방법들.
+- **changepoint (R 패키지)**: PELT 등 고전 방법들. Python에서는 rpy2로 불러 쓴다.
 - **sklearn.cluster.KMeans**: 단순 클러스터링 기반 접근.
 - **PyOD**: 이상 탐지 라이브러리 (변화점과 결합).
 
@@ -941,11 +939,11 @@ NLP(LLM)와 CV(ViT·CLIP)가 foundation model 시대를 먼저 열었지만, **�
 ### 주요 시계열 Foundation Models (2025 기준)
 
 **TimeGPT (Nixtla, 2023)**.
-최초로 상업화된 시계열 foundation model. 100억+ 데이터 포인트로 사전학습. API 기반 사용. 제로샷 예측 성능이 traditional ARIMA·Prophet을 많은 경우 능가. 단점: 폐쇄 모델, API 비용.
+최초로 상업화된 시계열 foundation model. 1000억+ 데이터 포인트로 사전학습. API 기반 사용. 제로샷 예측 성능이 traditional ARIMA·Prophet을 많은 경우 능가. 단점: 폐쇄 모델, API 비용.
 
 **Chronos (Amazon, 2024)**.
 오픈 소스 시계열 FM. T5 아키텍처 기반. 시계열을 quantized 토큰으로 변환해 language model처럼 처리. Hugging Face에 다양한 크기(Tiny·Small·Base·Large) 공개.
-특징: **제로샷 예측이 tradicional 전문 모델만큼 경쟁력**. 공학 시계열에도 적용 가능.
+특징: **제로샷 예측이 전통적인 전문 모델만큼 경쟁력**. 공학 시계열에도 적용 가능.
 
 **Moirai (Salesforce AI, 2024)**.
 Multi-variate·multi-frequency 지원. 일반 예측 뿐 아니라 분위수(quantile) 예측 기본. 다양한 주기(분·시·일·주·월)의 데이터에 통합 학습.
@@ -987,7 +985,7 @@ Tiny Time Mixer. 작은 모델(1M 파라미터 이하)로 효율적 제로샷·f
 | 상황 | 추천 모델 |
 |---|---|
 | 소량 단변량 데이터, 빠른 프로토타이핑 | TimeGPT API, Chronos-Small |
-| 다변량 공학 센서 | Moirai |
+| 다변량 공학 센서 | Moirai, Chronos-2 |
 | 리소스 제약 환경 | TTM (1M params) |
 | 연구용·해석 중시 | Chronos 또는 TimesFM (오픈) |
 | 확률 예측 필수 | Chronos, Lag-Llama, Moirai |
@@ -1021,7 +1019,7 @@ FM이 데이터 패턴만 학습해서 물리적으로 불가능한 예측을 �
 ### 박사 연구의 5가지 활용 시나리오
 
 **시나리오 1: Baseline 모델로 활용**.
-본인의 새 방법을 제안할 때 "제로샷 FM조차 넘지 못했다"를 보여주면 논문의 수준이 올라감.
+본인의 새 방법을 제안할 때 "제로샷 FM도 본인의 방법을 넘지 못했다"를 보여주면 논문의 수준이 올라감.
 
 **시나리오 2: 데이터 부족 시 제로샷**.
 작은 데이터셋(100-1000 포인트)에서 전통 방법이 학습 불가. FM의 제로샷이 실용적 해결.
@@ -1061,7 +1059,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 ## 시계열 이상 탐지의 심화: 박사 연구와 산업 응용의 실전
 
-이 장의 앞부분에서 이상 탐지를 간략히 소개했다. 이 섹션은 그것을 박사 연구 수준으로 심화한다. 시계열 이상 탐지는 2024년 현재 산업 응용(예방 정비, 사이버 보안, 금융 사기, 의료 모니터링)의 핵심 기술이며, 박사 연구의 좋은 주제이기도 하다. 변화점 탐지(이 장의 다른 섹션)와 이상 탐지는 비슷해 보이지만 다르다: **변화점 탐지는 시스템이 언제 다른 모드로 전환됐는가, 이상 탐지는 순간순간 어떤 관측치가 비정상인가**. 이 섹션은 박사가 이상 탐지를 연구·활용할 때 알아야 할 실전을 다룬다.
+이 장의 앞부분에서 이상 탐지를 간략히 소개했다. 이 섹션은 그것을 박사 연구 수준으로 심화한다. 시계열 이상 탐지는 2024년 현재 산업 응용(예지 보전, 사이버 보안, 금융 사기, 의료 모니터링)의 핵심 기술이며, 박사 연구의 좋은 주제이기도 하다. 변화점 탐지(이 장의 다른 섹션)와 이상 탐지는 비슷해 보이지만 다르다: **변화점 탐지는 시스템이 언제 다른 모드로 전환됐는가, 이상 탐지는 순간순간 어떤 관측치가 비정상인가**. 이 섹션은 박사가 이상 탐지를 연구·활용할 때 알아야 할 실전을 다룬다.
 
 **이상의 3가지 유형: 먼저 본인의 문제를 분류한다.**
 
@@ -1075,11 +1073,11 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 본인의 문제가 3가지 중 어느 유형인지 명확히 정의하는 것이 연구의 출발점이다. 많은 박사 연구가 이 분류 없이 바로 "Autoencoder로 이상 탐지"라는 방법부터 시작해서 혼란에 빠진다.
 
-**이상 탐지의 2가지 패러다임: Supervised vs Unsupervised.**
+**이상 탐지의 3가지 패러다임: Supervised, Unsupervised, Semi-supervised.**
 
 **Supervised 이상 탐지**: 이상 레이블이 있는 데이터로 학습. 예: "이 시점에 장비 고장"이 표시된 유지보수 기록. 장점: 높은 정확도. 단점: 이상 레이블은 대체로 **극도로 희귀**(1% 미만). 클래스 불균형으로 학습이 어려움. 현실에서는 완벽한 supervised는 드물다.
 
-**Unsupervised 이상 탐지**: 레이블 없이 "정상" 분포만 학습한 후, 그 분포에서 크게 벗어나는 것을 이상으로 판단. 장점: 레이블 없이 작동. 단점: false positive가 많음, "이상"의 정의가 모호. 박사 연구의 대부분은 이 영역.
+**Unsupervised 이상 탐지**: 레이블 없는 데이터 전체의 분포를 학습한 후, 그 분포에서 크게 벗어나는 것을 이상으로 판단. 장점: 레이블 없이 작동. 단점: false positive가 많음, "이상"의 정의가 모호. 박사 연구의 대부분은 이 영역.
 
 **Semi-supervised (추천)**: 대부분은 정상 데이터로만 학습 (이상은 없다고 가정). 테스트 시에 이상 탐지. 이것이 실전에서 가장 쓰이는 설정. 박사 연구 시에 이 설정을 명시적으로 선택하면 실무 적용성이 높아짐.
 
@@ -1140,7 +1138,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 함정 2, **Supervised 환상**: 벤치마크에서는 레이블이 있어서 supervised 설정. 실제 응용은 unsupervised. 설정 불일치의 함정.
 
-함정 3, **점 이상만 다룸**: 쉬운 유형만 풀고 맥락/집합 이상을 무시. 박사 논문은 3가지 유형을 최소 2가지 이상 다뤄야 novelty.
+함정 3, **점 이상만 다룸**: 쉬운 유형만 풀고 맥락/집합 이상을 무시. 박사 논문은 3가지 유형 중 최소 2가지를 다뤄야 novelty.
 
 함정 4, **Baseline 얕음**: Isolation Forest 같은 전통 방법과 비교하지 않고 SOTA 딥러닝만 비교. Reviewer의 필수 질문 "왜 간단한 방법이 아니었나"에 답 못함.
 
@@ -1150,7 +1148,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 시계열 이상 탐지는 박사 후 경력에서 매우 유리한 전문성이다. 2024-2026년 기준 수요 분야:
 
-- **예방 정비 (Predictive Maintenance)**: 제조·에너지·교통 산업. Siemens, GE, SKF, 현대차.
+- **예지 보전 (Predictive Maintenance)**: 제조·에너지·교통 산업. Siemens, GE, SKF, 현대차.
 - **사이버 보안**: 네트워크 이상 탐지, APT 공격 탐지. Samsung SDS, LG CNS, 국가정보원 계열.
 - **금융 사기 탐지**: 카드·은행·암호화폐. 신한, 카카오뱅크, 업비트.
 - **의료 모니터링**: ICU 환자 모니터링, wearable 헬스케어. 삼성서울병원, 네이버 헬스케어.
@@ -1162,7 +1160,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 시계열 이상 탐지는 박사 연구가 산업 적용으로 직접 연결되는 드문 영역 중 하나다. 3가지 이상 유형을 분류하고, 5계층 방법의 baseline을 쌓고, 불균형 평가 지표를 올바르게 쓰고, labeling 문제와 concept drift를 실전적으로 다루면, 박사 논문이 학계 평가와 산업 적용 양쪽에서 가치를 얻는다. 이 두 방향의 동시 만족이 2024-2026년 시계열 이상 탐지 박사 연구의 차별점이다.
 
-> 시계열 이상 탐지는 3가지 유형(점·맥락·집합)과 5계층 방법(통계·ML·시계열 특화·딥러닝·FM)으로 구조화. Supervised 환상과 Benchmark 의존을 피하고, AUPRC + F1 + Precision@K의 3가지 지표로 평가. Labeling 전략과 Concept Drift를 실전적으로 다루면 산업 적용성 있는 박사 논문이 된다. 박사 후 예방 정비·사이버 보안·금융 사기·의료 모니터링·IoT의 넓은 수요. 이 영역은 박사 연구가 산업으로 직접 연결되는 드문 영역이다.
+> 시계열 이상 탐지는 3가지 유형(점·맥락·집합)과 5계층 방법(통계·ML·시계열 특화·딥러닝·FM)으로 구조화. Supervised 환상과 Benchmark 의존을 피하고, AUPRC + F1 + Precision@K의 3가지 지표로 평가. Labeling 전략과 Concept Drift를 실전적으로 다루면 산업 적용성 있는 박사 논문이 된다. 박사 후 예지 보전·사이버 보안·금융 사기·의료 모니터링·IoT의 넓은 수요. 이 영역은 박사 연구가 산업으로 직접 연결되는 드문 영역이다.
 
 ---
 
@@ -1172,7 +1170,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 **다변량 시계열의 4가지 구조적 특성.**
 
-**특성 1, 변수 간 동시성 (Cross-sectional dependence)**: 같은 시점에서 변수들이 서로 연관. 온도와 습도의 양의 상관. 모델이 이 동시성을 포착해야 함.
+**특성 1, 변수 간 동시성 (Cross-sectional dependence)**: 같은 시점에서 변수들이 서로 연관. 온도와 상대습도의 음의 상관. 모델이 이 동시성을 포착해야 함.
 
 **특성 2, 시점 간 의존성 (Temporal dependence)**: 과거 시점 변수가 현재 시점 다른 변수에 영향 (lead-lag). A 센서의 t-1이 B 센서의 t에 영향. Granger causality의 기반.
 
@@ -1192,7 +1190,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 **계층 4, 다변량 딥러닝**: Multivariate LSTM, Transformer variants, Graph Neural Networks (변수를 노드로). 복잡한 비선형 상호작용 학습. SOTA.
 
-**계층 5, 다변량 Foundation Models**: TimeGPT, Moirai, Chronos-Bolt가 다변량 지원. Zero-shot 가능. 2024-2025 hot topic.
+**계층 5, 다변량 Foundation Models**: TimeGPT, Moirai, Chronos-2가 다변량 지원. Zero-shot 가능. 2024-2025 hot topic.
 
 박사 논문에서 계층 1-3을 baseline으로, 계층 4-5를 main method. 순서를 건너뛰면 reviewer의 문제 제기.
 
@@ -1233,7 +1231,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 **iTransformer (2024)**: "inverted" 구조. 변수를 토큰으로, 시점을 피쳐로. 다변량에 특화.
 
-**Mamba·S4 기반 다변량**: 2024-2025년 선형 attention의 다변량 확장.
+**Mamba·S4 기반 다변량**: 2024-2025년 상태공간 모델(SSM)의 다변량 확장.
 
 박사 논문에서는 **TFT 또는 iTransformer**를 강력한 baseline으로 사용 권장.
 
@@ -1260,7 +1258,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 **함정 1, "더 많은 변수 = 더 나은 모델"**: 무관한 변수가 오히려 노이즈. 변수 선택이 필수.
 
-**함정 2, 차원의 저주 무시**: 1000 변수 + 1000 시점 = 100만 파라미터. 정규화 필수.
+**함정 2, 차원의 저주 무시**: 1000 변수 × 1000 시점 = 입력값 100만 개. 정규화 필수.
 
 **함정 3, 변수 간 이질성**: 단위·규모가 다른 변수를 그대로. 정규화·표준화 필수.
 
@@ -1278,7 +1276,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 
 ## 시계열 전처리의 실전: 박사 연구의 숨은 기초
 
-시계열 연구의 80%는 **전처리**에 있다. 하지만 박사 논문은 모델에 초점을 맞추고 전처리는 한 문장으로 처리. 이것이 **재현성 위기**의 주 원인. 좋은 모델도 나쁜 전처리로 망가지고, 평범한 모델도 좋은 전처리로 빛난다. 이 섹션은 박사가 시계열 전처리를 체계적으로 다루는 실전을 다룬다. ch37의 다른 섹션(Foundation Model·이상 탐지·다변량)이 **모델링**이었다면, 이 섹션은 **모델링 이전**이다.
+시계열 연구에 드는 시간의 대부분은 **전처리**에 있다. 하지만 박사 논문은 모델에 초점을 맞추고 전처리는 한 문장으로 처리. 이것이 **재현성 위기**의 주 원인. 좋은 모델도 나쁜 전처리로 망가지고, 평범한 모델도 좋은 전처리로 빛난다. 이 섹션은 박사가 시계열 전처리를 체계적으로 다루는 실전을 다룬다. ch37의 다른 섹션(Foundation Model·이상 탐지·다변량)이 **모델링**이었다면, 이 섹션은 **모델링 이전**이다.
 
 **시계열 전처리의 7가지 핵심 단계.**
 
@@ -1317,7 +1315,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 - 주기성 인코딩.
 - 도메인 특화 특징.
 
-각 단계의 선택이 **최종 모델 성능의 30-50%** 결정.
+각 단계의 선택이 **최종 모델 성능**을 크게 좌우한다.
 
 **Missing Values의 7가지 처리 전략.**
 
@@ -1379,7 +1377,7 @@ FM이 나오면 전문 모델이 사라질까? 당분간은 공존.
 - 처리: 계절성 분해 후 평가.
 
 **탐지 방법**:
-- **IQR method**: Q3 + 1.5×IQR 초과.
+- **IQR method**: Q1 - 1.5×IQR 미만 또는 Q3 + 1.5×IQR 초과.
 - **Z-score**: |z| > 3.
 - **Isolation Forest**: ML 기반.
 - **STL decomposition**: 계절성 제거 후 residual.
@@ -1438,7 +1436,7 @@ df.resample('1s').mean()
 - Engineering: Min-max 일반.
 - Signal processing: dB scale.
 
-**주의**: **Train/test split 이후** 각각 정규화 (data leakage 방지).
+**주의**: **Train/test split 이후** train에서 구한 통계로 train과 test를 모두 정규화 (data leakage 방지).
 
 **Stationarity: 시계열의 핵심 가정.**
 
@@ -1446,10 +1444,10 @@ df.resample('1s').mean()
 
 **Strict Stationarity**:
 - 모든 통계적 속성이 시간에 불변.
-- 실제 데이터에 드물음.
+- 실제 데이터에 드묾.
 
 **Weak Stationarity**:
-- 평균·분산이 시간에 불변.
+- 평균·분산이 시간에 불변, 자기공분산은 시차에만 의존.
 - 실전의 기준.
 
 **Stationarity 검정**:
@@ -1547,9 +1545,9 @@ df.resample('1s').mean()
 
 시간 투자와 수익:
 
-- **투자**: 논문 작성의 30-50% 시간.
+- **투자**: 연구 시간의 큰 부분.
 - **수익**:
-  - 모델 성능 10-30% 향상.
+  - 모델 성능 향상.
   - Reviewer 신뢰.
   - 재현성 강화.
   - 산업 적용성.
@@ -1558,9 +1556,9 @@ df.resample('1s').mean()
 
 **마지막: 전처리는 박사 시계열 연구의 숨은 중심이다.**
 
-모델이 눈에 띄지만, 전처리가 실제 결과를 만든다. 7가지 핵심 단계·missing 전략·outlier 처리·resampling·정규화·stationarity·feature engineering·7가지 함정·한국 맥락·AI 시대·문서화·ROI, 이 모든 것을 의식적으로 다루면 박사 시계열 연구가 **재현 가능하고 산업 적용 가능**하게 된다. 전처리를 등한시한 박사의 모델은 **유리 위의 성**.
+모델이 눈에 띄지만, 전처리가 실제 결과를 만든다. 7가지 핵심 단계·missing 전략·outlier 처리·resampling·정규화·stationarity·feature engineering·7가지 함정·한국 맥락·AI 시대·문서화·ROI, 이 모든 것을 의식적으로 다루면 박사 시계열 연구가 **재현 가능하고 산업 적용 가능**하게 된다. 전처리를 등한시한 박사의 모델은 **모래 위의 성**.
 
-> 시계열 연구의 80%는 전처리. 7가지 핵심 단계 (수집·missing·outlier·resampling·filtering·normalization·feature). Missing의 7가지 전략 (forward fill·linear·spline·model·multiple·masking·drop). Outlier의 4가지 유형과 처리. Resampling의 up/down과 Pandas 예시. 정규화의 분야별 관례와 train/test split 주의. Stationarity의 정의·검정·변환. Feature engineering의 lag·rolling·time·frequency·rate. 7가지 함정 (leakage·look-ahead·일관성·smoothing·주파수·자동 outlier·missing 무시). 한국 박사의 공휴일·반도체·공공 데이터 맥락. 2024+ AutoML과 LLM의 자동화와 한계. 전처리 문서화의 8가지. 전처리는 박사 시계열 연구의 숨은 중심이다.
+> 시계열 연구 시간의 대부분은 전처리. 7가지 핵심 단계 (수집·missing·outlier·resampling·filtering·normalization·feature). Missing의 7가지 전략 (forward fill·linear·spline·model·multiple·masking·drop). Outlier의 4가지 유형과 처리. Resampling의 up/down과 Pandas 예시. 정규화의 분야별 관례와 train/test split 주의. Stationarity의 정의·검정·변환. Feature engineering의 lag·rolling·time·frequency·rate. 7가지 함정 (leakage·look-ahead·일관성·smoothing·주파수·자동 outlier·missing 무시). 한국 박사의 공휴일·반도체·공공 데이터 맥락. 2024+ AutoML과 LLM의 자동화와 한계. 전처리 문서화의 8가지. 전처리는 박사 시계열 연구의 숨은 중심이다.
 
 ---
 
@@ -1590,7 +1588,7 @@ df.resample('1s').mean()
 - **Pinball Loss**.
 - 분포 예측.
 
-**카테고리 5, 도메인 특화**:
+**카테고리 5, 스케일 보정·도메인 특화**:
 - **MASE (Mean Absolute Scaled Error)**.
 - 분야별 특수.
 
@@ -1656,7 +1654,7 @@ MASE = MAE / MAE_naive
 **장점**:
 - 0 나눗셈 X.
 - 여러 시계열 비교.
-- M4 competition의 기준.
+- M4 competition의 공식 지표(OWA)에 포함.
 
 **박사의 권장**: MASE를 **기본 지표**로.
 
@@ -1701,7 +1699,7 @@ Point forecast가 아닌 **분포**:
 - 단순 MAE 부족.
 - CRPS·Coverage 병기.
 
-**시간 시리즈의 Cross-Validation.**
+**시계열의 Cross-Validation.**
 
 **잘못된 방법**:
 - K-fold random split.
@@ -1732,7 +1730,7 @@ Point forecast가 아닌 **분포**:
 - 가장 단순.
 
 **Seasonal Naive**:
-- y_t+1 = y_t-s (s = 계절 주기).
+- y_t+1 = y_(t+1-s) (s = 계절 주기).
 
 **Moving Average**:
 - 최근 k개 평균.
@@ -1750,7 +1748,7 @@ Point forecast가 아닌 **분포**:
 **한국 박사 시계열의 벤치마크.**
 
 **공개 벤치마크**:
-- **M4, M5 Competition**: 10만 시계열.
+- **M4, M5 Competition**: M4는 10만, M5는 약 4만 시계열.
 - **Monash Time Series Forecasting Repository**.
 - **ETT (Electricity Transformer Temperature)**.
 - **Weather**.
@@ -1915,6 +1913,14 @@ Point forecast가 아닌 **분포**:
 
 **마지막: 평가는 연구의 진실이다.**
 
-아무리 좋은 모델도 잘못된 평가는 신뢰 X. 5가지 카테고리·MAE/RMSE·MAPE 함정·MASE·Horizon·확률 예측·시간순 CV·Baseline·벤치마크·Leakage·Ensemble·도메인 지표·5가지 실수·시각화·논문 섹션·한국 특수·AI 시대·5가지 함정·5단계 실천, 이 모든 것을 의식적으로 다루면 박사의 시계열 연구가 **신뢰할 만한 과학**. 정확한 평가가 박사의 정직성.
+아무리 좋은 모델도 잘못된 평가로는 신뢰 X. 5가지 카테고리·MAE/RMSE·MAPE 함정·MASE·Horizon·확률 예측·시간순 CV·Baseline·벤치마크·Leakage·Ensemble·도메인 지표·5가지 실수·시각화·논문 섹션·한국 특수·AI 시대·5가지 함정·5단계 실천, 이 모든 것을 의식적으로 다루면 박사의 시계열 연구가 **신뢰할 만한 과학**. 정확한 평가가 박사의 정직성.
 
-> 시계열 평가는 간단해 보이지만 미묘. 5가지 카테고리 (오차·백분율·방향·확률·도메인). MAE vs RMSE (둘 다 보고). MAPE의 3가지 치명적 함정 (0·비대칭·Skew). MASE의 우수성 (스케일 독립·M4 표준). Horizon별 평가. 확률 예측의 CRPS·Pinball Loss·Coverage. 시간순 Cross-Validation (Rolling·Expanding). Baseline의 중요성 (Naive·Seasonal Naive·ARIMA). 한국 박사의 공개 벤치마크 (M4·M5·ETT). 벤치마크 Contamination 주의. Ensemble의 M4 교훈. 도메인 특화 지표. 5가지 실수. 시각화 (Bar·Box·Prediction·Error·Residual). 박사 논문의 8-섹션 평가. 2024+ Foundation Model 평가 도전. 5가지 함정. 박사 5단계 평가 실천. 정확한 평가가 박사의 정직성.
+> 시계열 평가는 간단해 보이지만 미묘. 5가지 카테고리 (오차·백분율·방향·확률·도메인). MAE vs RMSE (둘 다 보고). MAPE의 3가지 치명적 함정 (0·비대칭·Skew). MASE의 우수성 (스케일 독립·M4 공식 지표). Horizon별 평가. 확률 예측의 CRPS·Pinball Loss·Coverage. 시간순 Cross-Validation (Rolling·Expanding). Baseline의 중요성 (Naive·Seasonal Naive·ARIMA). 한국 박사의 공개 벤치마크 (M4·M5·ETT). 벤치마크 Contamination 주의. Ensemble의 M4 교훈. 도메인 특화 지표. 5가지 실수. 시각화 (Bar·Box·Prediction·Error·Residual). 박사 논문의 8-섹션 평가. 2024+ Foundation Model 평가 도전. 5가지 함정. 박사 5단계 평가 실천. 정확한 평가가 박사의 정직성.
+
+---
+
+## 다음 단계
+
+이 장에서 시계열 데이터의 특성, 전처리, 특징 추출, 모델링, 실전 파이프라인에 이어 확률적 예측, 변화점과 이상 탐지, foundation model, 다변량 분석, 평가 지표까지 다뤘다. ch21의 ML 기초, ch22의 딥러닝 아키텍처, ch23의 ML 파이프라인에서 배운 내용이 시계열이라는 구체적인 데이터 유형에 어떻게 적용되는지를 보았다.
+
+시계열 분석은 공학 연구에서 갈수록 중요해지고 있다. IoT 센서의 보급으로 수집 가능한 시계열 데이터가 폭발적으로 증가하고 있고, 이 데이터를 의미 있는 정보로 변환하는 능력이 연구자의 핵심 역량이 되고 있다. 시간축이 있는 데이터를 다룰 때는, 항상 "이 데이터의 시간적 구조를 내 분석이 존중하고 있는가?"를 스스로에게 물어라.

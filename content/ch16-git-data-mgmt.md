@@ -151,11 +151,11 @@ feature/mesh   ●──●──●
 
 ## GitHub 활용
 
-GitHub는 Git 저장소를 호스팅하는 웹 플랫폼이다. Git이 버전 관리 도구라면, GitHub는 그 도구를 클라우드에서 사용하고, 다른 사람과 공유할 수 있게 해주는 서비스다. 학생 계정으로 가입하면 무료로 비공개(Private) 저장소를 무제한 만들 수 있다.
+GitHub는 Git 저장소를 호스팅하는 웹 플랫폼이다. Git이 버전 관리 도구라면, GitHub는 그 도구를 클라우드에서 사용하고, 다른 사람과 공유할 수 있게 해주는 서비스다. 무료 계정으로도 비공개(Private) 저장소를 무제한 만들 수 있다.
 
 ### 저장소 공개/비공개
 
-연구 진행 중에는 비공개(Private) 저장소를 사용한다. 미발표 연구 코드가 공개되면 곤란하다. 논문이 게재된 후, 코드를 공개(Public)로 전환하면 된다. 최근 많은 학술지가 "코드 공개"를 장려하거나 요구하고 있다. 논문과 함께 코드를 GitHub에 공개하면 연구의 투명성과 재현 가능성이 높아지고, 인용 수가 증가한다는 연구 결과도 있다.
+연구 진행 중에는 비공개(Private) 저장소를 사용한다. 미발표 연구 코드가 공개되면 곤란하다. 논문이 게재된 후, 코드를 공개(Public)로 전환하면 된다. 최근 많은 학술지가 "코드 공개"를 장려하거나 요구하고 있다. 논문과 함께 코드를 GitHub에 공개하면 연구의 투명성과 재현 가능성이 높아진다.
 
 ### README 작성
 
@@ -263,7 +263,9 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Data (대용량 데이터는 Git에 넣지 않는다)
-data/raw/
+data/raw/*
+# DVC를 쓴다면 .dvc 파일은 추적한다
+!data/raw/*.dvc
 *.h5
 *.hdf5
 
@@ -336,7 +338,7 @@ Thumbs.db
 
 ## 재현성 체크리스트
 
-이 장의 내용을 모두 종합하면, 결국 **재현성(Reproducibility)**이라는 하나의 목표로 수렴한다. 내 연구 결과를 내가, 또는 다른 사람이, 6개월 후에도 정확히 재현할 수 있는가. 이것이 모든 관리의 궁극적 이유다.
+여기까지의 내용을 종합하면, 결국 **재현성(Reproducibility)**이라는 하나의 목표로 수렴한다. 내 연구 결과를 내가, 또는 다른 사람이, 6개월 후에도 정확히 재현할 수 있는가. 이것이 모든 관리의 궁극적 이유다.
 
 논문을 제출하기 전에, 다음 체크리스트를 확인하라.
 
@@ -367,13 +369,11 @@ Thumbs.db
 2. GitHub Desktop을 설치한다 (desktop.github.com).
 3. GitHub Desktop에서 "Create a New Repository"를 클릭하고 자기 연구 프로젝트 이름을 입력한다.
 4. 연구 프로젝트 폴더 안의 코드 파일을 한 개 이상 넣고, "Commit to main" 버튼을 클릭한다.
-5. "Push origin" 버튼을 클릭하여 GitHub 클라우드에 백업한다.
+5. 처음에는 "Publish repository" 버튼(비공개 설정 유지), 이후에는 "Push origin" 버튼을 클릭하여 GitHub 클라우드에 백업한다.
 
 GitHub Desktop은 Git의 GUI 클라이언트로, 명령어를 모르는 상태에서도 Git을 사용할 수 있게 해준다. 버튼 클릭으로 commit, push, pull이 가능하다.
 
 명령어가 익숙해지면 터미널에서 직접 Git을 사용하는 것이 더 효율적이지만, 처음에는 GitHub Desktop으로 시작하는 것을 추천한다. 중요한 것은 도구가 아니라 습관이다. 매일 코드를 커밋하고 push하는 습관만 들이면, 나머지는 자연스럽게 따라온다.
-
-버전 관리와 데이터 관리는 연구의 "보이지 않는 인프라"다. 논문에 드러나지 않고, 학회에서 발표하지 않고, 교수님이 직접 가르쳐 주지도 않는다. 하지만 이 인프라가 무너지면 연구 전체가 무너진다. 하드디스크가 고장 나서 3개월의 작업을 잃은 경험, 코드를 잘못 수정해서 이전 결과를 재현할 수 없게 된 경험. 이런 경험을 한 사람만이 이 장의 가치를 절실히 안다. 그 경험을 하기 전에 시스템을 갖추는 것이 현명한 선택이다.
 
 ---
 
@@ -398,11 +398,12 @@ GitHub Desktop은 Git의 GUI 클라이언트로, 명령어를 모르는 상태�
 brew install git-lfs        # macOS
 sudo apt install git-lfs    # Ubuntu
 
-# 2. 저장소에 LFS 활성화 (저장소당 한 번)
+# 2. 저장소에 LFS 활성화 (컴퓨터의 사용자 계정당 한 번)
 cd my-research-repo
 git lfs install
 
 # 3. 추적할 파일 패턴 지정
+# (.gitignore에 같은 패턴이 있으면 먼저 지운다)
 git lfs track "*.pth"
 git lfs track "*.h5"
 git lfs track "models/*.ckpt"
@@ -417,7 +418,7 @@ git commit -m "Add trained model checkpoint"
 git push
 ```
 
-**Git-LFS의 한계와 주의점.** GitHub의 무료 LFS 할당량은 1GB 저장소와 월 1GB 대역폭이다. 이를 초과하면 유료 플랜으로 업그레이드해야 한다. 대학원생 연구실 단위로는 유료 결제가 부담스러울 수 있다. 대안으로는 GitLab(무료 LFS 10GB 제공), Hugging Face Hub(모델 저장소로 무료), Zenodo(대용량 파일을 DOI와 함께 영구 보관, 50GB까지 무료)가 있다. 진짜 대용량(수 GB 이상)이라면 ch38에서 다룬 Zenodo가 더 적합한 선택지다.
+**Git-LFS의 한계와 주의점.** GitHub의 무료 LFS 할당량은 저장 용량 10GiB와 월 대역폭 10GiB이다. 이를 초과하면 유료 플랜으로 업그레이드해야 한다. 대학원생 연구실 단위로는 유료 결제가 부담스러울 수 있다. 대안으로는 GitLab(무료 LFS 10GB 제공), Hugging Face Hub(모델 저장소로 무료), Zenodo(대용량 파일을 DOI와 함께 영구 보관, 50GB까지 무료)가 있다. 진짜 대용량(수 GB 이상)이라면 ch38에서 다룬 Zenodo가 더 적합한 선택지다.
 
 **대용량 파일을 Git에 잘못 커밋했을 때.** 실수로 100MB가 넘는 파일을 커밋하면, GitHub push가 실패한다. 단순히 그 파일을 삭제하고 다시 커밋해도 문제가 해결되지 않는다. Git history에 그 파일이 남아 있기 때문이다. `git filter-repo` 또는 `BFG Repo-Cleaner`로 history에서 그 파일을 완전히 제거해야 한다. 이 작업은 위험하므로(전체 history가 다시 쓰여진다), 백업 후 신중하게 진행하고, 팀 협업 중이면 모든 협력자에게 알려야 한다.
 
@@ -461,7 +462,7 @@ git bisect good a3f5b2c         # 이 커밋은 정상이었음
 # Git이 중간 커밋으로 자동 이동, 사용자가 good/bad 표시
 ```
 
-**`git reflog`: 잃어버린 커밋 복구.** `git reset --hard`로 실수로 커밋을 날려버렸다면, `git reflog`로 모든 HEAD 이동 기록을 볼 수 있다. 여기서 잃어버린 커밋의 해시를 찾아 `git checkout`이나 `git reset`으로 복구한다. **Git에서 진짜로 영구히 사라지는 것은 거의 없다. reflog가 90일간 모든 이동을 기록한다.**
+**`git reflog`: 잃어버린 커밋 복구.** `git reset --hard`로 실수로 커밋을 날려버렸다면, `git reflog`로 모든 HEAD 이동 기록을 볼 수 있다. 여기서 잃어버린 커밋의 해시를 찾아 `git checkout`이나 `git reset`으로 복구한다. **Git에서 진짜로 영구히 사라지는 것은 거의 없다. reflog가 이동 기록을 기본 90일, 브랜치에서 떨어져 나간 커밋은 30일간 보관한다.**
 
 ---
 
@@ -549,7 +550,9 @@ DB_PASSWORD=mysecretpass
 그리고 반드시 `.gitignore`에 `.env`를 추가한다. Python에서는 `python-dotenv` 라이브러리로 자동 로드한다.
 
 ```python
+import os
 from dotenv import load_dotenv
+
 load_dotenv()
 api_key = os.environ["OPENAI_API_KEY"]
 ```
@@ -568,7 +571,7 @@ DB_PASSWORD=your_db_password_here
 
 1. **키 즉시 폐기와 재발급**: Git에서 파일을 지우는 것보다 먼저 해야 한다. OpenAI, AWS, GitHub 등 해당 서비스 대시보드에서 해당 키를 revoke하고 새 키를 발급받는다. 이것이 가장 중요하다. Git에서 지웠다고 해도 이미 다른 사람이 복제했을 수 있다.
 2. **히스토리에서 파일 제거**: `git filter-repo` 또는 BFG Repo-Cleaner로 해당 파일을 Git 히스토리 전체에서 제거한다. 단순히 `git rm`으로는 최근 커밋에서만 지워지고 과거 커밋에는 남아 있다.
-3. **강제 푸시와 공동연구자 알림**: 히스토리를 재작성한 후 `git push --force-with-lease`로 원격 저장소도 갱신한다. 공동연구자에게 저장소를 새로 클론하라고 알린다. 그들의 로컬 저장소에도 비밀이 남아 있을 수 있다.
+3. **강제 푸시와 공동연구자 알림**: 히스토리를 재작성한 후 원격을 다시 연결하고(`git filter-repo`는 origin 설정을 지운다) `git push --force --all`과 `git push --force --tags`로 원격 저장소도 갱신한다. 공동연구자에게 저장소를 새로 클론하라고 알린다. 그들의 로컬 저장소에도 비밀이 남아 있을 수 있다.
 
 **사전 방어: 커밋 전 자동 스캔.** 실수를 원천 차단하려면 pre-commit hook을 설치한다. `pre-commit` 프레임워크에 `detect-secrets`, `gitleaks`, `trufflehog` 같은 도구를 추가하면 커밋 시점에 자동으로 API 키 패턴을 탐지하고 커밋을 차단한다.
 
@@ -608,7 +611,7 @@ ML/데이터 분석 연구를 하는 학생이 첫 번째로 마주치는 Git의
 두 명이 같은 노트북을 편집하고 병합하려 하면, JSON 구조가 깨지면서 Git이 자동 병합에 실패한다. 수동으로 JSON을 수정해야 하는데, 이것은 매우 어렵고 오류가 나기 쉽다. 많은 연구자가 "내가 수정한 버전으로 덮어쓰기"로 해결하는데, 이것은 동료의 작업을 잃는 것이다.
 
 **문제 3: 민감 데이터의 노출.**
-노트북을 실행한 셀의 출력에 데이터 샘플, API 키, 경로 등이 남는다. 이것을 제거하지 않고 커밋하면, 나중에 저장소를 공개할 때 이 정보가 함께 공개된다. ch16의 "비밀정보 관리" 섹션과 밀접하게 연결된다.
+노트북을 실행한 셀의 출력에 데이터 샘플, API 키, 경로 등이 남는다. 이것을 제거하지 않고 커밋하면, 나중에 저장소를 공개할 때 이 정보가 함께 공개된다. 이 장의 "비밀정보 관리" 섹션과 밀접하게 연결된다.
 
 **문제 4: 노트북의 크기 폭발.**
 큰 그림이나 시각화를 포함한 셀의 출력이 저장되면, 노트북 파일 크기가 수 MB에서 수백 MB까지 커진다. Git 저장소가 무거워지고 clone이 느려진다.
@@ -753,8 +756,8 @@ ipython_config.py
 # Jupyter 출력 캐시 (선택적)
 *.nbconvert.ipynb
 
-# Jupytext 사용 시
-*.py  # jupytext가 생성한 파일만 무시하려면 주의
+# Jupytext로 .py만 커밋하는 경우에만 주석을 푼다
+# *.ipynb
 ```
 
 `.ipynb_checkpoints`는 Jupyter가 자동 저장하는 백업 폴더로, Git에 커밋하면 안 된다. 많은 학생이 이것을 실수로 커밋하여 저장소를 지저분하게 만든다.
@@ -824,7 +827,7 @@ CI/CD 파이프라인에 넣으면, 누군가 코드를 바꿨을 때 노트북�
 
 ## 실험 추적 도구: 수백 번의 실험을 잃지 않는 법
 
-박사 과정에서 ML 또는 계산 실험을 한다면 수백에서 수천 개의 실험을 실행한다. 각 실험은 파라미터, 데이터, 코드, 결과의 조합이다. 이 실험들을 체계적으로 추적하지 않으면 6개월 후에 "어떤 파라미터가 가장 좋은 결과를 만들었는가"를 기억하지 못한다. 박사 논문의 논문 작성 시점에 과거의 실험을 재현할 수 없다. 박사 학위의 한 부분이 사라진다.
+박사 과정에서 ML 또는 계산 실험을 한다면 수백에서 수천 개의 실험을 실행한다. 각 실험은 파라미터, 데이터, 코드, 결과의 조합이다. 이 실험들을 체계적으로 추적하지 않으면 6개월 후에 "어떤 파라미터가 가장 좋은 결과를 만들었는가"를 기억하지 못한다. 박사 논문 작성 시점에 과거의 실험을 재현할 수 없다. 박사 학위의 한 부분이 사라진다.
 
 <div class="highlight-box warning">
   <span class="highlight-box-icon">⚠️</span>
@@ -917,7 +920,7 @@ mlflow.end_run()
 단점:
 - 상용 도구 (산업체에서 유료).
 - 데이터가 외부 클라우드로 전송 (보안 민감 프로젝트에 부적합).
-- 네트워크 연결이 필수.
+- 대시보드를 쓰려면 네트워크 연결이 필요 (오프라인으로 기록한 뒤 `wandb sync`로 올릴 수는 있음).
 
 적합: 학계 연구, 팀 협업 프로젝트, 공개 데이터셋 연구.
 
@@ -937,28 +940,13 @@ wandb.log({"accuracy": 0.95})
 wandb.save("model.pt")
 ```
 
-**도구 3: Neptune.ai**
-
-상용, 학계에 부분 무료. 메타데이터 관리에 특화.
-
-장점:
-- 메타데이터 관리의 깊이.
-- 실험 비교의 유연한 UI.
-- 학계 사용자에게 무료 플랜 (제한된 사용량).
-
-단점:
-- W&B만큼 커뮤니티가 크지 않다.
-- 무료 플랜의 제한.
-
-적합: 메타데이터 관리가 중요한 연구.
-
-**도구 4: TensorBoard**
+**도구 3: TensorBoard**
 
 오픈소스, 무료, TensorFlow/PyTorch 내장.
 
 장점:
 - 완전 무료.
-- 설치 없이 PyTorch/TensorFlow와 즉시 통합.
+- PyTorch/TensorFlow와 즉시 통합 (PyTorch는 `pip install tensorboard`만 추가).
 - 로컬 실행, 인터넷 불필요.
 
 단점:
@@ -968,7 +956,7 @@ wandb.save("model.pt")
 
 적합: 단독 실험의 빠른 시각화.
 
-**도구 5: 자체 Google Sheets + 로그 파일**
+**도구 4: 자체 Google Sheets + 로그 파일**
 
 가장 단순하지만 가장 부서지기 쉬운 선택.
 
@@ -1035,11 +1023,11 @@ wandb.save("model.pt")
 
 방지: 핵심 정보만 기록 (파라미터, 메트릭, 모델, 결론). 나머지는 Git에.
 
-**함정 3: 도구의 사라지는 함정**
+**함정 3: 도구가 사라지는 함정**
 
-도구의 클라우드에 모든 실험을 저장. 도구의 서비스가 중단되거나 가격이 오르면 모든 실험을 잃는다.
+도구의 클라우드에 모든 실험을 저장. 도구의 서비스가 중단되거나 가격이 오르면 모든 실험을 잃는다. 실제로 Neptune.ai는 2026년 3월 서비스를 종료했다.
 
-방지: 정기 백업 (분기에 한 번). 도구의 CSV 내보내기 기능을 사용. 백업을 Git 또는 로컬 하드.
+방지: 정기 백업 (분기에 한 번). 도구의 CSV 내보내기 기능을 사용. 백업은 Git 또는 로컬 하드에 보관.
 
 **함정 4: 팀 없이 팀 기능을 사용**
 
@@ -1067,7 +1055,7 @@ wandb.save("model.pt")
 
 ## 연구 코드의 논문 공개 준비: 개인 저장소에서 공개 저장소로의 전환
 
-논문이 수락되고 나면 남는 작업이 있다. **코드 공개**다. 대부분의 저널과 학회가 2024-2026년에 코드 공개를 의무화하고 있고, 의무가 아니어도 공개하는 것이 표준이 되고 있다. 그런데 박사 과정 내내 개인용으로 사용해온 저장소는 공개에 적합하지 않다. 비밀 키가 섞여 있고, 폴더 구조가 난잡하고, 미완성 실험 코드가 수십 개 섞여 있고, 의존성이 명확하지 않고, 실행 방법이 머릿속에만 있다. 이 상태로 공개하면 독자가 실행할 수 없고, 평판이 오히려 떨어진다. 이 섹션은 개인 저장소를 공개 저장소로 전환하는 체계적 가이드다.
+논문이 수락되고 나면 남는 작업이 있다. **코드 공개**다. 코드 공개를 요구하거나 권장하는 저널과 학회가 늘고 있고, 의무가 아니어도 공개하는 것이 표준이 되고 있다. 그런데 박사 과정 내내 개인용으로 사용해온 저장소는 공개에 적합하지 않다. 비밀 키가 섞여 있고, 폴더 구조가 난잡하고, 미완성 실험 코드가 수십 개 섞여 있고, 의존성이 명확하지 않고, 실행 방법이 머릿속에만 있다. 이 상태로 공개하면 독자가 실행할 수 없고, 평판이 오히려 떨어진다. 이 섹션은 개인 저장소를 공개 저장소로 전환하는 체계적 가이드다.
 
 <div class="highlight-box highlight-important">
 
@@ -1090,7 +1078,7 @@ wandb.save("model.pt")
 
 각 단계의 저장소는 다른 수준의 완성도가 필요하다. 최종 공개는 최고 수준이어야 한다.
 
-**단계 3의 7단계 체크리스트.**
+**단계 3의 8단계 체크리스트.**
 
 최종 공개를 위한 구체적 정리 단계.
 
@@ -1111,7 +1099,7 @@ wandb.save("model.pt")
 - `gitleaks`: 최신이고 강력
 - GitHub의 내장 secret scanning: 공개 저장소에 자동 적용
 
-**주의**: 과거 커밋에 비밀이 있으면 git history 전체를 재작성해야 한다. `git filter-branch` 또는 BFG Repo-Cleaner 사용. 단순히 최신 커밋에서 삭제하는 것은 불충분하다.
+**주의**: 과거 커밋에 비밀이 있으면 git history 전체를 재작성해야 한다. `git filter-repo` 또는 BFG Repo-Cleaner 사용. 단순히 최신 커밋에서 삭제하는 것은 불충분하다.
 
 **단계 B: 폴더 구조의 재정비.**
 
@@ -1179,7 +1167,7 @@ README는 저장소의 "얼굴"이다. 5분 안에 독자가 알아야 할 것�
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.1234567.svg)](...)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)]
+![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)
 
 Official implementation of the paper "PhysicsNet: ..."
 published in Journal of X (2026).
@@ -1234,7 +1222,7 @@ pip freeze > requirements.txt
 # 직접 사용하는 패키지만 명시 (minimal)
 cat > requirements.txt << EOF
 numpy>=1.21.0,<2.0
-torch>=1.12.0,<2.0
+torch>=2.0,<3.0
 scikit-learn>=1.0,<2.0
 matplotlib>=3.5
 EOF
@@ -1432,7 +1420,7 @@ To reproduce the main experiments of this thesis:
 
 공개 코드는 박사 이후 경력에 큰 이익을 준다.
 
-1. **인용 증가**: 공개 코드가 있는 논문이 더 많이 인용됨 (30-50% 증가라는 연구 결과).
+1. **인용 증가 가능성**: 코드를 보고 찾아온 독자가 논문을 인용할 수 있음 (코드 공개만의 효과는 연구마다 결과가 엇갈림. 12만여 편을 분석한 2024년 PLOS ONE 연구에서는 뚜렷하지 않았음).
 2. **재현 가능성의 증거**: 연구가 신뢰받음.
 3. **포닥/취업 포트폴리오**: GitHub 프로필이 이력서의 일부.
 4. **협력 기회**: 코드를 본 다른 연구자가 협력 제안.
@@ -1449,7 +1437,7 @@ To reproduce the main experiments of this thesis:
 
 <div class="highlight-box highlight-important">
 
-**"Git에서 정말 삭제되는 것은 드물다".** 작업을 "삭제했다"고 느낄 때, 대부분의 경우 Git의 내부 어딘가에 여전히 존재한다. Git은 `commit`을 "삭제"하지 않고 "참조를 잃어버림"할 뿐이다. 파일은 `.git/objects/` 폴더에 물리적으로 저장되어 있고, 찾는 방법을 알면 되살릴 수 있다. 이 사실을 이해하는 것이 복구의 첫 단계다. 패닉하지 말고, 먼저 Git의 내부 구조를 생각하라.
+**"Git에서 정말 삭제되는 것은 드물다".** 작업을 "삭제했다"고 느낄 때, 대부분의 경우 Git의 내부 어딘가에 여전히 존재한다. Git은 `commit`을 "삭제"하지 않고 "참조를 잃어버릴" 뿐이다. 파일은 `.git/objects/` 폴더에 물리적으로 저장되어 있고, 찾는 방법을 알면 되살릴 수 있다. 이 사실을 이해하는 것이 복구의 첫 단계다. 패닉하지 말고, 먼저 Git의 내부 구조를 생각하라.
 
 </div>
 
@@ -1505,7 +1493,7 @@ To reproduce the main experiments of this thesis:
 
 `git reflog`는 Git의 "만능 복구 도구"다.
 
-**무엇인가**: Git이 브랜치 참조(HEAD, 브랜치)의 이동 히스토리를 기록한다. 한 모든 커밋, 리셋, merge, rebase가 여기 있다.
+**무엇인가**: Git이 브랜치 참조(HEAD, 브랜치)의 이동 히스토리를 기록한다. 본인이 한 모든 커밋, 리셋, merge, rebase가 여기 있다.
 
 **사용법**:
 ```bash
@@ -1515,21 +1503,21 @@ git reflog
 **출력 예시**:
 ```
 a1b2c3d (HEAD -> main) HEAD@{0}: commit: Fix bug in training
-d4e5f6g HEAD@{1}: reset: moving to HEAD~1
-h7i8j9k HEAD@{2}: commit: Add new experiment  ← 사라진 커밋
-l0m1n2o HEAD@{3}: commit: Update README
+d4e5f60 HEAD@{1}: reset: moving to HEAD~1
+a7b8c9d HEAD@{2}: commit: Add new experiment  ← 사라진 커밋
+e0f1a2b HEAD@{3}: commit: Update README
 ...
 ```
 
 **복구 방법**:
 되살리고 싶은 상태의 해시를 확인한 후:
 ```bash
-git reset --hard h7i8j9k
+git reset --hard a7b8c9d
 ```
 
 또는 그 상태로 새 브랜치를 만듦:
 ```bash
-git branch recovery h7i8j9k
+git branch recovery a7b8c9d
 git checkout recovery
 ```
 
@@ -1577,7 +1565,7 @@ git branch -D feature-x
 # 복구
 git reflog
 # HEAD@{0}: checkout: moving from feature-x to main
-# HEAD@{1}: commit (on feature-x): Last commit of feature-x
+# HEAD@{1}: commit: Last commit of feature-x  ← feature-x의 마지막 커밋
 # ...
 
 # feature-x 브랜치를 그 시점에 재생성
@@ -1595,7 +1583,7 @@ git merge feature-branch
 # 결과가 이상해서 취소하고 싶음
 
 # 옵션 1: merge 직후라면
-git reset --hard HEAD~1  # merge commit을 없앰
+git reset --hard ORIG_HEAD  # merge 직전 상태로
 
 # 옵션 2: 이미 다른 작업 후라면
 git revert -m 1 <merge-commit-hash>  # merge를 되돌리는 새 커밋
@@ -1624,11 +1612,12 @@ git push origin main  # 어제 feature 작업을 main에 올림
 
 # 복구 (팀과 조율 필요!)
 git checkout main
-git reset --hard HEAD~3  # 로컬에서 커밋 제거
+git branch feature-x  # 작업을 feature 브랜치로 먼저 보존
+git reset --hard HEAD~3  # main에서 커밋 제거
 git push origin main --force-with-lease  # 강제 push
 
 # 안전한 대안: revert
-git revert HEAD~2..HEAD  # 취소 커밋 생성
+git revert HEAD~3..HEAD  # 취소 커밋 생성
 git push origin main
 ```
 
@@ -1680,7 +1669,7 @@ git checkout recovered
 
 **사용 시기**: `reflog`가 작동하지 않거나, 오래된 것을 찾을 때.
 
-**주의**: `git gc`가 이미 실행되었으면 dangling 객체도 삭제됨. 복구 불가.
+**주의**: `git gc`는 기본적으로 만든 지 2주가 지난 dangling 객체를 삭제함. 이미 삭제됐으면 복구 불가.
 
 **`git stash`의 복구**.
 
@@ -1700,7 +1689,7 @@ git stash apply <hash>
 
 **Stash 복구 팁**: 중요한 stash는 꼬리표를 붙이자:
 ```bash
-git stash save "important feature WIP"
+git stash push -m "important feature WIP"
 git stash list
 ```
 
@@ -1777,7 +1766,7 @@ Git이 저장하는 모든 것은 객체다. 4가지 유형:
 어떤 참조(브랜치, 태그, HEAD, reflog)에서 도달 가능한 객체는 안전. 도달 불가능한 객체는 `git gc`의 대상.
 
 **4. Garbage Collection (`git gc`)**:
-도달 불가능한 객체를 삭제. 자동으로 실행되거나 수동으로:
+도달 불가능한 객체 중 기본 2주가 지난 것을 삭제. 자동으로 실행되거나 수동으로:
 ```bash
 git gc
 ```
@@ -1823,7 +1812,7 @@ git gc
 ```bash
 mkdir git-recovery-practice
 cd git-recovery-practice
-git init
+git init -b main
 echo "file 1" > file1.txt
 git add .
 git commit -m "Initial"
@@ -1878,7 +1867,7 @@ https://api.github.com/repos/USER/REPO/events
 push, delete, create 등의 이벤트 확인.
 
 **GitHub의 "Code" 검색**:
-삭제된 파일이 있었다면, GitHub 검색으로 그 내용을 찾을 수 있다 (public repo).
+코드 검색은 기본 브랜치의 현재 파일만 찾는다. 삭제된 파일은 저장소의 커밋 이력에서 삭제 직전 커밋을 열어 내용을 확인한다.
 
 **Pull Request의 보호**:
 삭제된 브랜치도 PR이 있었다면 PR 페이지에서 복구 가능.
@@ -1922,9 +1911,9 @@ git lfs pull
 
 **DVC**:
 ```bash
-# DVC는 자체 버전 관리
-dvc list --show-json
-dvc checkout <commit>
+# .dvc 파일은 Git으로 되돌리고, 실제 데이터는 DVC로 맞춘다
+git checkout <commit> -- data.dvc
+dvc checkout data.dvc
 ```
 
 **원칙**: 데이터 파일은 코드보다 복구가 어렵다. 외부 백업이 필수.
@@ -1935,11 +1924,11 @@ dvc checkout <commit>
 
 **복구 불가 시나리오**:
 
-1. **`git gc` 실행 후**: 도달 불가능 객체가 완전 삭제. 복구 불가.
+1. **`git gc`가 오래된 객체를 정리한 후**: 도달 불가능하고 기본 2주가 지난 객체는 완전 삭제. 복구 불가.
 2. **`.git` 폴더 자체 삭제**: 모든 히스토리 손실.
 3. **디스크 손상**: Git의 범위 밖.
 4. **`git clean -fd`로 삭제된 추적 안 되는 파일**: 복구 불가.
-5. **오래된 reflog**: 90일 이후 자동 삭제.
+5. **오래된 reflog**: 기본 90일, 연결되지 않은 커밋은 30일 이후 자동 삭제.
 
 **이런 경우의 대응**:
 1. **외부 백업 확인**: 클라우드, 외장 디스크
@@ -1989,8 +1978,8 @@ dvc checkout <commit>
 
 복구 과정:
 1. 패닉 → 심호흡 → "git reflog"
-2. reflog에서 문제 전 상태 확인 (HEAD@{5})
-3. git reset --hard HEAD@{5}
+2. reflog에서 문제 전 상태 확인 (HEAD@{1})
+3. git reset --hard HEAD@{1}
 4. 완전 복구
 
 소요 시간: 5분
@@ -2011,7 +2000,7 @@ Git은 설계 자체가 "복구 가능"을 지향한다.
 1. **객체 불변성**: 만들어진 객체는 변하지 않음. 내용 기반 해싱.
 2. **참조 기반**: "삭제"는 참조를 지우는 것. 객체는 남음.
 3. **분산**: 여러 복사본이 있음. 한 곳이 손상되어도 다른 곳에서 복구.
-4. **시간 여유**: 자동 삭제 전 90일의 여유.
+4. **시간 여유**: 자동 삭제 전 기본 30-90일의 여유.
 
 **이것을 이해하면** Git이 덜 무섭게 느껴진다. "실수해도 대부분 복구 가능"의 안심.
 
@@ -2023,7 +2012,7 @@ Git은 설계 자체가 "복구 가능"을 지향한다.
 
 ## 실험 추적: Git을 넘어서는 박사 연구의 기록 시스템
 
-Git은 **코드·텍스트의 버전 관리**에는 완벽하지만 **실험의 추적**에는 부족하다. ML/AI·공학 박사의 실험은 수십-수백 번의 파라미터 조합·모델·데이터셋의 조합으로 구성된다. "어떤 하이퍼파라미터로 어떤 결과가 나왔는가"를 Git commit만으로 관리하면 혼란. 2020년 이후 **Experiment Tracking** 도구(W&B·MLflow·Neptune·DVC·ClearML)가 표준이 됐다. 이 섹션은 Git을 넘어선 박사의 실험 기록 시스템을 다룬다.
+Git은 **코드·텍스트의 버전 관리**에는 완벽하지만 **실험의 추적**에는 부족하다. ML/AI·공학 박사의 실험은 수십-수백 번의 파라미터 조합·모델·데이터셋의 조합으로 구성된다. "어떤 하이퍼파라미터로 어떤 결과가 나왔는가"를 Git commit만으로 관리하면 혼란. 2020년 이후 **Experiment Tracking** 도구(W&B·MLflow·DVC·ClearML)가 표준이 됐다. 이 섹션은 Git을 넘어선 박사의 실험 기록 시스템을 다룬다.
 
 <div class="highlight-box info">
 <span class="highlight-box-icon">ℹ️</span>
@@ -2039,10 +2028,9 @@ Git은 **코드·텍스트의 버전 관리**에는 완벽하지만 **실험의 
 |---|---|---|---|
 | Weights & Biases (W&B) | UI 가장 좋음, ML 커뮤니티 표준 | 학생 무료 (Academic) | ML·DL 박사, 특히 논문 발표 |
 | MLflow | 오픈 소스, 자체 호스팅 가능 | 무료 | 프라이버시 중시, 산업 연구 |
-| Neptune | UI 깔끔, 협업 기능 | 학생 무료 (Academic) | 팀 프로젝트 |
 | DVC (Data Version Control) | 데이터·모델의 Git-like | 무료 | 재현성 중시, 큰 데이터 |
 | TensorBoard | PyTorch·TF 기본 통합 | 무료 | 간단한 추적, 학습 시작점 |
-| ClearML | Enterprise 기능 많음 | 학생 무료 | 큰 프로젝트 |
+| ClearML | Enterprise 기능 많음 | 무료 플랜 있음 | 큰 프로젝트 |
 | Aim | 오픈 소스, 로컬 UI | 무료 | 심플함 선호 |
 | Comet | 친근한 UI | 학생 무료 | ML 초보 |
 
@@ -2116,7 +2104,7 @@ wandb.finish()
 
 **박사 활용**:
 ```bash
-# 데이터 추적 시작
+# 데이터 추적 시작 (처음 한 번 dvc init과 dvc remote add -d <이름> <주소> 필요)
 dvc add data/raw/experiments.h5
 
 # 버전 기록
@@ -2139,7 +2127,7 @@ Jupyter Notebook에서 실험 추적 통합:
 - 노트북 자체를 아티팩트로 저장 (`wandb.save('analysis.ipynb')`)
 - 노트북의 출력·그래프도 자동 캡처 가능
 
-ch16 기존 섹션의 "Jupyter Notebook과 Git" 문제를 W&B로 완화. Notebook은 탐색에, W&B는 실험 기록에.
+이 장 앞부분에서 다룬 "Jupyter Notebook과 Git" 문제를 W&B로 완화. Notebook은 탐색에, W&B는 실험 기록에.
 
 ### 실험 추적의 흔한 실수 5가지
 
@@ -2183,7 +2171,7 @@ W&B에 기록했다고 자동으로 재현 가능 아님. 코드·데이터·환
 ### 한국 박사의 도구 선택
 
 **비용 고려**:
-- W&B·Neptune·ClearML의 학생 무료 플랜: 대부분의 박사 용도에 충분
+- W&B의 학계 무료 플랜, ClearML의 무료 플랜: 대부분의 박사 용도에 충분
 - 학교·랩이 Enterprise 라이선스 보유: 확인하고 활용
 - MLflow·DVC·Aim: 무료 오픈 소스, 자체 호스팅
 
@@ -2247,10 +2235,10 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 
 **데이터 손실의 7가지 시나리오.**
 
-- **하드웨어 고장**: HDD 고장 rate 연 2-5%.
+- **하드웨어 고장**: 디스크는 언젠가 고장 나는 소모품.
 - **랩탑 도난·분실**: 카페·공항·학회.
 - **실수 삭제**: `rm -rf` 오타.
-- **랜섬웨어**: 해외 박사 사례 급증.
+- **랜섬웨어**: 파일을 암호화하고 금전을 요구.
 - **화재·홍수**: 자연재해.
 - **클라우드 서비스 중단**: Provider 폐업.
 - **계정 해킹**: 2FA 없는 계정.
@@ -2262,8 +2250,8 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 - **Dropbox**: 파일 동기화·협업. 2TB $120/년.
 - **Google Drive·One**: 2TB $100/년. Workspace 포함.
 - **iCloud+**: Apple 생태계. 2TB $120/년.
-- **OneDrive**: Microsoft. 1TB $70/년 (Office 포함).
-- **Backblaze**: Unlimited 백업. $80/년. 무제한.
+- **OneDrive**: Microsoft. 1TB $100/년 (Office 포함).
+- **Backblaze**: 용량 무제한 백업. $99/년.
 - **Arq·Carbonite**: 전문 백업 서비스.
 - **학교 제공**: 무료인 경우 많음.
 
@@ -2271,7 +2259,7 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 
 **학교·기관의 백업 서비스.**
 
-- **Google Workspace for Education**: 무제한 (감소 중).
+- **Google Workspace for Education**: 무제한 제공은 종료. 기관 전체가 100TB를 공유하므로 개인 할당량은 학교에 확인.
 - **Microsoft OneDrive for Education**: 1TB+.
 - **학교 NAS**: 연구실 공용 공간.
 - **고성능 저장소 (HPC)**: 대용량 데이터.
@@ -2290,7 +2278,7 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 
 **대용량 데이터의 백업.**
 
-- **Git LFS**: 100GB까지 (무료), 그 이상 유료.
+- **Git LFS**: GitHub 기준 10GiB까지 무료, 그 이상 유료.
 - **DVC + Cloud Storage**: S3·GCS 백업.
 - **Rclone**: 로컬 ↔ 클라우드 동기화.
 - **Rsync**: Unix 전통 도구.
@@ -2352,7 +2340,7 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 
 - **로컬 디스크**: FileVault (Mac)·BitLocker (Windows).
 - **외장 드라이브**: VeraCrypt·FileVault.
-- **클라우드**: Cryptomator·Boxcryptor·zero-knowledge 서비스.
+- **클라우드**: Cryptomator·zero-knowledge 서비스.
 - **이유**: 도난·분실 시 정보 유출.
 
 **암호화 없는 백업은 위험**.
@@ -2369,12 +2357,12 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
   ```
 - **Secrets Manager**: 환경변수·1Password·Vault.
 
-**Git repo에 secret 들어가면 영구 기록**: 즉시 rewrite history.
+**Git repo에 secret 들어가면 영구 기록**: 키를 즉시 폐기·재발급한 뒤 히스토리 재작성.
 
 **오프사이트 복사본의 위치.**
 
 - **클라우드**: 가장 간편.
-- **다른 건물**: 학교의 다른 층.
+- **다른 건물**: 학교의 다른 동.
 - **집 vs 연구실**: 양쪽에 복사본.
 - **부모·친구 집**: 외장 HDD 위탁.
 - **학회 참가 시**: USB 휴대.
@@ -2399,9 +2387,9 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 
 **아카이브는 Active Backup과 별도**.
 
-**학위논문 데이터 보관 의무.**
+**연구 데이터 보관 규정.**
 
-- **대부분 대학**: 학위논문 데이터 **5-10년 보관** 의무.
+- **대학·연구비 기관 규정**: 연구 데이터를 보통 **5-10년 보관**하도록 요구. 정확한 기간은 소속 기관에서 확인.
 - **관련 규정**: Research Data Management Policy.
 - **플랫폼**: Figshare·Zenodo·학교 Repository.
 - **DOI 부여**: 영구 인용 가능.
@@ -2472,12 +2460,14 @@ Git이 **코드의 역사**를 기록하듯 W&B·MLflow는 **실험의 역사**�
 
 박사의 5-7년 데이터는 매 순간 손실 위험. 3-2-1 규칙·매체 비교·7가지 손실 시나리오·클라우드 옵션·학교 서비스·Git의 역할·대용량·자동화·검증·Versioning·Snapshot·7가지 함정·암호화·.gitignore·오프사이트·빈도·마일스톤·학위논문 보관·커플 공유·DR Plan·AI 시대·복구 심리·체크리스트·5년 진화, 이 모든 것을 의식적으로 설계하면 박사가 **어떤 재해에도 복구 가능**하다. 백업은 박사의 보험.
 
-> 백업은 박사의 침묵의 수호자. 3-2-1 규칙 (3개 복사본·2개 매체·1개 오프사이트). 매체 비교 (HDD·SSD·NAS·클라우드·LTO). 7가지 손실 시나리오 (고장·도난·실수·랜섬웨어·화재·서비스 중단·해킹). 클라우드 (Dropbox·Google·Backblaze). 학교 서비스 최우선. Git은 코드 백업. 대용량은 DVC·Rclone. 자동화 (Time Machine·cron·Dropbox)가 핵심. 분기 복구 검증. Versioning ≠ Backup. Snapshot 기반. 7가지 함정 (미루기·동기화로 착각·단일·미검증·암호 없음·클라우드만·중단). 암호화 (FileVault·BitLocker·Cryptomator). .gitignore 민감 정보. 오프사이트 위치 다양. 빈도는 손실 허용. 마일스톤 아카이브. 학위논문 5-10년 보관 의무. 커플 공유. DR Plan. 2024+ AI 모델·Dataset 백업. 복구의 Panic 방지. 10가지 체크리스트. 5년 진화. 백업은 박사의 보험.
+> 백업은 박사의 침묵의 수호자. 3-2-1 규칙 (3개 복사본·2개 매체·1개 오프사이트). 매체 비교 (HDD·SSD·NAS·클라우드·LTO). 7가지 손실 시나리오 (고장·도난·실수·랜섬웨어·화재·서비스 중단·해킹). 클라우드 (Dropbox·Google·Backblaze). 학교 서비스 최우선. Git은 코드 백업. 대용량은 DVC·Rclone. 자동화 (Time Machine·cron·Dropbox)가 핵심. 분기 복구 검증. Versioning ≠ Backup. Snapshot 기반. 7가지 함정 (미루기·동기화로 착각·단일·미검증·암호 없음·클라우드만·중단). 암호화 (FileVault·BitLocker·Cryptomator). .gitignore 민감 정보. 오프사이트 위치 다양. 빈도는 손실 허용 시간 기준. 마일스톤 아카이브. 연구 데이터 5-10년 보관 규정. 커플 공유. DR Plan. 2024+ AI 모델·Dataset 백업. 복구의 Panic 방지. 10가지 체크리스트. 5년 진화. 백업은 박사의 보험.
 
 ---
 
 ## 마지막: 30분의 설정이 박사 5년의 평온이다
 
+버전 관리와 데이터 관리는 연구의 "보이지 않는 인프라"다. 논문에 드러나지 않고, 학회에서 발표하지 않고, 교수님이 직접 가르쳐 주지도 않는다. 하지만 이 인프라가 무너지면 연구 전체가 무너진다. 하드디스크가 고장 나서 3개월의 작업을 잃은 경험, 코드를 잘못 수정해서 이전 결과를 재현할 수 없게 된 경험. 이런 경험을 한 사람만이 이 장의 가치를 절실히 안다. 그 경험을 하기 전에 시스템을 갖추는 것이 현명한 선택이다.
+
 박사 1년차에 실험 추적 도구를 설정하는 30분이 박사 5-7년의 실험 관리의 기초를 만든다. 30분을 투자하지 않으면 박사 과정의 수개월이 실험을 재실행하거나 실험 기록을 찾는 데 소비된다.
 
-선택 (MLflow, W&B, Neptune, TensorBoard, 또는 학교의 자체 도구)을 박사 1년차에 결정하고 그 도구에 일관되게 투자한다. 박사 졸업 시점에 도구가 박사의 과학적 기록의 한 부분이 된다. 박사 졸업 후에도 도구의 기록을 보관한다. 박사의 모든 실험이 평생 자산으로 유지된다.
+선택 (MLflow, W&B, TensorBoard, 또는 학교의 자체 도구)을 박사 1년차에 결정하고 그 도구에 일관되게 투자한다. 박사 졸업 시점에 도구가 박사의 과학적 기록의 한 부분이 된다. 박사 졸업 후에도 도구의 기록을 보관한다. 박사의 모든 실험이 평생 자산으로 유지된다.

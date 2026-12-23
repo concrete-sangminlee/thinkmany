@@ -85,7 +85,7 @@ ResNet-18, ResNet-34는 비교적 가벼워서 소규모 데이터에 적합하�
 
 YOLO(You Only Look Once)는 실시간 객체 탐지를 위한 모델이다. 이름 그대로, 이미지를 한 번만 보고(one-stage) 객체의 위치와 클래스를 동시에 예측한다. 이전의 탐지 모델(R-CNN 계열)은 "후보 영역 추출 → 각 영역 분류"의 2단계를 거쳤지만, YOLO는 이를 하나의 회귀 문제로 통합했다.
 
-현재 YOLOv8(Ultralytics)이 가장 많이 쓰이며, 설치와 사용이 매우 간편하다. pip install ultralytics 한 줄로 설치하고, 몇 줄의 코드로 학습과 추론이 가능하다. 공학에서는 실시간 품질 검사(제조 라인), 드론 영상 분석(구조물 점검), 교통 모니터링 등에 널리 활용된다.
+현재 Ultralytics의 YOLO 계열(YOLOv8, YOLO11 등)이 널리 쓰이며, 설치와 사용이 매우 간편하다. pip install ultralytics 한 줄로 설치하고, 몇 줄의 코드로 학습과 추론이 가능하다. 공학에서는 실시간 품질 검사(제조 라인), 드론 영상 분석(구조물 점검), 교통 모니터링 등에 널리 활용된다.
 
 YOLO의 강점은 속도다. GPU에서 초당 수십~수백 프레임을 처리할 수 있어 실시간 응용에 적합하다. 정확도는 2단계 모델(Faster R-CNN 등)보다 약간 낮을 수 있지만, 대부분의 공학 응용에서는 충분하다.
 
@@ -201,7 +201,7 @@ CV 프로젝트에서 가장 힘들고 시간이 많이 드는 단계를 꼽으�
 
 주요 라벨링 도구는 다음과 같다.
 
-**LabelImg.** 바운딩 박스 라벨링을 위한 무료 도구다. 간단하고 가볍지만, 기능이 제한적이다. YOLO 포맷과 Pascal VOC 포맷을 지원한다.
+**LabelImg.** 바운딩 박스 라벨링을 위한 무료 도구다. 간단하고 가볍지만, 기능이 제한적이다. 2024년에 개발이 종료되어 새 프로젝트라면 아래 도구가 낫다. YOLO 포맷과 Pascal VOC 포맷을 지원한다.
 
 **CVAT (Computer Vision Annotation Tool).** Intel에서 개발한 오픈소스 도구다. 바운딩 박스, 폴리곤, 세그멘테이션 마스크를 모두 지원하고, 반자동 라벨링(AI 보조) 기능이 있다. 웹 기반이라 팀 협업에 적합하다.
 
@@ -338,7 +338,7 @@ PyTorch 설치부터 시작한다. 텐서(Tensor)가 무엇인지, NumPy 배열�
 
 torchvision에서 사전학습된 ResNet-18을 불러온다. 마지막 분류 층(fully connected layer)을 내 클래스 수에 맞게 교체한다. 공개 데이터셋(예: CIFAR-10, 또는 Kaggle의 소규모 이미지 분류 데이터셋)으로 전이학습을 시도한다.
 
-실행 항목은 다음과 같다. (1) `torchvision.models.resnet18(pretrained=True)`로 모델을 불러온다. (2) `model.fc`를 새로운 Linear 층으로 교체한다. (3) 손실 함수(CrossEntropyLoss)와 옵티마이저(Adam 또는 SGD)를 설정한다. (4) 학습 루프(forward → loss 계산 → backward → 파라미터 업데이트)를 작성한다. (5) 학습 손실과 검증 정확도를 에포크별로 출력한다.
+실행 항목은 다음과 같다. (1) `torchvision.models.resnet18(weights="DEFAULT")`로 모델을 불러온다. (2) `model.fc`를 새로운 Linear 층으로 교체한다. (3) 손실 함수(CrossEntropyLoss)와 옵티마이저(Adam 또는 SGD)를 설정한다. (4) 학습 루프(forward → loss 계산 → backward → 파라미터 업데이트)를 작성한다. (5) 학습 손실과 검증 정확도를 에포크별로 출력한다.
 
 이 단계를 마치면 "사전학습된 모델을 가져와서 내 데이터에 맞게 학습시키는" 전이학습의 전체 흐름을 체감할 수 있다.
 
@@ -426,13 +426,13 @@ CV 프로젝트가 실패하는 이유는 대부분 모델이 나빠서가 아�
 
 ## 3D 비전과 점군(Point Cloud) 데이터
 
-ch25 본문의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야에서는 3D 데이터가 핵심인 경우가 많다. 토목공학의 LiDAR 측량, 기계공학의 3D 스캔, 의공학의 CT/MRI 영상, 로봇공학의 깊이 카메라 등이다. 3D 비전은 2D 비전과 다른 도구와 사고방식을 요구한다.
+이 장의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야에서는 3D 데이터가 핵심인 경우가 많다. 토목공학의 LiDAR 측량, 기계공학의 3D 스캔, 의공학의 CT/MRI 영상, 로봇공학의 깊이 카메라 등이다. 3D 비전은 2D 비전과 다른 도구와 사고방식을 요구한다.
 
 <div class="highlight-box info">
   <span class="highlight-box-icon">ℹ️</span>
   <div class="highlight-box-content">
     <p><strong>3D 데이터의 다양한 표현</strong></p>
-    <p>3D 데이터는 한 가지 형식이 아니다. <strong>점군(Point Cloud)</strong>: (x, y, z) 좌표의 집합. LiDAR나 3D 스캔의 원시 출력. <strong>메쉬(Mesh)</strong>: 점들을 삼각형으로 연결한 표면. CAD 파일의 표준. <strong>볼류메트릭(Voxel)</strong>: 3D 공간을 정사각형 격자로 분할한 표현. CT/MRI에서 흔함. <strong>RGBD 이미지</strong>: RGB 이미지 + 각 픽셀의 깊이값. 깊이 카메라(Kinect, RealSense)의 출력. 데이터가 어떤 형식인지부터 명확히 한다.</p>
+    <p>3D 데이터는 한 가지 형식이 아니다. <strong>점군(Point Cloud)</strong>: (x, y, z) 좌표의 집합. LiDAR나 3D 스캔의 원시 출력. <strong>메쉬(Mesh)</strong>: 점들을 삼각형으로 연결한 표면. STL, OBJ 파일이 대표적. <strong>볼류메트릭(Voxel)</strong>: 3D 공간을 정육면체 격자로 분할한 표현. CT/MRI에서 흔함. <strong>RGBD 이미지</strong>: RGB 이미지 + 각 픽셀의 깊이값. 깊이 카메라(Kinect, RealSense)의 출력. 데이터가 어떤 형식인지부터 명확히 한다.</p>
   </div>
 </div>
 
@@ -443,7 +443,7 @@ ch25 본문의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야�
 | Open3D | Python 기반, 시각화와 기본 처리. 진입 장벽 낮음. |
 | PCL (Point Cloud Library) | C++ 기반, 매우 강력하지만 학습 곡선 가파름 |
 | PyTorch3D | 딥러닝 기반 3D 처리. PyTorch와 통합. |
-| PyVista | 3D 메쉬와 시각화에 강점. ParaView 기반 |
+| PyVista | 3D 메쉬와 시각화에 강점. VTK 기반 |
 | Trimesh | 메쉬 처리에 특화. CAD 파일 읽기 |
 | MeshLab | GUI 기반. 빠른 시각화와 편집 |
 
@@ -469,7 +469,7 @@ ch25 본문의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야�
 
 비디오는 시간 차원이 추가된 이미지 시퀀스다. 각 프레임이 정적 이미지지만, 시간에 걸친 변화 패턴이 핵심 정보다. 공학에서는 진동 분석, 동작 분석, 공정 모니터링, 변형 추적에 활용된다.
 
-**비디오 처리의 두 가지 접근.**
+**비디오 처리의 세 가지 접근.**
 
 첫째, **프레임별 처리 + 시간 통합**: 각 프레임에 2D CNN을 적용한 후, 시간 차원에서 RNN/LSTM 또는 1D CNN으로 통합. 단순하고 GPU 메모리가 적게 들지만, 시간적 정보를 충분히 활용하지 못할 수 있다.
 
@@ -492,7 +492,7 @@ ch25 본문의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야�
 
 **Digital Image Correlation (DIC).** 공학 실험에서 DIC는 변형 측정의 표준 방법이다. 시료 표면의 패턴(스페클)을 카메라로 촬영하여, 시간에 따른 패턴의 이동을 추적해 변형을 계산. 전통적 DIC(상용 소프트웨어 GOM Aramis, VIC-3D)와 딥러닝 기반 DIC(StrainNet 등)가 있다. 박사 연구가 변형 측정과 관련 있다면 DIC를 알아야 한다.
 
-**비디오 데이터 처리의 실전 팁.** 첫째, **프레임 샘플링**. 30 FPS 비디오에서 모든 프레임을 사용하지 말고, 5-10 FPS로 다운샘플링한다. 시간적 정보 손실이 적고 계산이 5-6배 빠르다. 둘째, **공간 다운샘플링**. 1920×1080 비디오를 224×224로 줄여 학습한다. ImageNet 사전학습 모델에 호환되고 메모리 절약. 셋째, **데이터셋이 크다**. 1시간 비디오(30 FPS, 1080p)가 수십 GB. 저장과 로딩 전략이 필요하다. PyTorch의 `DataLoader`와 `IterableDataset`을 활용. 넷째, **오디오 정보 활용**. 일부 응용에서는 비디오의 오디오도 정보가 있다. 진동 분석, 결함 탐지 등.
+**비디오 데이터 처리의 실전 팁.** 첫째, **프레임 샘플링**. 30 FPS 비디오에서 모든 프레임을 사용하지 말고, 5-10 FPS로 다운샘플링한다. 시간적 정보 손실이 적고 계산이 3-6배 빠르다. 둘째, **공간 다운샘플링**. 1920×1080 비디오를 224×224로 줄여 학습한다. ImageNet 사전학습 모델에 호환되고 메모리 절약. 셋째, **데이터셋이 크다**. 1시간 비디오(30 FPS, 1080p)가 수십 GB. 저장과 로딩 전략이 필요하다. PyTorch의 `DataLoader`와 `IterableDataset`을 활용. 넷째, **오디오 정보 활용**. 일부 응용에서는 비디오의 오디오도 정보가 있다. 진동 분석, 결함 탐지 등.
 
 ---
 
@@ -502,11 +502,11 @@ ch25 본문의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야�
 
 **모델 압축의 4가지 핵심 기법.**
 
-첫째, **양자화(Quantization)**: 32비트 부동소수점(FP32) 가중치를 8비트 정수(INT8)로 변환. 모델 크기가 4배 작아지고, 추론 속도가 2-4배 빨라진다. 정확도 손실은 보통 1-2%. PyTorch의 `torch.quantization`, TensorFlow Lite의 양자화 API.
+첫째, **양자화(Quantization)**: 32비트 부동소수점(FP32) 가중치를 8비트 정수(INT8)로 변환. 모델 크기가 4배 작아지고, 추론 속도가 2-4배 빨라진다. 정확도 손실은 보통 1-2%. PyTorch의 `torchao`, TensorFlow Lite(현재 이름은 LiteRT)의 양자화 API.
 
 둘째, **가지치기(Pruning)**: 학습 후 가중치가 작은 연결을 제거. 모델 크기가 줄어들지만 추론 속도는 항상 빨라지지는 않는다(sparse 연산이 GPU에서 효율적이지 않을 수 있음). PyTorch의 `torch.nn.utils.prune`.
 
-셋째, **지식 증류(Knowledge Distillation)**: 큰 "선생" 모델을 학습한 후, 그 출력을 따라하도록 작은 "학생" 모델을 학습. 학생 모델이 선생 모델의 지식을 압축적으로 흡수. DistilBERT, MobileNet 같은 모델이 이 방식으로 만들어진다.
+셋째, **지식 증류(Knowledge Distillation)**: 큰 "선생" 모델을 학습한 후, 그 출력을 따라하도록 작은 "학생" 모델을 학습. 학생 모델이 선생 모델의 지식을 압축적으로 흡수. DistilBERT, TinyBERT 같은 모델이 이 방식으로 만들어진다.
 
 넷째, **효율적 아키텍처 설계**: 처음부터 경량 모델을 사용. MobileNet, EfficientNet, ShuffleNet, NanoDet 같은 모델은 모바일/엣지를 위해 설계되었다. 작업에 ResNet50 대신 MobileNetV3가 충분할 수 있다.
 
@@ -517,11 +517,11 @@ ch25 본문의 대부분은 2D 이미지를 다룬다. 하지만 공학 분야�
 | Raspberry Pi | TensorFlow Lite, ONNX Runtime |
 | NVIDIA Jetson Nano/Orin | TensorRT, PyTorch (CUDA) |
 | Google Coral (TPU) | TensorFlow Lite |
-| Intel Neural Compute Stick | OpenVINO |
+| Intel CPU/내장 GPU/NPU | OpenVINO |
 | Android/iOS | TFLite, Core ML, ONNX Runtime Mobile |
 | 임베디드 ARM | TFLite Micro, CMSIS-NN |
 
-**ONNX: 프레임워크 간 호환성의 다리.** ONNX(Open Neural Network Exchange)는 다양한 ML 프레임워크 간의 모델 교환 형식이다. PyTorch에서 학습한 모델을 ONNX로 변환하면, TensorRT, OpenVINO, Core ML 등 다양한 추론 엔진에서 사용 가능하다. 학술 코드(PyTorch)와 산업 배포(다양한 엔진) 사이의 표준 다리다.
+**ONNX: 프레임워크 간 호환성의 다리.** ONNX(Open Neural Network Exchange)는 다양한 ML 프레임워크 간의 모델 교환 형식이다. PyTorch에서 학습한 모델을 ONNX로 변환하면, ONNX Runtime, TensorRT, OpenVINO 등 다양한 추론 엔진에서 사용 가능하다. 학술 코드(PyTorch)와 산업 배포(다양한 엔진) 사이의 표준 다리다.
 
 ```python
 # PyTorch 모델을 ONNX로 변환
@@ -533,7 +533,7 @@ torch.onnx.export(model, dummy_input, "model.onnx",
 
 **박사 연구에서의 가치.** 박사 연구가 정확도만 높여도 충분하다고 생각할 수 있다. 하지만 모델이 실제 디바이스에서 작동할 수 있다면 그 영향력이 크게 증가한다. 논문에 다음을 포함하면 차별화된다. 첫째, **모델 크기**(MB), **파라미터 수**(M), **FLOPs**(G). 둘째, **추론 시간** (CPU와 GPU 모두). 셋째, **엣지 디바이스 성능**(예: Jetson Nano에서 30 FPS 가능). 이런 정보는 연구가 실용 가능함을 보여준다.
 
-**현실적 추천.** 모델 압축에 처음이라면 다음 순서로 한다. 첫째, **사전학습된 경량 모델로 시작**: MobileNetV3, EfficientNet-B0. 처음부터 작은 모델이면 압축이 덜 필요. 둘째, **양자화 시도**: torch.quantization으로 INT8 양자화. 정확도 손실이 1% 이내라면 채택. 셋째, **ONNX 변환과 추론 시간 측정**: 타겟 디바이스(또는 비슷한 환경)에서. 넷째, **필요시 지식 증류**: 양자화로 충분하지 않으면 더 작은 모델을 학생으로 학습.
+**현실적 추천.** 모델 압축이 처음이라면 다음 순서로 한다. 첫째, **사전학습된 경량 모델로 시작**: MobileNetV3, EfficientNet-B0. 처음부터 작은 모델이면 압축이 덜 필요. 둘째, **양자화 시도**: `torchao`로 INT8 양자화. 정확도 손실이 1% 이내라면 채택. 셋째, **ONNX 변환과 추론 시간 측정**: 타겟 디바이스(또는 비슷한 환경)에서. 넷째, **필요시 지식 증류**: 양자화로 충분하지 않으면 더 작은 모델을 학생으로 학습.
 
 ---
 
@@ -549,7 +549,7 @@ torch.onnx.export(model, dummy_input, "model.onnx",
 
 둘째, **밀도 기반(Density-Based)**: 정상 데이터의 분포를 학습. Variational Autoencoder, Normalizing Flow, PixelCNN. 새 데이터가 학습 분포에서 얼마나 멀리 있는지 계산하여 이상 점수 산출.
 
-셋째, **메모리 기반(Memory-Based)**: 정상 데이터의 표현을 메모리에 저장. 새 데이터가 가장 가까운 정상 데이터와 얼마나 다른지 계산. PaDiM, PatchCore가 대표적. 사전학습된 CNN의 중간 특징을 사용하므로 학습이 거의 필요 없다.
+셋째, **메모리 기반(Memory-Based)**: 정상 데이터의 표현을 메모리에 저장. 새 데이터가 가장 가까운 정상 데이터와 얼마나 다른지 계산. SPADE, PatchCore가 대표적. 사전학습된 CNN의 중간 특징을 사용하므로 학습이 거의 필요 없다.
 
 넷째, **자기지도 학습(Self-Supervised)**: 정상 데이터에 인공적인 변형을 가해 "이상"을 만들고, 모델에게 정상과 이상을 구분하도록 학습. CutPaste, DRAEM 등.
 
@@ -557,7 +557,7 @@ torch.onnx.export(model, dummy_input, "model.onnx",
 
 **평가 지표.** 이상 탐지의 표준 평가 지표는 다음과 같다. **AUROC**(Area Under ROC Curve): 이상 점수 임계값을 변경하면서 TPR과 FPR을 측정. 1.0이 완벽, 0.5가 무작위. **AUPR**(Area Under PR Curve): 클래스 불균형이 심할 때 더 신뢰할 수 있다. **Pixel-AUROC**: 픽셀 단위 세그멘테이션 평가(이상 영역 정확도).
 
-**공학 분야의 실전 추천.** 첫째, **PatchCore부터 시작**한다. 사전학습된 ResNet50의 중간 특징만으로 SOTA 가까운 성능을 낸다. 학습이 빠르고 구현이 단순. 둘째, **데이터에 라벨이 없다면 자기지도 학습**(CutPaste, DRAEM)을 시도. 정상 데이터만으로 작동. 셋째, **데이터에 일부 이상 라벨이 있다면 PaDiM**을 검토. 약지도 학습으로 더 정확. 넷째, **벤치마크 결과를 무조건 믿지 말라**. MVTec AD에서 99% AUROC인 모델이 데이터에서는 70%일 수 있다. 항상 데이터에서 평가.
+**공학 분야의 실전 추천.** 첫째, **PatchCore부터 시작**한다. 사전학습된 ResNet50의 중간 특징만으로 SOTA 가까운 성능을 낸다. 학습이 빠르고 구현이 단순. 둘째, **데이터에 라벨이 없다면 자기지도 학습**(CutPaste, DRAEM)을 시도. 정상 데이터만으로 작동. 셋째, **데이터에 일부 이상 라벨이 있다면 DevNet, DRA**를 검토. 약지도 학습으로 더 정확. 넷째, **벤치마크 결과를 무조건 믿지 말라**. MVTec AD에서 99% AUROC인 모델이 본인 데이터에서는 70%일 수 있다. 항상 본인 데이터에서 평가.
 
 **이상 탐지의 함정.** 첫째, **정상 데이터의 다양성 부족**. 학습 시 본 정상의 일부만 있으면 그 외의 정상도 이상으로 잘못 분류한다. 가능한 많은 정상 변형을 데이터에 포함. 둘째, **이상의 정의 모호함**. "어디까지가 정상이고 어디부터가 이상인가"의 경계가 불분명. 라벨링 가이드라인이 필수. 셋째, **현장 배포 시 false positive**. 학술 환경에서 99% 정확도 모델이 현장에서 매일 100건의 false positive를 만들 수 있다. 운영자가 모든 알람을 확인할 수 없게 되어 시스템이 무용지물이 된다. False positive율을 충분히 낮춰야 한다.
 
@@ -565,11 +565,11 @@ torch.onnx.export(model, dummy_input, "model.onnx",
 
 ## 이미지 획득 품질: 모델 이전의 결정적 단계
 
-공학 CV 연구자의 가장 큰 맹점은 "**이미지는 이미 주어진 것**"이라는 가정이다. 데이터셋을 다운로드하고 모델을 학습하는 연구실 워크플로에서는 이 가정이 통한다. 하지만 연구가 현장이나 실제 측정 환경으로 확장되면, 이미지를 **어떻게 획득하는가**가 모델 성능을 결정한다. 좋은 모델로도 나쁜 이미지는 구할 수 없다. 나쁜 이미지에서 시작하면 연구는 처음부터 한계를 가진다.
+공학 CV 연구자의 가장 큰 맹점은 "**이미지는 이미 주어진 것**"이라는 가정이다. 데이터셋을 다운로드하고 모델을 학습하는 연구실 워크플로에서는 이 가정이 통한다. 하지만 연구가 현장이나 실제 측정 환경으로 확장되면, 이미지를 **어떻게 획득하는가**가 모델 성능을 결정한다. 좋은 모델로도 나쁜 이미지는 되살릴 수 없다. 나쁜 이미지에서 시작하면 연구는 처음부터 한계를 가진다.
 
 <div class="highlight-box highlight-important">
 
-**"Garbage in, garbage out"은 공학 CV에도 정확히 적용된다.** ImageNet에서 98% 정확도인 모델을 현장 카메라 영상에 적용하면 60%로 떨어질 수 있다. 원인의 상당 부분은 모델이 아니라 이미지 품질이다. 조명 변화, 흐림, 각도, 해상도, 색 왜곡. 이것들을 이해하지 못하고 모델만 튜닝하면 시간을 낭비한다.
+**"Garbage in, garbage out"은 공학 CV에도 정확히 적용된다.** 벤치마크에서 98% 정확도인 모델을 현장 카메라 영상에 적용하면 60%로 떨어질 수 있다. 원인의 상당 부분은 모델이 아니라 이미지 품질이다. 조명 변화, 흐림, 각도, 해상도, 색 왜곡. 이것들을 이해하지 못하고 모델만 튜닝하면 시간을 낭비한다.
 
 </div>
 
@@ -591,7 +591,7 @@ torch.onnx.export(model, dummy_input, "model.onnx",
 
 **조명 설계: 흔히 가장 큰 문제.**
 
-공학 CV 연구가 실패하는 가장 흔한 원인은 조명이다. 학생들은 "카메라만 있으면 된다"고 생각하고 실내 형광등 아래에서 촬영하지만, 실제로는 조명 조건이 이미지 품질의 50% 이상을 결정한다.
+공학 CV 연구가 실패하는 가장 흔한 원인은 조명이다. 학생들은 "카메라만 있으면 된다"고 생각하고 실내 형광등 아래에서 촬영하지만, 실제로는 조명 조건이 이미지 품질을 크게 좌우한다.
 
 - **방향성 조명 vs 확산 조명**: 방향성 조명은 표면 텍스처와 결함을 두드러지게 한다(그림자로). 확산 조명은 균일한 영상을 만든다. 목적에 따라 선택한다. 결함이나 균열 탐지는 방향성 조명, 색상이나 형상 측정은 확산 조명.
 
@@ -613,7 +613,10 @@ torch.onnx.export(model, dummy_input, "model.onnx",
 
 ```python
 import cv2
+import glob
 import numpy as np
+
+calibration_images = glob.glob("calib/*.jpg")  # 보드 촬영 이미지
 
 # 체스보드 패턴 검출
 objp = np.zeros((7*9, 3), np.float32)
@@ -635,7 +638,7 @@ ret, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(
 )
 ```
 
-이 한번의 캘리브레이션으로 얻은 `mtx`(내부 행렬)와 `dist`(왜곡 계수)를 모든 이미지에 적용하여 왜곡을 제거한다. 5분의 캘리브레이션이 측정 정확도를 10배 이상 개선할 수 있다.
+이 한번의 캘리브레이션으로 얻은 `mtx`(내부 행렬)와 `dist`(왜곡 계수)를 모든 이미지에 적용하여 왜곡을 제거한다. 5분의 캘리브레이션이 측정 정확도를 크게 개선할 수 있다.
 
 **촬영 환경의 기록과 재현성.**
 
@@ -694,11 +697,11 @@ ret, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(
 
 ## Vision Foundation Models 활용: SAM, DINO, CLIP을 연구에 쓰는 법
 
-2023년 이후 컴퓨터 비전 연구의 풍경이 근본적으로 바뀌었다. Meta의 SAM (Segment Anything Model), DINO, OpenAI의 CLIP 같은 **Vision Foundation Models**가 등장하면서, "모델을 처음부터 학습"한다는 전통 접근이 점점 낡아지고 있다. 이 모델들은 수십억 개의 이미지로 사전학습되어, 한 번도 본 적 없는 도메인에서도 놀라운 성능을 보인다. 공학 박사 학생이 이 도구들을 모르면 2020년 스타일의 연구를 하게 된다. 이 섹션은 주요 Foundation Models를 공학 연구에 실제로 활용하는 방법을 다룬다.
+2023년 이후 컴퓨터 비전 연구의 풍경이 근본적으로 바뀌었다. Meta의 SAM (Segment Anything Model), DINO, OpenAI의 CLIP 같은 **Vision Foundation Models**가 등장하면서, "모델을 처음부터 학습"한다는 전통 접근이 점점 낡아지고 있다. 이 모델들은 천만 장에서 수억 장에 이르는 이미지로 사전학습되어, 한 번도 본 적 없는 도메인에서도 놀라운 성능을 보인다. 공학 박사 학생이 이 도구들을 모르면 2020년 스타일의 연구를 하게 된다. 이 섹션은 주요 Foundation Models를 공학 연구에 실제로 활용하는 방법을 다룬다.
 
 <div class="highlight-box highlight-important">
 
-**"처음부터 학습"의 종말.** 5년 전이라면 균열 탐지 모델을 ResNet을 처음부터(또는 ImageNet pretrained에서) 학습시켰을 것이다. 2026년에는 다르다. SAM으로 segmentation을 거의 무료로 얻고, CLIP으로 제로샷 분류를 하고, DINOv2의 feature를 few-shot classifier에 사용한다. 이것이 이제 표준이다. "데이터가 부족해서 못 한다"는 변명이 더 이상 통하지 않는다.
+**"처음부터 학습"의 종말.** 5년 전이라면 균열 탐지 모델로 ResNet을 처음부터(또는 ImageNet pretrained에서) 학습시켰을 것이다. 2026년에는 다르다. SAM으로 segmentation을 거의 무료로 얻고, CLIP으로 제로샷 분류를 하고, DINOv2의 feature를 few-shot classifier에 사용한다. 이것이 이제 표준이다. "데이터가 부족해서 못 한다"는 변명이 더 이상 통하지 않는다.
 
 </div>
 
@@ -708,7 +711,7 @@ ret, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(
 Meta가 발표한 "segmentation의 GPT"다. 어떤 이미지에서도 객체를 분할할 수 있는 범용 모델. 11억 개의 마스크로 학습되었다.
 
 **주요 특징**:
-- **프롬프트 기반**: 점, 박스, 텍스트를 프롬프트로 받아 그에 해당하는 객체를 분할
+- **프롬프트 기반**: 점, 박스, 마스크를 프롬프트로 받아 그에 해당하는 객체를 분할
 - **제로샷**: 학습 데이터에 없던 도메인에서도 작동
 - **인터랙티브**: 사용자가 클릭한 위치의 객체를 즉시 분할
 
@@ -763,6 +766,7 @@ SAM 2 (2024 버전)는 비디오 분할도 지원한다.
 **DINOv2 사용 예시**:
 ```python
 import torch
+from PIL import Image
 from transformers import AutoImageProcessor, AutoModel
 
 processor = AutoImageProcessor.from_pretrained("facebook/dinov2-base")
@@ -796,6 +800,7 @@ with torch.no_grad():
 ```python
 import clip
 import torch
+from PIL import Image
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model, preprocess = clip.load("ViT-B/32", device=device)
@@ -814,7 +819,7 @@ with torch.no_grad():
     text_features = model.encode_text(text)
 
     # 유사도 계산
-    similarities = (image_features @ text_features.T).softmax(dim=-1)
+    similarities = (100.0 * torch.cosine_similarity(image_features[:, None], text_features[None], dim=-1)).softmax(dim=-1)
 ```
 
 학습 데이터 0장으로 분류가 된다.
@@ -836,9 +841,9 @@ with torch.no_grad():
 가장 일반적인 패턴. Foundation Model을 고정하고, 그 feature 위에 작은 classifier를 올린다.
 
 ```python
-# DINOv2로 feature 추출
-features_train = [model(img) for img in train_images]
-features_test = [model(img) for img in test_images]
+# 위 DINOv2 예시의 processor와 model로 feature 추출
+features_train = [model(**processor(images=img, return_tensors="pt")).last_hidden_state[0, 0].detach().numpy() for img in train_images]
+features_test = [model(**processor(images=img, return_tensors="pt")).last_hidden_state[0, 0].detach().numpy() for img in test_images]
 
 # 단순 classifier (Logistic Regression, SVM 등)
 from sklearn.linear_model import LogisticRegression
@@ -848,6 +853,7 @@ accuracy = clf.score(features_test, labels_test)
 ```
 
 **이점**: 수천 장의 학습 데이터가 수십 장으로 줄어든다. 학습 시간이 짧다.
+
 **한계**: Foundation Model이 도메인을 잘 이해해야 함.
 
 **패턴 2: SAM으로 자동 라벨링.**
@@ -867,31 +873,40 @@ accuracy = clf.score(features_test, labels_test)
 수집한 수천 장의 이미지 중 어느 것이 정말 유용한가? CLIP으로 자동 필터링.
 
 ```python
+# 위 CLIP 예시의 model, device를 그대로 사용
 # "useful" vs "not useful" 기준 텍스트
 useful_text = clip.tokenize([
     "a clear photo of structural damage",
     "a photo of a bridge surface"
-])
+]).to(device)
 not_useful_text = clip.tokenize([
     "a blurry photo",
     "a photo with no visible features"
-])
+]).to(device)
 
 # 각 이미지의 "유용성 점수" 계산
-for image in dataset:
-    image_feat = model.encode_image(image)
-    useful_score = (image_feat @ useful_text.T).mean()
-    not_useful_score = (image_feat @ not_useful_text.T).mean()
-    is_useful = useful_score > not_useful_score
+# dataset: preprocess를 거친 [1, 3, 224, 224] 텐서들
+with torch.no_grad():
+    useful_feat = model.encode_text(useful_text)
+    not_useful_feat = model.encode_text(not_useful_text)
+    for image in dataset:
+        image_feat = model.encode_image(image.to(device))
+        useful_score = torch.cosine_similarity(image_feat, useful_feat).mean()
+        not_useful_score = torch.cosine_similarity(image_feat, not_useful_feat).mean()
+        is_useful = useful_score > not_useful_score
 ```
 
-이것이 수동 큐레이션의 시간을 1/10로 줄인다.
+이것이 수동 큐레이션의 시간을 크게 줄인다.
 
 **패턴 4: Foundation Model + Fine-tuning.**
-Foundation Model을 초기화로 사용하고 데이터로 미세조정. 처음부터 학습하는 것보다 훨씬 빠르고 정확.
+Foundation Model을 초기값으로 사용하고 본인 데이터로 미세조정. 처음부터 학습하는 것보다 훨씬 빠르고 정확.
 
 ```python
+import torch.nn as nn
+from transformers import AutoModel
+
 model = AutoModel.from_pretrained("facebook/dinov2-base")
+num_classes = 4  # 본인 데이터의 클래스 수
 
 # 분류 헤드 추가
 classifier = nn.Sequential(
@@ -963,7 +978,7 @@ SAM은 "대략" 분할하지만 픽셀 단위의 정확도가 필요한 응용(�
 SAM, DINOv2 같은 모델은 추론에 상당한 계산 자원이 필요하다. 엣지 디바이스나 실시간 응용에는 경량화 버전(Mobile SAM 등) 사용.
 
 **한계 5: 모델 크기와 저장.**
-SAM-ViT-H는 2.4GB. DINOv2-large는 수백 MB. 저장소와 대역폭을 고려.
+SAM-ViT-H는 2.4GB. DINOv2-large는 약 1.2GB. 저장소와 대역폭을 고려.
 
 **한계 6: 논문 평가의 어려움.**
 "우리는 SAM을 사용했다"는 기여가 아니다. Foundation Model 위에서 무엇을 새롭게 했는지가 중요.
@@ -1001,12 +1016,18 @@ SAM이나 CLIP을 사용한 논문을 쓸 때, 평가자가 높이 평가할 프
 
 체계적 학습 경로.
 
-**1주차**: SAM 튜토리얼 (공식 GitHub). 도메인 이미지 5장에 시도.
+**1주차**: SAM 튜토리얼 (공식 GitHub). 본인 도메인 이미지 5장에 시도.
+
 **2주차**: CLIP으로 제로샷 분류. 분류 문제에 적용.
+
 **3주차**: DINOv2 feature로 few-shot classifier 학습. Logistic Regression으로 시작.
+
 **4주차**: SAM으로 데이터 라벨링 파이프라인 구축. 실제로 본인 데이터 라벨링에 사용.
+
 **5-6주차**: Grounding DINO, BLIP, LLaVA 등 추가 도구 탐색.
+
 **7-8주차**: Fine-tuning 실험 (LoRA 또는 full FT).
+
 **9주차 이후**: 박사 주제와 연결. 논문 계획 수립.
 
 이 2-3개월의 투자가 CV 연구의 가능성을 크게 넓힌다.
@@ -1018,7 +1039,7 @@ SAM이나 CLIP을 사용한 논문을 쓸 때, 평가자가 높이 평가할 프
 - **CLIP 공식 코드**: github.com/openai/CLIP
 - **Hugging Face Transformers**: 대부분의 Foundation Models를 쉽게 사용
 - **"Awesome Foundation Models" GitHub 리스트**: 최신 모델 추적
-- **Papers with Code**: 각 모델의 최신 논문과 벤치마크
+- **Hugging Face Papers (huggingface.co/papers)**: 각 모델의 최신 논문과 코드
 
 > 2026년 기준, Vision Foundation Models를 모르고 CV 연구를 하는 것은 GPS 없이 산행하는 것과 같다. 이 도구들이 연구 가능성을 크게 넓히고, 데이터 부족이라는 벽을 상당히 낮춘다. CV 분야 박사라면 2-3개월을 투자해서 SAM, DINO, CLIP을 깊이 익히는 것을 강력히 권한다. 이 투자가 나머지 박사 과정의 생산성을 결정한다.
 
@@ -1224,7 +1245,7 @@ CAD 모델에서 완벽한 부품과 결함 부품의 이미지를 생성. 결�
 
 얼굴 인식, 보행자 탐지, 행동 분석이 사생활 침해로 이어질 수 있다. 공공 장소의 CCTV, 직원 모니터링.
 
-대응: 박사 연구의 응용을 명확히 제한. 얼굴을 블러 처리. IRB (연구윤리위원회) 승인. ch29(연구 윤리)와 연결.
+대응: 박사 연구의 응용을 명확히 제한. 얼굴을 블러 처리. IRB (기관생명윤리위원회) 승인. ch29(연구 윤리)와 연결.
 
 **이슈 2: 편향과 공정성**
 
@@ -1268,7 +1289,7 @@ CV 박사 논문에 "Ethical Considerations" 섹션을 포함.
 
 ## CV 모델의 해석 가능성: 엔지니어가 블랙박스를 신뢰하게 만드는 법
 
-공학 CV의 가장 큰 장벽은 정확도가 아니다. **신뢰**다. 98% 정확도의 결함 탐지 모델이 있어도, 현장 엔지니어가 "왜 이 부분을 결함이라고 판단했는지" 이해할 수 없으면 실전 배포가 불가능하다. 교량 점검, 의료 영상, 자율주행 같은 안전 필수 응용에서는 "모델이 맞췄다"가 아니라 "왜 맞췄는지"가 더 중요하다. 박사 CV 연구자가 "모델을 만드는 사람"을 넘어 "엔지니어에게 쓰이는 사람"이 되려면 해석 가능성(interpretability, XAI)을 반드시 다뤄야 한다. 이 섹션은 CV 특화 해석 기법과 공학 응용의 실전 전략이다.
+공학 CV의 가장 큰 장벽은 정확도가 아니다. **신뢰**다. 98% 정확도의 결함 탐지 모델이 있어도, 현장 엔지니어가 "왜 이 부분을 결함이라고 판단했는지" 이해할 수 없으면 실전 배포가 불가능하다. 교량 점검, 의료 영상, 자율주행 같은 안전 필수 응용에서는 "모델이 맞췄다"가 아니라 "왜 맞췄는지"가 더 중요하다. 박사 CV 연구자가 "모델을 만드는 사람"을 넘어 "엔지니어가 실제로 쓰는 모델을 만드는 사람"이 되려면 해석 가능성(interpretability, XAI)을 반드시 다뤄야 한다. 이 섹션은 CV 특화 해석 기법과 공학 응용의 실전 전략이다.
 
 <div class="highlight-box highlight-important">
 
@@ -1291,6 +1312,7 @@ CV 모델의 해석 기법은 크게 네 가지로 나뉜다. 각각이 다른 �
 - **Attention Rollout**: Transformer 기반 모델(ViT)의 attention 가시화.
 
 **장점**: 구현 간단, 시각적 직관성 높음.
+
 **단점**: 대략적. "어느 부분"은 보여주지만 "왜"는 설명하지 못함.
 
 **카테고리 2: 반사실적 설명 (Counterfactual Explanations)**.
@@ -1302,19 +1324,21 @@ CV 모델의 해석 기법은 크게 네 가지로 나뉜다. 각각이 다른 �
 - **Perturbation methods**: 작은 변형을 적용하여 민감도 측정.
 
 **장점**: 인과적 해석, 엔지니어에게 직관적.
+
 **단점**: 계산 비용 크고 구현 복잡.
 
 **카테고리 3: 개념 기반 해석 (Concept-Based)**.
 "모델이 사용한 고수준 개념은 무엇인가?" 픽셀 수준이 아닌 의미 수준.
 
 **주요 기법**:
-- **TCAV (Testing with Concept Activation Vectors)**: 정의한 개념이 모델의 결정에 얼마나 기여하는지 측정.
+- **TCAV (Testing with Concept Activation Vectors)**: 사용자가 정의한 개념이 모델의 결정에 얼마나 기여하는지 측정.
 - **Concept Bottleneck Models**: 모델 구조 자체에 개념을 내장.
 - **Network Dissection**: 뉴런이 어떤 개념에 반응하는지 분석.
 
 **예시**: 균열 탐지 모델에서 "수직 선", "폭 0.5mm", "분기 패턴" 같은 개념이 결정에 얼마나 기여했는지.
 
 **장점**: 엔지니어의 도메인 지식과 직접 연결.
+
 **단점**: 개념 정의가 어렵고 주관적.
 
 **카테고리 4: 사례 기반 (Example-Based)**.
@@ -1326,6 +1350,7 @@ CV 모델의 해석 기법은 크게 네 가지로 나뉜다. 각각이 다른 �
 - **Influence Functions**: 어떤 학습 데이터가 이 예측에 가장 영향을 미쳤는가.
 
 **장점**: 엔지니어가 비교로 이해하기 쉬움.
+
 **단점**: 학습 데이터 전체에 대한 접근 필요.
 
 **공학 응용별 적합한 해석 기법.**
@@ -1344,7 +1369,7 @@ CV 모델의 해석 기법은 크게 네 가지로 나뉜다. 각각이 다른 �
 - 반사실적 설명: "이 영상이 어떻게 다르면 정상일까"
 - 개념 기반: 의학적 개념(경계의 선명도, 모양 등)과 결합
 
-의사가 모델의 판단을 검증하고 진단과 비교할 수 있게.
+의사가 모델의 판단을 검증하고 본인의 진단과 비교할 수 있게.
 
 **자율주행**:
 - 주의 지도: 도로, 차량, 보행자 탐지 확인
@@ -1476,7 +1501,7 @@ CV 박사 논문에 해석 가능성 섹션을 포함시키는 전략.
 
 **기법 예시**:
 - **CLIP 기반 설명**: 이미지의 특징을 자연어로 설명
-- **Vision-Language Models**: GPT-4V, Claude 3 등으로 이미지 해석 생성
+- **Vision-Language Models**: GPT, Claude, Gemini 등으로 이미지 해석 생성
 - **Textual Grounding**: "빨간 차"라는 텍스트가 이미지의 어느 부분과 일치하는지
 
 **공학 응용의 예**: "이 교량의 이 부분에 수직 균열이 있고, 폭은 약 0.5mm로 추정됩니다. 이것은 콘크리트의 인장 응력에 의한 전형적인 패턴입니다."
@@ -1487,7 +1512,7 @@ CV 박사 논문에 해석 가능성 섹션을 포함시키는 전략.
 
 해석 가능성은 단지 기술적 문제가 아니라 윤리적 문제다.
 
-1. **설명 권리**: EU의 GDPR은 "자동 의사결정에 대한 설명 권리"를 명시. AI 시스템이 개인에 영향을 미치면 설명 의무.
+1. **설명 권리**: EU의 GDPR은 자동화된 의사결정의 대상이 된 개인에게 그 논리에 대한 의미 있는 정보를 요구할 권리를 준다.
 2. **책임의 귀속**: 모델이 오류를 일으키면 누가 책임지는가. 해석 가능성이 책임 귀속을 가능하게 함.
 3. **신뢰의 캘리브레이션**: 사용자가 모델을 "너무 신뢰" 또는 "전혀 불신"하지 않게. 해석이 정확한 신뢰 수준을 만든다.
 4. **편향의 감지**: 해석을 통해 모델의 편향(인종, 성별 등)이 드러날 수 있다.
@@ -1518,6 +1543,8 @@ ch29의 연구 윤리와 연결된다. CV 박사 연구자가 해석 가능성�
 5. **해석 전용 실험 설계**: 다음 논문에 해석을 주 기여로 설계
 
 > 해석 가능성은 CV 연구의 "부가 기능"이 아니라 "응용의 본질"이다. 박사 논문이 학술 벤치마크를 넘어 실제 공학 현장에 영향을 주려면 해석 가능성을 처음부터 고려한 설계가 필요하다. 엔지니어가 모델을 "신뢰"할 수 있어야 쓴다. 그 신뢰는 해석에서 온다. 박사 과정의 해석 연구는 학술적 기여뿐 아니라 연구가 세상에 실제 영향을 주는 다리다. 이 다리를 놓는 것이 공학 CV 박사의 차별화된 역량이다.
+
+---
 
 ## CV의 도메인 적응: Sim2Real과 장비 간 전이
 
@@ -1654,18 +1681,24 @@ Source로 pretrained 모델을 Target 데이터로 미세조정.
 **언제**: Target 라벨이 있을 때 (Supervised DA).
 
 **장점**: 가장 간단, 종종 효과적.
+
 **단점**: Target 라벨 필수.
 
 **코드**:
 ```python
+import torch.nn as nn
+from torch.optim import Adam
+
 # Pretrained on source
-model = load_pretrained()
+model = load_pretrained()  # 본인의 source 모델을 불러오는 함수
+criterion = nn.CrossEntropyLoss()
 
 # Fine-tune on target
 optimizer = Adam(model.parameters(), lr=1e-4)  # 낮은 학습률
 for epoch in range(50):
     for x, y in target_loader:
         loss = criterion(model(x), y)
+        optimizer.zero_grad()
         loss.backward()
         optimizer.step()
 ```
@@ -1684,6 +1717,7 @@ Input → Feature extractor → Classifier (source task)
 Gradient reversal: discriminator를 속이도록 feature extractor가 학습.
 
 **장점**: UDA의 고전적 방법.
+
 **단점**: 적대적 훈련의 불안정성.
 
 **접근 3: Pseudo-Labeling**.
@@ -1697,10 +1731,11 @@ Source로 훈련된 모델이 target에 "가짜 라벨"을 붙이고, 그것으�
 5. 반복
 
 **장점**: 간단, 직관적.
+
 **단점**: 오류 누적 가능.
 
 **접근 4: Self-Training**.
-Pseudo-labeling의 확장. 모델이 예측에 점진적 신뢰.
+Pseudo-labeling의 확장. 모델이 자기 예측을 점진적으로 신뢰.
 
 **기법**:
 - **FixMatch**: 약한 augmentation의 예측을 강한 augmentation의 라벨로
@@ -1715,6 +1750,7 @@ Source와 target의 feature 분포를 통계적으로 정렬.
 - **Wasserstein**: 분포 간 최적 수송
 
 **장점**: 이론적 기반.
+
 **단점**: 구현 복잡.
 
 **접근 6: Image Translation**.
@@ -1723,9 +1759,10 @@ GAN으로 source 이미지를 target 스타일로 변환.
 **기법**:
 - **CycleGAN**: 양방향 변환
 - **pix2pix**: 페어 데이터
-- **StyleGAN**: 스타일 변환
+- **MUNIT**: 비페어 데이터로 다양한 스타일 변환
 
 **장점**: 시각적 결과 확인 가능.
+
 **단점**: 훈련 비용, artifacts.
 
 **접근 7: Test-Time Adaptation (TTA)**.
@@ -1736,7 +1773,8 @@ GAN으로 source 이미지를 target 스타일로 변환.
 - **Entropy minimization**
 - **Online learning**
 
-**장점**: 빠름, 테스트 데이터 필요 없음.
+**장점**: 빠름, 테스트 데이터의 라벨 필요 없음.
+
 **단점**: 각 배치마다 적응 필요.
 
 **상황에 맞는 접근 선택**.
@@ -1777,6 +1815,7 @@ GAN으로 source 이미지를 target 스타일로 변환.
 - 카메라 파라미터 무작위
 
 **이점**: 실제 데이터 없이 가능.
+
 **단점**: 훈련 데이터 양 증가.
 
 **OpenAI의 예시**: 로봇 손 제어. 수백만 시뮬레이션 변형. 실제 로봇에서도 작동.
@@ -1791,6 +1830,7 @@ GAN으로 source 이미지를 target 스타일로 변환.
 - NVIDIA Omniverse
 
 **이점**: 시각적 격차 감소.
+
 **단점**: 여전히 완벽하지 않음.
 
 **기법 3: Domain Invariant Features**.
@@ -1835,12 +1875,12 @@ DA 연구의 흔한 실수: 베이스라인이 너무 약함.
 **약한 베이스라인**:
 - "Source로 훈련, target에 그대로 적용" → 성능 50%
 - DA 방법 → 성능 70%
-- "20% 개선!" 주장
+- "20%p 개선!" 주장
 
 **강한 베이스라인**:
 - Source로 훈련 + 강한 데이터 증강 → 72%
-- DA 방법 → 73%
-- 실제 개선 1% → 주장이 약함
+- 같은 증강 + DA 방법 → 73%
+- 실제 개선 1%p → 주장이 약함
 
 **원칙**: 강한 베이스라인을 사용. 단순한 접근 (fine-tuning, augmentation)을 먼저 시도.
 
@@ -1864,7 +1904,7 @@ Source 데이터에서도 여전히 잘 되는가? DA가 source를 "잊지" 않�
 DA의 주 목표. Baseline 대비 개선.
 
 **측정 3: 일반화**.
-도메인 외에도 테스트? Cross-domain generalization.
+학습에 쓴 도메인 밖에서도 잘 되는가? Cross-domain generalization.
 
 **측정 4: 시간과 자원**.
 DA에 드는 추가 계산 비용.
@@ -1873,7 +1913,7 @@ DA에 드는 추가 계산 비용.
 여러 시드의 분산. 작을수록 좋음.
 
 **포함할 것**:
-- Source → Source (상한)
+- Source → Source (source 도메인에서의 기준)
 - Source → Target (하한, DA 없음)
 - Source + DA → Target (방법)
 - Target → Target (라벨이 있을 때의 상한)
@@ -1950,7 +1990,7 @@ DA의 이론적 한계. Ben-David et al. (2010).
 DA가 작동 안 하는 경우.
 
 **한계 1: 의미적 격차**.
-Source의 클래스가 target에 없음. DA로 해결 불가. Zero-shot learning 필요.
+Target의 클래스가 source에 없음. DA로 해결 불가. Zero-shot learning 필요.
 
 **한계 2: 극단적 시각 차이**.
 실내 → 외계 환경. 너무 다름. DA로 충분한 해결 어려움.
@@ -1990,10 +2030,10 @@ Target의 가짜 라벨이 부정확. Pseudo-labeling의 실패.
 **DA 라이브러리와 도구**.
 
 **구현 도구**:
-- **Adaptive DL (AdaptDL)**: PyTorch 기반
-- **Transfer Learning Library (TLL)**: Jindong Wang, 다양한 방법
-- **Torch DA**: 기본 DA 방법들
-- **BBC (Broadly Better Classification)**: 평가 프레임워크
+- **ADAPT**: Python 기반, scikit-learn 방식의 API
+- **Transfer Learning Library (TLL)**: 칭화대 THUML, 다양한 방법
+- **PyTorch Adapt**: 기본 DA 방법들
+- **DomainBed**: 도메인 일반화 평가 프레임워크
 
 **벤치마크**:
 - **Office-31**: 3 도메인의 이미지 분류
@@ -2023,12 +2063,11 @@ DA를 박사 논문에 포함.
 CV DA를 시작한다면.
 
 1. **도메인 격차 분석**: 훈련과 테스트 환경의 차이 문서화
-2. **간단한 테스트**: 훈련된 모델을 target에 적용. 성능 측정.
-3. **약한 baseline**: 단순 fine-tuning (target에 라벨 있다면)
-4. **강한 baseline**: 강한 augmentation으로 훈련
-5. **DA 방법 시도**: DANN 또는 pseudo-labeling
-6. **결과 비교**: 모든 방법의 table
-7. **지도교수와 상의**: 박사 연구로의 적합성
+2. **약한 baseline**: 훈련된 모델을 적응 없이 target에 적용. 성능 측정.
+3. **강한 baseline**: 강한 augmentation으로 훈련. Target에 라벨이 있다면 단순 fine-tuning도
+4. **DA 방법 시도**: DANN 또는 pseudo-labeling
+5. **결과 비교**: 모든 방법의 table
+6. **지도교수와 상의**: 박사 연구로의 적합성
 
 **체크리스트: CV DA**.
 
@@ -2071,7 +2110,7 @@ CV DA를 시작한다면.
 
 ## CV의 Vision-Language Models: 2024+ 멀티모달 AI의 박사
 
-2022-2024년 CV는 **Vision-Language Models (VLM)**로 재편됐다. CLIP, GPT-4V, Claude Vision, Gemini Vision. 텍스트·이미지의 통합이 **CV 연구의 새 표준**. 순수 CV가 점점 좁아지고 멀티모달이 주류. 이 섹션은 박사가 VLM 시대의 CV 연구를 수행하는 실전을 다룬다. ch25의 다른 섹션(CV 기초·engineering·도메인 적응)이 **전통 CV**였다면, 이 섹션은 **멀티모달 CV**다.
+2022-2024년 CV는 **Vision-Language Models (VLM)**로 재편됐다. CLIP, GPT-4V, Claude Vision, Gemini Vision. 텍스트·이미지의 통합이 **CV 연구의 새 표준**. 순수 CV가 점점 좁아지고 멀티모달이 주류. 이 섹션은 박사가 VLM 시대의 CV 연구를 수행하는 실전을 다룬다. 이 장의 다른 섹션(CV 기초·engineering·도메인 적응)이 **전통 CV**였다면, 이 섹션은 **멀티모달 CV**다.
 
 **VLM의 5가지 진화 단계.**
 
@@ -2153,7 +2192,7 @@ CV DA를 시작한다면.
 - Zero-shot classification.
 
 **영향**:
-- 이후 모든 VLM의 기초.
+- 이후 많은 VLM의 기초.
 - Foundation model의 CV 진입.
 - Open-vocabulary 가능.
 
@@ -2250,7 +2289,7 @@ CV DA를 시작한다면.
 
 **한국의 VLM 연구.**
 
-- **Naver·Kakao**: HyperCLOVA Vision.
+- **Naver·Kakao**: HyperCLOVA X Vision(Naver), Kanana-v(Kakao).
 - **LG AI**: EXAONE Vision.
 - **대학**: 서울대·KAIST·POSTECH.
 - **정부**: AI 그랜드챌린지.
@@ -2385,12 +2424,4 @@ VLM이 모든 CV를 대체?
 
 또한, CV 결과의 의미를 해석하는 것은 여전히 공학자의 몫이다. 모델이 "균열"이라고 분류한 것이 구조적으로 위험한 균열인지, 표면적 손상인지를 판단하는 것은 공학 지식이 있어야 가능하다. AI가 "본다"면, 공학자가 "이해한다". 이 역할 분담을 명확히 인식하는 것이 중요하다.
 
----
-
-## 마지막: 공학 CV의 실전 차원
-
-박사 과정에서 CV를 연구할 때 "기술"만 보지 않는다. "데이터의 현실"과 "응용의 영향"을 함께 본다. 합성 데이터가 데이터 부족의 문제를 해결하는 도구다. 윤리가 기술의 책임 있는 사용의 기초다.
-
-박사 중반에 합성 데이터의 생성 방법을 학습한다. 작은 실험으로 효과를 검증한다. 박사 후반에 합성 데이터가 주요 기여의 한 부분이 된다. 박사 학위가 "CV 모델의 한 응용"이 아니라 "데이터의 한계를 극복한 연구"가 된다.
-
-윤리적 고려를 박사 논문의 한 부분으로 본다. 논문이 기술의 증명뿐 아니라 기술의 책임 있는 사용의 모범이 된다. 박사 학위 후의 모든 커리어에서 윤리적 인식이 차별화 요소가 된다.
+마지막으로, "기술"만 보지 않는다. "데이터의 현실"과 "응용의 영향"을 함께 본다. 박사 중반에 합성 데이터의 생성 방법을 배워 작은 실험으로 효과를 검증해 두면, 박사 후반에는 그것이 주요 기여의 한 부분이 된다. 학위논문이 "CV 모델의 한 응용"이 아니라 "데이터의 한계를 극복한 연구"가 된다. 윤리적 고려도 논문의 한 부분으로 넣는다. 책임 있는 사용까지 보여 주는 논문이 이후의 커리어에서 차별화 요소가 된다.

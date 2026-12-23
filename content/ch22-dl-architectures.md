@@ -315,16 +315,6 @@ Partial Dependence Plot(부분 의존성 그래프, 특정 입력 변수 하나�
 
 ---
 
-## 정리
-
-딥러닝은 강력한 도구이지만, 모든 문제의 해답은 아니다. MLP, CNN, RNN/LSTM, Transformer 각각은 특정 유형의 데이터와 문제에 적합하다. 아키텍처 선택은 데이터 유형과 문제의 특성에서 출발해야 하며, 항상 간단한 모델에서 시작해서 필요한 만큼만 복잡도를 높여야 한다.
-
-학습이 잘 되는지 확인하려면 학습 곡선을 반드시 그려야 하고, 학습이 안 될 때는 체계적인 디버깅 체크리스트를 따라야 한다. 그리고 무엇보다, 딥러닝 모델의 예측이 물리적으로 타당한지를 반드시 검증해야 한다. 공학자가 딥러닝을 쓰는 이유는 문제를 더 잘 풀기 위해서이지, 딥러닝을 쓰기 위해서가 아니다.
-
-다음 장에서는 ML 프로젝트의 전체 파이프라인을 구체적으로 다룬다. 데이터 수집부터 결과 해석, 재현성 확보까지, 실제로 프로젝트를 수행할 때 각 단계에서 무엇을 해야 하는지를 상세하게 설명한다.
-
----
-
 ## 아키텍처별 리소스 요구량
 
 "내 컴퓨터로 딥러닝을 할 수 있는가?"는 시작 단계에서 가장 현실적인 질문이다. 아키텍처마다 요구하는 하드웨어 수준이 다르고, 자기 상황에 맞는 선택을 해야 쓸데없는 좌절을 피할 수 있다.
@@ -440,7 +430,7 @@ Partial Dependence Plot(부분 의존성 그래프, 특정 입력 변수 하나�
 
 ## Attention 메커니즘의 직관
 
-Transformer는 ch22 앞부분에서 간단히 언급되었지만, 그 핵심인 **Attention 메커니즘**은 별도로 깊이 이해할 가치가 있다. Attention은 2017년 "Attention Is All You Need" 논문 이후 딥러닝의 대부분 분야에서 표준이 되었다. Transformer 기반 모델(BERT, GPT, ViT, Whisper 등)을 사용하지 않더라도, Attention의 직관을 이해하면 모델을 더 잘 디자인할 수 있다.
+Transformer는 이 장 앞부분에서 간단히 언급되었지만, 그 핵심인 **Attention 메커니즘**은 별도로 깊이 이해할 가치가 있다. Attention은 2017년 "Attention Is All You Need" 논문 이후 딥러닝의 대부분 분야에서 표준이 되었다. Transformer 기반 모델(BERT, GPT, ViT, Whisper 등)을 사용하지 않더라도, Attention의 직관을 이해하면 모델을 더 잘 디자인할 수 있다.
 
 <div class="highlight-box info">
   <span class="highlight-box-icon">ℹ️</span>
@@ -458,7 +448,7 @@ Attention은 세 가지 요소로 작동한다. **Query(Q)**: "내가 무엇을 
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
 
-이 수식은 복잡해 보이지만 본질은 단순하다. Q와 K를 곱해 유사도를 얻고, 차원으로 나눠 안정화하고, softmax로 확률 분포를 만들고, V에 적용한다.
+이 수식은 복잡해 보이지만 본질은 단순하다. Q와 K를 곱해 유사도를 얻고, 차원의 제곱근($\sqrt{d_k}$)으로 나눠 안정화하고, softmax로 확률 분포를 만들고, V에 적용한다.
 
 **Self-Attention vs Cross-Attention.** **Self-Attention**은 같은 입력 시퀀스 안에서 각 요소가 다른 요소와 얼마나 관련 있는지 계산한다. 텍스트에서 "그가 그것을 그녀에게 주었다"에서 "그것"이 무엇인지 알려면 다른 단어와의 관련성을 봐야 한다. **Cross-Attention**은 두 다른 시퀀스 사이의 관련성을 계산한다. 번역에서 영어 단어가 한국어 단어와 어떻게 매칭되는지가 cross-attention이다.
 
@@ -480,20 +470,20 @@ CNN은 2012년부터 2020년까지 이미지 처리의 절대 표준이었다. �
 
 | 측면 | CNN | ViT |
 |------|-----|-----|
-| 귀납적 편향 | 강함 (지역성, 변환 불변성) | 약함 |
+| 귀납적 편향 | 강함 (지역성, 이동 불변성) | 약함 |
 | 데이터 효율 | 작은 데이터에서도 작동 | 대규모 데이터 필요 (수십만~수백만 이미지) |
 | 계산 복잡도 | 이미지 크기에 선형 | 패치 수의 제곱 |
 | 사전학습 의존도 | 도움이 됨 | 거의 필수 |
 | 해석성 (Attention 시각화) | Grad-CAM 가능 | 자체 attention 시각화 |
 | 작은 객체 처리 | 우수 | 작은 패치 크기 필요 |
 
-**언제 ViT를 쓰는가.** 첫째, **대규모 사전학습 모델을 활용할 때**. ImageNet으로 사전학습된 ViT(예: Google의 ViT-B/16, Meta의 DINOv2)를 데이터에 미세조정. 작은 데이터에도 효과적. 둘째, **글로벌 컨텍스트가 중요할 때**. 이미지의 한 영역이 멀리 떨어진 다른 영역과 관련 있을 때 ViT가 유리. 셋째, **다른 modality와 함께 사용할 때**. 텍스트와 이미지를 함께 처리하는 모델(CLIP, BLIP)은 ViT를 사용. 넷째, **충분한 GPU가 있을 때**. ViT는 CNN보다 더 많은 계산 자원이 필요.
+**언제 ViT를 쓰는가.** 첫째, **대규모 사전학습 모델을 활용할 때**. 대규모 데이터로 사전학습된 ViT(예: Google의 ViT-B/16, Meta의 DINOv2)를 본인 데이터에 미세조정. 작은 데이터에도 효과적. 둘째, **글로벌 컨텍스트가 중요할 때**. 이미지의 한 영역이 멀리 떨어진 다른 영역과 관련 있을 때 ViT가 유리. 셋째, **다른 modality와 함께 사용할 때**. 텍스트와 이미지를 함께 처리하는 모델(CLIP, BLIP)은 ViT를 사용. 넷째, **충분한 GPU가 있을 때**. ViT는 CNN보다 더 많은 계산 자원이 필요.
 
-**언제 CNN이 더 나은가.** 첫째, **데이터가 적을 때** (수백~수천 장). CNN의 귀납적 편향이 작은 데이터에 유리. 둘째, **빠른 추론이 필요할 때**. CNN(특히 EfficientNet, MobileNet)은 ViT보다 빠르다. 셋째, **작은 객체 검출** 또는 **고해상도 이미지**. 셋째, **edge 디바이스 배포**. 모바일이나 임베디드에서는 CNN이 유리.
+**언제 CNN이 더 나은가.** 첫째, **데이터가 적을 때** (수백~수천 장). CNN의 귀납적 편향이 작은 데이터에 유리. 둘째, **빠른 추론이 필요할 때**. CNN(특히 EfficientNet, MobileNet)은 ViT보다 빠르다. 셋째, **작은 객체 검출** 또는 **고해상도 이미지**. 넷째, **edge 디바이스 배포**. 모바일이나 임베디드에서는 CNN이 유리.
 
 **현대 이미지 모델의 트렌드.**
 
-첫째, **하이브리드 모델**: ConvNeXt, CoAtNet 같은 모델은 CNN과 ViT의 장점을 결합한다. 처음 몇 층은 CNN, 후속 층은 Transformer.
+첫째, **하이브리드 모델**: CoAtNet 같은 모델은 CNN과 ViT의 장점을 결합한다. 처음 몇 층은 CNN, 후속 층은 Transformer.
 
 둘째, **자기지도 학습 사전학습**: DINOv2, MAE(Masked Autoencoder), SimCLR 같은 자기지도 학습으로 사전학습한 모델이 표준이 되고 있다. 라벨 없이 학습한 표현이 라벨 있는 학습보다도 일반화가 잘된다.
 
@@ -501,13 +491,13 @@ CNN은 2012년부터 2020년까지 이미지 처리의 절대 표준이었다. �
 
 넷째, **Diffusion Models for Image Generation**: 이미지 생성에서 GAN을 대체한 표준이 되었다. Stable Diffusion, DALL-E, Midjourney 모두 diffusion 기반. 합성 데이터를 만들거나 데이터 증강에 사용할 수 있다(ch26 참조).
 
-**공학 응용에서의 추천.** 첫째, **데이터가 1000장 이하**: 사전학습된 CNN(ResNet50, EfficientNet) 미세조정. 둘째, **데이터가 1000-10000장**: CNN 또는 작은 ViT(ViT-S) 시도. 셋째, **데이터가 10000장 이상**: ViT-B 또는 ConvNeXt 시도. 넷째, **세그멘테이션 작업**: SAM의 zero-shot 적용 또는 SAM 기반 미세조정. 다섯째, **이상 탐지**: 자기지도 학습 모델(예: PaDiM, PatchCore)의 사전학습된 백본 활용.
+**공학 응용에서의 추천.** 첫째, **데이터가 1000장 이하**: 사전학습된 CNN(ResNet50, EfficientNet) 미세조정. 둘째, **데이터가 1000-10000장**: CNN 또는 작은 ViT(ViT-S) 시도. 셋째, **데이터가 10000장 이상**: ViT-B 또는 ConvNeXt 시도. 넷째, **세그멘테이션 작업**: SAM의 zero-shot 적용 또는 SAM 기반 미세조정. 다섯째, **이상 탐지**: 사전학습된 백본의 특징을 쓰는 방법(예: PaDiM, PatchCore) 활용.
 
 ---
 
 ## Loss Function 선택 가이드
 
-ch22 앞부분에서 손실 함수를 간단히 언급했다. 여기서는 문제에 어떤 손실 함수를 선택할지 더 자세히 다룬다. 잘못된 손실 함수는 모델이 학습되지 않거나, 의미 없는 결과를 낳는 가장 흔한 원인이다.
+이 장 앞부분에서 손실 함수를 간단히 언급했다. 여기서는 문제에 어떤 손실 함수를 선택할지 더 자세히 다룬다. 잘못된 손실 함수는 모델이 학습되지 않거나, 의미 없는 결과를 낳는 가장 흔한 원인이다.
 
 **회귀 문제의 손실 함수.**
 
@@ -516,7 +506,7 @@ ch22 앞부분에서 손실 함수를 간단히 언급했다. 여기서는 문�
 | MSE (L2) | $(y - \hat{y})^2$ | 표준. 정규분포 가정 |
 | MAE (L1) | $\|y - \hat{y}\|$ | 이상치(outlier)에 강건 |
 | Huber Loss | MSE + MAE 혼합 | MSE의 안정성 + MAE의 강건성 |
-| Log-cosh | $\log(\cosh(y - \hat{y}))$ | Huber와 비슷, 미분 가능 |
+| Log-cosh | $\log(\cosh(y - \hat{y}))$ | Huber와 비슷, 두 번 미분 가능 |
 | Quantile Loss | $\max(\tau\Delta, (\tau-1)\Delta)$ | 분위수 회귀, 불확실성 추정 |
 
 MSE가 표준이지만, 데이터에 이상치가 많으면 MAE 또는 Huber를 시도한다. MSE는 큰 오차에 매우 민감하므로, 한두 개의 이상치가 모델 전체를 왜곡할 수 있다.
@@ -535,7 +525,7 @@ MSE가 표준이지만, 데이터에 이상치가 많으면 MAE 또는 Huber를 
 
 Cross-Entropy가 표준이지만, 클래스 불균형이 심하면 Focal Loss를 시도한다. Focal Loss는 쉬운 샘플의 가중치를 줄이고 어려운 샘플(잘못 분류된 소수 클래스)에 집중한다.
 
-**세그멘테이션 문제의 손실 함수.** 세그멘테이션은 픽셀 단위 분류이지만, 일반 cross-entropy만으로는 문제가 있다. 배경 픽셀이 압도적으로 많아 모델이 모든 픽셀을 배경으로 예측하기 쉽다. 다음을 함께 사용한다. 첫째, **Dice Loss**: 예측과 실제의 교집합/합집합을 기반으로 한 손실. 작은 객체 세그멘테이션에 효과적. 둘째, **Cross-Entropy + Dice Loss 결합**: 두 가지를 더한 형태. 가장 흔한 선택. 셋째, **Boundary Loss**: 객체 경계에 더 가중치를 주는 손실. 정밀한 경계가 필요할 때.
+**세그멘테이션 문제의 손실 함수.** 세그멘테이션은 픽셀 단위 분류이지만, 일반 cross-entropy만으로는 문제가 있다. 배경 픽셀이 압도적으로 많아 모델이 모든 픽셀을 배경으로 예측하기 쉽다. 다음을 함께 사용한다. 첫째, **Dice Loss**: 예측과 실제의 겹침(교집합의 2배를 두 영역 크기의 합으로 나눈 값)을 기반으로 한 손실. 작은 객체 세그멘테이션에 효과적. 둘째, **Cross-Entropy + Dice Loss 결합**: 두 가지를 더한 형태. 가장 흔한 선택. 셋째, **Boundary Loss**: 객체 경계에 더 가중치를 주는 손실. 정밀한 경계가 필요할 때.
 
 **객체 탐지의 손실 함수.** 객체 탐지는 분류와 회귀가 결합된 문제다. 보통 다음 세 가지를 결합한다. 첫째, **Classification Loss**: 각 anchor의 클래스 (Cross-Entropy 또는 Focal Loss). 둘째, **Bounding Box Regression Loss**: Smooth L1 또는 IoU Loss. 셋째, **Objectness Loss**: 객체 존재 여부 (Binary Cross-Entropy). YOLO, Faster R-CNN, DETR 등 다양한 탐지 모델이 이 세 가지의 다른 조합을 사용한다.
 
@@ -545,7 +535,7 @@ Cross-Entropy가 표준이지만, 클래스 불균형이 심하면 Focal Loss를
 
 ## 신경망 초기화와 정규화 기법
 
-딥러닝 모델이 학습되지 않거나 불안정한 가장 흔한 원인 중 하나는 **잘못된 초기화**와 **정규화 부족**이다. ch22의 트러블슈팅 가이드를 보완하여 이 두 가지를 깊이 다룬다.
+딥러닝 모델이 학습되지 않거나 불안정한 가장 흔한 원인 중 하나는 **잘못된 초기화**와 **정규화 부족**이다. 앞의 학습 실패 진단 가이드를 보완하여 이 두 가지를 깊이 다룬다.
 
 **가중치 초기화의 중요성.** 신경망의 가중치가 모두 0으로 초기화되면, 모든 뉴런이 같은 값을 출력하여 학습이 안 된다. 가중치가 너무 크면 활성화 함수가 saturation되어 그래디언트가 사라진다. 가중치가 너무 작으면 신호가 층을 거치며 점점 약해진다. 적절한 초기화가 학습의 출발점이다.
 
@@ -587,22 +577,22 @@ BN의 단점도 있다. 첫째, **작은 배치에서 불안정**. 배치 통계
 
 <div class="highlight-box highlight-info">
 
-**왜 GPU 메모리가 부족한가.** 학습에 필요한 메모리는 단순히 모델 파라미터 크기의 4배 이상이다. 10억 파라미터 모델은 파라미터 자체로 4GB(fp32 기준)를 차지하고, 여기에 그래디언트(4GB), Optimizer 상태(Adam은 8GB), 그리고 활성화 값(배치 크기에 비례, 보통 10-30GB)이 더해진다. 합치면 30-50GB가 쉽게 된다. 이것이 "파라미터 수 × 20"이 실질 메모리 요구치라는 어림치의 배경이다.
+**왜 GPU 메모리가 부족한가.** 학습에 필요한 메모리는 단순히 모델 파라미터 크기의 4배 이상이다. 10억 파라미터 모델은 파라미터 자체로 4GB(fp32 기준)를 차지하고, 여기에 그래디언트(4GB), Optimizer 상태(Adam은 8GB), 그리고 활성화 값(배치 크기에 비례, 보통 10-30GB)이 더해진다. 합치면 26-46GB에 이른다. 활성화 값을 빼고도 파라미터 하나당 16바이트가 드는 셈이다.
 
 </div>
 
 **전략 1: Mixed Precision Training (혼합 정밀도 학습).**
 
-가장 먼저 시도할 기법이다. 가중치와 연산을 fp32(32비트)가 아닌 fp16/bf16(16비트)로 수행하면 메모리 사용량이 절반으로 줄고 연산 속도도 2배 빨라진다. 현대 GPU(A100, H100, RTX 30/40 시리즈)는 16비트 연산을 하드웨어로 가속한다.
+가장 먼저 시도할 기법이다. 순전파 연산을 fp32(32비트)가 아닌 fp16/bf16(16비트)로 수행하면 활성화 값이 차지하는 메모리가 절반 가까이 줄고 연산 속도도 2배 빨라진다. 현대 GPU(A100, H100, RTX 30/40 시리즈)는 16비트 연산을 하드웨어로 가속한다.
 
 ```python
 # PyTorch에서 Mixed Precision 사용
-from torch.cuda.amp import autocast, GradScaler
+from torch.amp import autocast, GradScaler
 
-scaler = GradScaler()
+scaler = GradScaler("cuda")
 for inputs, targets in dataloader:
     optimizer.zero_grad()
-    with autocast():
+    with autocast("cuda"):
         outputs = model(inputs)
         loss = criterion(outputs, targets)
     scaler.scale(loss).backward()
@@ -678,10 +668,10 @@ model = get_peft_model(base_model, config)
 
 - **Google Colab Free**: T4 GPU, 약 12시간 세션. 학습 중간 결과를 자주 저장해야 한다.
 - **Google Colab Pro ($10/월)**: 더 긴 세션과 더 나은 GPU. 학생에게 가장 실용적인 옵션.
-- **Kaggle Kernels**: 주당 30시간 GPU 무료. T4 x2 또는 P100.
+- **Kaggle Notebooks**: 주당 30시간 GPU 무료. T4 x2.
 - **학교/기관 HPC**: ch17에서 다룬 Slurm 기반 클러스터. 대부분 무료.
-- **KISTI 슈퍼컴퓨팅 (한국)**: 학생 연구자에게 무료 할당.
-- **AWS/GCP 학생 크레딧**: 첫 가입 시 $300-1000 무료 크레딧. 소량 실험에 충분.
+- **KISTI 슈퍼컴퓨팅 (한국)**: 연구 지원 공모에 선정된 과제에 자원을 할당한다. 학생의 신청 자격은 공고에서 확인한다.
+- **AWS/Google Cloud 신규 가입 크레딧**: Google Cloud는 90일간 $300, AWS는 최대 $200. 무료 계정으로 GPU를 쓸 수 있는지 먼저 확인한다.
 
 여러 자원을 병행하여 사용하는 것이 일반적이다. 개발과 디버깅은 로컬 GPU, 본격 학습은 HPC, 발표 직전 파인튜닝은 Colab Pro 같은 식이다.
 
@@ -738,23 +728,23 @@ ML 연구의 많은 부분이 "모델 학습"에 집중되지만, 실제 사용�
 - **Quantization-Aware Training (QAT)**: 학습 중 양자화 영향을 고려. 정확도 손실 최소화.
 - **Dynamic Quantization**: 추론 시점에 동적 결정. 구현 쉬움.
 
-**PyTorch 구현 (PTQ)**:
+**PyTorch 구현 (PTQ)**: 예전 예제의 `torch.ao.quantization`은 폐기 예정이다. `pip install torchao`로 설치하는 torchao를 쓴다.
 ```python
 import torch
-from torch.ao.quantization import quantize_dynamic
+from torchao.quantization import Int8DynamicActivationInt8WeightConfig, quantize_
 
 model = MyModel()
 model.load_state_dict(torch.load('model.pt'))
 model.eval()
 
-quantized_model = quantize_dynamic(
-    model, {torch.nn.Linear}, dtype=torch.qint8
-)
-
-# 크기 비교
 torch.save(model.state_dict(), 'original.pt')
-torch.save(quantized_model.state_dict(), 'quantized.pt')
-# 일반적으로 4배 크기 감소
+
+# Linear 계층을 int8로 변환 (모델을 직접 수정)
+quantize_(model, Int8DynamicActivationInt8WeightConfig())
+torch.save(model.state_dict(), 'quantized.pt')
+
+# 두 파일의 크기를 비교한다. Linear 위주의 모델이면
+# 약 4분의 1로 줄어든다
 ```
 
 **주의**: 모델 구조에 따라 양자화 효과가 다르다. Linear/Conv 계층은 잘 양자화되지만, 일부 정규화나 활성화는 어렵다. CNN은 보통 잘 되고, Transformer는 약간 더 주의 필요.
@@ -773,13 +763,13 @@ torch.save(quantized_model.state_dict(), 'quantized.pt')
 import torch.nn.utils.prune as prune
 
 # Magnitude Pruning (30% 가중치 제거)
-prune.l1_unstructured(model.layer1, name='weight', amount=0.3)
+prune.l1_unstructured(model.fc, name='weight', amount=0.3)
 
-# 영구화 (pruned 가중치 제거)
-prune.remove(model.layer1, 'weight')
+# 마스크를 가중치에 영구 반영 (0이 된 값은 그대로 저장된다)
+prune.remove(model.fc, 'weight')
 ```
 
-**효과**: 모델 크기 30-80% 감소 가능. 속도는 structured pruning이어야 실제로 빨라진다.
+**효과**: 모델 크기 30-80% 감소 가능 (0을 압축해 저장하거나 구조째 제거했을 때). 속도는 structured pruning이어야 실제로 빨라진다.
 
 **주의**: Pruning 후 미세조정(fine-tuning)이 거의 항상 필요하다. Pruning만 하고 재학습 없이 쓰면 성능이 크게 떨어진다.
 
@@ -791,16 +781,20 @@ prune.remove(model.layer1, 'weight')
 
 **원리**:
 ```python
+import torch
+import torch.nn.functional as F
+
 # 교사 모델의 soft prediction
-teacher_output = teacher(x)
+with torch.no_grad():
+    teacher_output = teacher(x)
 teacher_probs = F.softmax(teacher_output / T, dim=1)  # T는 temperature
 
 # 학생 모델 학습
 student_output = student(x)
-student_probs = F.log_softmax(student_output / T, dim=1)
+student_log_probs = F.log_softmax(student_output / T, dim=1)
 
 # KL divergence loss
-distillation_loss = F.kl_div(student_probs, teacher_probs, reduction='batchmean') * T**2
+distillation_loss = F.kl_div(student_log_probs, teacher_probs, reduction='batchmean') * T**2
 
 # 실제 라벨 loss와 결합
 total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_output, y)
@@ -811,7 +805,7 @@ total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_o
 - 정확도 손실 1-3% 정도
 - 학생을 처음부터 작게 학습하는 것보다 훨씬 좋은 성능
 
-**응용 사례**: BERT → DistilBERT (40% 작음, 97% 성능), T5 → T5-small, GPT → TinyGPT.
+**응용 사례**: BERT → DistilBERT (40% 작음, 97% 성능), BERT → TinyBERT, GPT-2 → DistilGPT2.
 
 **Knowledge Distillation의 변형들**:
 - **Self-Distillation**: 같은 모델이 교사와 학생. 일종의 정규화.
@@ -829,28 +823,28 @@ total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_o
   model = torch.compile(model)
   ```
 
-- **TorchScript**: PyTorch 모델을 정적 그래프로 변환. C++ 환경에서 실행 가능.
+- **torch.export**: PyTorch 모델을 정적 그래프로 변환. 폐기 예정인 TorchScript를 대신한다.
   ```python
-  traced_model = torch.jit.trace(model, example_input)
-  traced_model.save('model.pt')
+  exported = torch.export.export(model, (example_input,))
+  torch.export.save(exported, 'model.pt2')
   ```
 
 - **ONNX (Open Neural Network Exchange)**: 프레임워크 독립적 모델 포맷. PyTorch → ONNX → 다양한 런타임(ONNX Runtime, TensorRT).
   ```python
-  torch.onnx.export(model, example_input, 'model.onnx')
+  torch.onnx.export(model, (example_input,), 'model.onnx')
   ```
 
 - **TensorRT (NVIDIA)**: GPU 추론 최적화의 최고 성능. INT8 양자화, 커널 fusion 등 자동 적용. 2-10배 속도 향상.
 
 - **OpenVINO (Intel)**: Intel CPU에서의 추론 최적화.
 
-- **TFLite (TensorFlow Lite)**: 모바일/임베디드 환경의 추론 전용 런타임.
+- **LiteRT (옛 TensorFlow Lite)**: 모바일/임베디드 환경의 추론 전용 런타임.
 
 **선택 기준**:
 - 연구 프로토타입: `torch.compile` (가장 간단)
-- 서버 배포: ONNX Runtime 또는 TorchScript
+- 서버 배포: ONNX Runtime 또는 torch.export
 - GPU 고성능 추론: TensorRT
-- 모바일: TFLite 또는 CoreML
+- 모바일: LiteRT 또는 Core ML
 - 엣지 디바이스: ONNX Runtime, OpenVINO
 
 **기법 5: 배치 처리와 병렬화.**
@@ -864,7 +858,7 @@ total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_o
 
 **도구**:
 - **Triton Inference Server** (NVIDIA): 동적 배칭, 여러 모델 동시 서빙
-- **TorchServe**: PyTorch 모델 서빙
+- **vLLM**: 대규모 언어 모델 서빙
 - **BentoML**: 모델 패키징과 배포의 일반 프레임워크
 
 **기법 6: 효율적 아키텍처 선택.**
@@ -887,7 +881,7 @@ total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_o
 
 **예시**:
 - **Early Exit**: 쉬운 입력은 얕은 층에서 종료. 어려운 입력만 깊게.
-- **Mixture of Experts (MoE)**: 여러 전문가 중 관련 있는 것만 활성화. GPT-4, Mixtral 등에서 사용.
+- **Mixture of Experts (MoE)**: 여러 전문가 중 관련 있는 것만 활성화. Mixtral, DeepSeek 등에서 사용.
 - **Dynamic Networks**: 입력의 난이도에 따라 네트워크 일부만 실행.
 
 이것은 더 고급 기법이지만, 올바르게 구현하면 평균 속도가 크게 향상된다.
@@ -938,11 +932,11 @@ total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_o
 
 추론 최적화를 연구 주제로 삼거나 논문에 포함할 때.
 
-1. **Pareto Frontier 그리기**: 정확도와 속도(또는 크기)의 trade-off를 시각화. 방법이 Pareto frontier를 확장한다면 가치 있다.
+1. **Pareto Frontier 그리기**: 정확도와 속도(또는 크기)의 trade-off를 시각화. 본인의 방법이 Pareto frontier를 확장한다면 가치 있다.
 
 2. **다양한 하드웨어에서 평가**: 한 GPU에서만 빠른 것은 우연일 수 있다. CPU, GPU, 모바일 등 여러 플랫폼에서 측정.
 
-3. **실제 응용 시나리오 제시**: "이 최적화로 우리는 실제 자율주행 시스템에서 30fps를 30fps로 유지할 수 있었다"처럼 구체적 임팩트.
+3. **실제 응용 시나리오 제시**: "이 최적화로 우리는 실제 자율주행 시스템에서 10fps를 30fps로 끌어올릴 수 있었다"처럼 구체적 임팩트.
 
 4. **코드 공개**: 최적화 연구는 재현성이 특히 중요. 최적화된 모델과 벤치마크 스크립트를 함께 공개.
 
@@ -964,7 +958,7 @@ total_loss = alpha * distillation_loss + (1 - alpha) * F.cross_entropy(student_o
 
 ## 사전학습 모델 활용: Hugging Face와 Transfer Learning의 실전
 
-2020년대 중반 이후 딥러닝 연구의 지배적 패러다임은 "모델을 처음부터 학습"이 아니라 "사전학습(pre-trained) 모델을 문제에 fine-tuning"이다. 박사 연구에서 신경망을 밑바닥부터 학습하는 것이 시간 낭비일 수 있다. Hugging Face, timm, torchvision의 사전학습 모델이 출발점을 크게 높인다. 사전학습 모델을 효율적으로 활용하는 법을 학습해야 한다.
+2020년대 중반 이후 딥러닝 연구의 지배적 패러다임은 "모델을 처음부터 학습"이 아니라 "사전학습(pre-trained) 모델을 본인 문제에 fine-tuning"이다. 박사 연구에서 신경망을 밑바닥부터 학습하는 것이 시간 낭비일 수 있다. Hugging Face, timm, torchvision의 사전학습 모델이 출발점을 크게 높인다. 사전학습 모델을 효율적으로 활용하는 법을 학습해야 한다.
 
 <div class="highlight-box info">
   <span class="highlight-box-icon">ℹ️</span>
@@ -1010,8 +1004,9 @@ clf = LogisticRegression(max_iter=1000)
 clf.fit(features.numpy(), labels.numpy())
 ```
 
-장점: 학습이 빠르다. 과적합 위험이 적다.
-단점: 정확도가 fine-tuning보다 낮을 수 있다.
+**장점**: 학습이 빠르다. 과적합 위험이 적다.
+
+**단점**: 정확도가 fine-tuning보다 낮을 수 있다.
 
 **패턴 2: Fine-tuning (전체 또는 일부)**
 
@@ -1036,8 +1031,11 @@ Fine-tuning의 3가지 전략:
 예시:
 ```python
 # 전체 fine-tuning
+import torch
 from torch.optim import AdamW
+from torchvision.models import resnet50, ResNet50_Weights
 
+num_classes = 10  # 본인 데이터의 클래스 수
 model = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)
 # 마지막 FC 층을 클래스 수에 맞게 교체
 model.fc = torch.nn.Linear(2048, num_classes)
@@ -1074,18 +1072,19 @@ lora_config = LoraConfig(
 
 model = get_peft_model(model, lora_config)
 model.print_trainable_parameters()
-# 예: trainable params: 294,912 || all params: 109,778,940 || trainable%: 0.27
+# 예: trainable params: 296,450 || all params: 109,780,228 || trainable%: 0.27
 ```
 
-장점: 메모리 사용이 크게 줄어든다. 여러 태스크에 효율적.
-단점: 복잡도가 약간 증가.
+**장점**: 메모리 사용이 크게 줄어든다. 여러 태스크에 효율적.
+
+**단점**: 복잡도가 약간 증가.
 
 **패턴 4: Zero-shot과 Prompting**
 
 사전학습 모델을 학습 없이 바로 사용. 언어 모델(GPT, Claude)의 프롬프트로 원하는 결과를 유도.
 
 사용 조건:
-- 매우 큰 언어 모델 (GPT-4, Claude 4.5).
+- 매우 큰 언어 모델 (GPT, Claude 계열).
 - 학습 데이터가 거의 없다.
 - 빠른 프로토타이핑.
 
@@ -1093,8 +1092,9 @@ model.print_trainable_parameters()
 - 텍스트 분류를 GPT에 "다음 문장을 [A/B/C] 중 하나로 분류하라: {text}"라는 프롬프트로.
 - 이미지 분류를 CLIP에 "a photo of a {class}" 같은 텍스트 프롬프트로.
 
-장점: 학습 불필요. 즉시 사용 가능.
-단점: 특화된 성능이 fine-tuning보다 낮을 수 있다.
+**장점**: 학습 불필요. 즉시 사용 가능.
+
+**단점**: 특화된 성능이 fine-tuning보다 낮을 수 있다.
 
 ### 사전학습 모델 선택 가이드
 
@@ -1152,11 +1152,12 @@ Hugging Face Hub (huggingface.co/models)에서 태스크와 분야로 필터링.
 **단계 2: 모델 로드**
 
 ```python
-from transformers import AutoModel, AutoTokenizer
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 model_name = "bert-base-uncased"
 tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModel.from_pretrained(model_name)
+# 태스크에 맞는 클래스를 고른다. 특성만 뽑을 때는 AutoModel
+model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
 ```
 
 모델의 문서(Model Card)를 먼저 읽기. 허가 조건, 학습 데이터, 성능 보고.
@@ -1166,8 +1167,9 @@ model = AutoModel.from_pretrained(model_name)
 ```python
 from datasets import load_dataset
 
-dataset = load_dataset("imagenet-1k")
-# 본인의 자동 다운로드와 캐싱
+dataset = load_dataset("ILSVRC/imagenet-1k")
+# 자동 다운로드와 캐싱. imagenet-1k처럼 접근 제한이 있는 데이터셋은
+# 약관에 동의하고 hf auth login으로 먼저 로그인한다
 ```
 
 Hugging Face Datasets는 수천 개의 공개 데이터셋을 한 줄로 로드.
@@ -1177,12 +1179,15 @@ Hugging Face Datasets는 수천 개의 공개 데이터셋을 한 줄로 로드.
 ```python
 from transformers import Trainer, TrainingArguments
 
+# train_dataset, val_dataset은 토큰화한 본인 데이터,
+# compute_metrics는 평가 지표를 계산하는 본인 함수
+
 training_args = TrainingArguments(
     output_dir="./results",
     num_train_epochs=3,
     per_device_train_batch_size=16,
     learning_rate=2e-5,
-    evaluation_strategy="epoch",
+    eval_strategy="epoch",
     save_strategy="epoch",
     load_best_model_at_end=True,
 )
@@ -1192,7 +1197,7 @@ trainer = Trainer(
     args=training_args,
     train_dataset=train_dataset,
     eval_dataset=val_dataset,
-    tokenizer=tokenizer,
+    processing_class=tokenizer,
     compute_metrics=compute_metrics,
 )
 
@@ -1206,7 +1211,7 @@ Trainer API가 학습 루프, 평가, 체크포인트 저장을 자동화.
 박사 연구의 모델을 Hugging Face Hub에 공개.
 
 ```python
-trainer.push_to_hub("my-thesis-model")
+model.push_to_hub("my-thesis-model")
 ```
 
 후속 연구자가 모델을 직접 사용할 수 있다. 박사 학위의 한 기여.
@@ -1290,6 +1295,14 @@ revision 해시를 박사 논문에 명시.
 
 명시가 박사 논문의 투명성과 재현성을 보장. ch38(오픈 사이언스)과 연결.
 
+### 사전학습 시대의 박사 연구의 새 균형
+
+박사 과정에서 "모든 것을 밑바닥부터 학습해야 한다"는 과거의 믿음을 내려놓는다. 사전학습 모델이 도구라는 것을 인정한다. 박사 연구의 기여가 모델을 어떻게 활용하는가에 있다.
+
+박사 1-2년차에 사전학습 모델의 활용을 배운다. Hugging Face Transformers, timm, torchvision의 튜토리얼을 완성. 박사 중반에 여러 사전학습 모델을 비교. 박사 후반에 분야의 고유한 적용을 만든다.
+
+사전학습 모델이 박사의 기여를 감소시키지 않는다. 기여의 위치를 이동시킨다. 박사 졸업 시점에 사전학습 모델의 전문가이면서 분야의 고유한 적용의 주인공이 된다. 박사 학위가 "모델을 만든 사람"이 아니라 "모델을 분야에 가져온 사람"의 증거가 된다.
+
 ---
 
 ## 자기지도학습(Self-Supervised Learning): 라벨 없는 데이터의 활용
@@ -1309,7 +1322,7 @@ SSL의 기본 원리는 단순하다. "라벨이 없다면 데이터 자체에�
 **예시: 이미지에서의 SSL**:
 - 이미지의 일부를 지우고, 모델에게 지워진 부분을 복원하게 학습
 - 같은 이미지의 다른 변형(회전, 자르기)들이 "같은 것"임을 학습
-- 이미지의 순서를 섞고, 원래 순서를 복원하게 학습
+- 이미지 조각들의 순서를 섞고, 원래 순서를 복원하게 학습
 
 **예시: 시계열에서의 SSL**:
 - 시계열의 일부를 마스킹하고, 마스킹된 부분을 예측
@@ -1318,7 +1331,7 @@ SSL의 기본 원리는 단순하다. "라벨이 없다면 데이터 자체에�
 
 이런 "pretext task"(가짜 과제)로 모델이 데이터의 유용한 표현을 학습한다. 그 후 작은 라벨 데이터셋으로 실제 과제에 fine-tune.
 
-**결과**: 라벨 없는 100,000개 + 라벨 있는 1,000개가 라벨 있는 10,000개보다 좋은 성능. 공학 응용에서 엄청난 이익.
+**결과**: 라벨 없는 데이터가 충분하면, 적은 라벨로도 훨씬 많은 라벨을 쓴 학습에 근접하거나 앞서기도 한다. 라벨이 귀한 공학 응용에서 큰 이익이다.
 
 **SSL의 3가지 주요 패러다임.**
 
@@ -1333,6 +1346,7 @@ SSL의 기본 원리는 단순하다. "라벨이 없다면 데이터 자체에�
 - **Masked Signal Modeling**: 시계열이나 신호에 적용한 변형.
 
 **장점**: 단순, 이해하기 쉬움, 구현 용이.
+
 **단점**: 작은 세부까지 복원해야 해서 불필요한 정보도 학습.
 
 **패러다임 2: Contrastive (대조적)**.
@@ -1347,6 +1361,7 @@ SSL의 기본 원리는 단순하다. "라벨이 없다면 데이터 자체에�
 - **SimSiam**: 더 단순화한 버전.
 
 **장점**: 의미 있는 표현 학습. 특히 이미지에서 강력.
+
 **단점**: 데이터 증강 설계가 중요. 배치 크기에 민감.
 
 **패러다임 3: Self-Distillation (자기 증류)**.
@@ -1358,6 +1373,7 @@ SSL의 기본 원리는 단순하다. "라벨이 없다면 데이터 자체에�
 - **I-JEPA**: 이미지 영역을 예측하는 방식. Meta AI의 접근.
 
 **장점**: 대조 학습보다 단순. 강력한 표현.
+
 **단점**: 수학적 이해가 까다로움.
 
 **공학 응용의 SSL 선택 가이드.**
@@ -1471,6 +1487,7 @@ SSL은 "많은 데이터"가 필수. 1,000개 미만으로는 효과가 제한�
 
 **함정 3: 도메인 불일치**.
 ImageNet으로 학습한 SSL 모델을 재료 이미지에 그대로 사용. 도메인 격차가 크면 전이가 잘 안 됨.
+
 **해결**: 본인 데이터로 추가 SSL 학습 (continued pretraining).
 
 **함정 4: 너무 긴 사전학습**.
@@ -1487,7 +1504,7 @@ SSL을 박사 논문의 어디에 위치시킬 것인가.
 "데이터에 SSL로 사전학습한 모델을 사용" 수준. 핵심 기여는 아니지만 결과 개선.
 
 **옵션 2: 방법론 챕터의 한 섹션**.
-"접근은 SSL 사전학습 + 특정 fine-tune"의 형태. 방법론의 한 부분.
+"본 연구의 접근은 SSL 사전학습 + 특정 fine-tune"의 형태. 방법론의 한 부분.
 
 **옵션 3: 독립적 기여**.
 "분야에 특화된 SSL 방법"을 제안. 박사의 한 챕터 또는 별도 논문.
@@ -1547,12 +1564,11 @@ SSL을 박사 논문의 어디에 위치시킬 것인가.
 - **timm**: 이미지 모델 라이브러리
 - **Hugging Face Transformers**: NLP와 시계열
 - **Lightly**: SSL 전용 라이브러리
-- **VISSL (Meta)**: 비전 SSL 프레임워크
 
 **튜토리얼**:
 - "The Illustrated Self-Supervised Learning" 블로그
 - Lightly의 공식 튜토리얼
-- Papers with Code의 SSL 벤치마크
+- LightlySSL 문서의 SSL 벤치마크
 
 **실천 가이드**.
 
@@ -1563,7 +1579,7 @@ SSL을 박사 논문의 어디에 위치시킬 것인가.
 5. **평가와 비교** (1개월): 여러 방법 비교
 6. **논문 작성** (1-2개월): 박사의 한 기여
 
-이 시간표는 박사 중반에 1-2년을 SSL에 투자하는 현실적 계획.
+이 시간표는 박사 중반에 6-8개월을 SSL에 투자하는 현실적 계획.
 
 **SSL의 미래와 박사 전략**.
 
@@ -1679,6 +1695,7 @@ $$
 **아이디어**: 이웃의 가중 평균. 정규화로 도수 (degree)의 영향 조정.
 
 **장점**: 간단, 효과적, 많은 연구의 기준.
+
 **단점**: 모든 이웃을 동등하게 처리.
 
 **변형 2: Graph Attention Network (GAT)**.
@@ -1695,6 +1712,7 @@ h_v^{(l+1)} = \sigma\left(\sum_u \alpha_{uv} W h_u\right)
 $$
 
 **장점**: 이웃의 중요도 구분. 해석 가능.
+
 **단점**: 더 많은 파라미터.
 
 **변형 3: GraphSAGE**.
@@ -1703,6 +1721,7 @@ Hamilton et al. (2017).
 **아이디어**: 이웃을 샘플링 (모두 사용 안 함). 큰 그래프에 적합.
 
 **장점**: 확장성. 본 적 없는 그래프에도 적용 (inductive).
+
 **단점**: 샘플링 전략 선택.
 
 **변형 4: Message Passing Neural Network (MPNN)**.
@@ -1711,6 +1730,7 @@ Gilmer et al. (2017).
 **아이디어**: 메시지 전달의 일반화. 엣지 특성 포함.
 
 **장점**: 유연성. 분자 특성 예측의 기준.
+
 **단점**: 계산 비용.
 
 **변형 5: Graph Isomorphism Network (GIN)**.
@@ -1719,12 +1739,14 @@ Xu et al. (2019).
 **아이디어**: 그래프 구조의 구분력 최대화. 이론적 기반.
 
 **장점**: 그래프 분류에 강력.
+
 **단점**: 구현 주의.
 
 **변형 6: Graph Transformers**.
 최근 트렌드. Transformer의 attention을 그래프에.
 
 **장점**: 긴 거리 의존성 포착.
+
 **단점**: 큰 그래프에 비효율.
 
 **선택의 원칙**: 문제에 맞는 변형. 처음에는 GCN 또는 GAT.
@@ -1782,7 +1804,7 @@ GNN으로 할 수 있는 작업들.
 **예시**:
 - 구조물 각 부재의 응력
 - 배관망 각 노드의 압력
-- 각 원자의 화학적 쉬프트
+- 각 원자의 화학적 이동(chemical shift)
 
 **출력**: 각 노드의 값.
 
@@ -1915,7 +1937,7 @@ GNN 구현의 주요 도구.
 
 **Graph Nets (DeepMind)**:
 - 가장 오래된 라이브러리 중 하나
-- Meta-learning에 강점
+- TensorFlow/Sonnet 기반
 
 **권장**: PyTorch Geometric으로 시작. 가장 많은 자료.
 
@@ -2032,11 +2054,11 @@ GNN 논문은 수식이 많고 복잡할 수 있다.
 - 코드와 비교 (대부분의 GNN 논문은 코드 공개)
 - 모르면 저자의 블로그 또는 유튜브 설명 찾기
 
-**GNN 연구자의 팔로우**:
-- Michael Bronstein (Oxford/Twitter)
+**팔로우할 GNN 연구자**:
+- Michael Bronstein (Oxford)
 - Jure Leskovec (Stanford)
 - Petar Veličković (DeepMind)
-- Thomas Kipf (Google Brain)
+- Thomas Kipf (Google DeepMind)
 
 이들의 트위터/블로그가 최신 연구의 좋은 소식통.
 
@@ -2231,7 +2253,7 @@ GNN의 결정이 왜 그런지 설명 어려움.
 
 **박사 실전**:
 - 구현: Hugging Face Diffusers 라이브러리가 표준
-- 학습: Stable Diffusion fine-tuning에 GPU 1개로 가능 (LoRA와 결합)
+- 학습: Stable Diffusion fine-tuning은 GPU 1개로 가능 (LoRA와 결합)
 - 생성 속도: 초기 느림 (50 steps), 최근 Consistency Models로 1-4 step
 
 **한계**: 학습·추론 비용이 크고, 본인 분야에 맞는 pretrained model 없으면 처음부터 학습 필요.
@@ -2302,7 +2324,7 @@ GNN의 결정이 왜 그런지 설명 어려움.
 
 **Multimodal Models**: CLIP·LLaVA·GPT-4o·Claude 3/4, 텍스트·이미지·오디오·비디오 통합. 공학에서 논문+그림+데이터 통합 이해에 유용.
 
-**Test-Time Scaling**: o1·o3·Deepseek R1의 추론 시간을 늘려 성능 향상. 박사 연구에서 복잡한 추론 문제에 적용.
+**Test-Time Scaling**: o1·o3·DeepSeek R1처럼 추론 시간을 늘려 성능 향상. 박사 연구에서 복잡한 추론 문제에 적용.
 
 **Speculative Decoding**: 작은 모델의 예측을 큰 모델로 검증해 추론 속도 향상. 실용화 중.
 
@@ -2310,7 +2332,7 @@ GNN의 결정이 왜 그런지 설명 어려움.
 
 ### 박사 연구의 적용 전략
 
-**박사 1-2년차**: 기초 아키텍처 (ch22 앞부분) 확실히. 새 기술은 호기심 수준.
+**박사 1-2년차**: 기초 아키텍처 (이 장 앞부분) 확실히. 새 기술은 호기심 수준.
 
 **박사 3-4년차**: 본인 분야와 관련된 1-2개 선택 (예: CV면 Diffusion, 시계열이면 Mamba). 깊이 탐구.
 
@@ -2320,7 +2342,7 @@ GNN의 결정이 왜 그런지 설명 어려움.
 
 ### 빠른 변화에 대응하는 법
 
-딥러닝 분야가 매 6-12개월마다 큰 전환. 박사 5-7년 동안 3-5번의 주요 변화. 대응:
+딥러닝 분야가 매 6-12개월마다 큰 전환. 박사 5-7년 동안 5번 이상의 주요 변화. 대응:
 
 **대응 1: 기초에 집중**.
 기본 원리(gradient descent·attention·generative modeling)는 변하지 않음. 기초가 탄탄하면 새 기술을 빠르게 흡수.
@@ -2332,7 +2354,7 @@ GNN의 결정이 왜 그런지 설명 어려움.
 새 기술이 나오면 **1주일 안에 본인 데이터에 시도**. 작동하면 깊이 탐구, 안 맞으면 포기.
 
 **대응 4: 커뮤니티 참여**.
-Twitter/X·arXiv·Hugging Face의 learning을 주 1회 2-3시간. 트렌드를 놓치지 않음.
+Twitter/X·arXiv·Hugging Face를 주 1회 2-3시간 훑어본다. 트렌드를 놓치지 않음.
 
 **대응 5: 본인의 차별화 축**.
 최신 기술을 따라가되, 본인의 고유 기여(공학 문제·도메인 지식)를 유지. 최신 기술이 바뀌어도 본인의 차별화는 유지.
@@ -2345,10 +2367,10 @@ Twitter/X·arXiv·Hugging Face의 learning을 주 1회 2-3시간. 트렌드를 �
 
 ---
 
-## 마지막: 사전학습 시대의 박사 연구의 새 균형
+## 정리
 
-박사 과정에서 "모든 것을 밑바닥부터 학습해야 한다"는 과거의 믿음을 내려놓는다. 사전학습 모델이 도구라는 것을 인정한다. 박사 연구의 기여가 모델을 어떻게 활용하는가에 있다.
+딥러닝은 강력한 도구이지만, 모든 문제의 해답은 아니다. MLP, CNN, RNN/LSTM, Transformer 각각은 특정 유형의 데이터와 문제에 적합하다. 아키텍처 선택은 데이터 유형과 문제의 특성에서 출발해야 하며, 항상 간단한 모델에서 시작해서 필요한 만큼만 복잡도를 높여야 한다.
 
-박사 1-2년차에 사전학습 모델의 활용을 배운다. Hugging Face Transformers, timm, torchvision의 튜토리얼을 완성. 박사 중반에 여러 사전학습 모델을 비교. 박사 후반에 분야의 고유한 적용을 만든다.
+학습이 잘 되는지 확인하려면 학습 곡선을 반드시 그려야 하고, 학습이 안 될 때는 체계적인 디버깅 체크리스트를 따라야 한다. 그리고 무엇보다, 딥러닝 모델의 예측이 물리적으로 타당한지를 반드시 검증해야 한다. 공학자가 딥러닝을 쓰는 이유는 문제를 더 잘 풀기 위해서이지, 딥러닝을 쓰기 위해서가 아니다.
 
-사전학습 모델이 박사의 기여를 감소시키지 않는다. 기여의 위치를 이동시킨다. 박사 졸업 시점에 사전학습 모델의 전문가이면서 분야의 고유한 적용의 주인공이 된다. 박사 학위가 "모델을 만든 사람"이 아니라 "모델을 분야에 가져온 사람"의 증거가 된다.
+다음 장에서는 ML 프로젝트의 전체 파이프라인을 구체적으로 다룬다. 데이터 수집부터 결과 해석, 재현성 확보까지, 실제로 프로젝트를 수행할 때 각 단계에서 무엇을 해야 하는지를 상세하게 설명한다.

@@ -52,7 +52,7 @@ Word의 문제는 대규모 문서에서 드러난다. 논문이 50페이지를 
 
 ## LaTeX 입문
 
-LaTeX을 처음 시작한다면, Overleaf(overleaf.com)에서 시작하는 것을 강력 추천한다. 로컬에 LaTeX을 설치할 필요가 없고, 브라우저에서 바로 편집하고 컴파일할 수 있다. 무료 계정으로도 충분히 사용 가능하다. 공동 편집도 지원해서, 구글 독스처럼 여러 사람이 동시에 편집할 수 있다.
+LaTeX을 처음 시작한다면, Overleaf(overleaf.com)에서 시작하는 것을 강력 추천한다. 로컬에 LaTeX을 설치할 필요가 없고, 브라우저에서 바로 편집하고 컴파일할 수 있다. 혼자 쓸 때는 무료 계정으로도 충분하다. 공동 편집도 지원해서, 구글 독스처럼 여러 사람이 동시에 편집할 수 있다. 다만 무료 계정은 프로젝트당 초대할 수 있는 공동 편집자가 1명이다.
 
 ### 기본 문서 구조
 
@@ -63,7 +63,7 @@ LaTeX 문서는 텍스트 안에 명령어(backslash로 시작하는)를 넣어�
 \usepackage{amsmath}        % 수식
 \usepackage{graphicx}       % 그림
 \usepackage{booktabs}       % 깔끔한 표
-\usepackage[utf8]{inputenc} % UTF-8 인코딩
+\usepackage{kotex}          % 한글 (XeLaTeX으로 컴파일)
 
 \title{논문 제목}
 \author{이름}
@@ -94,7 +94,7 @@ LaTeX의 진가가 드러나는 부분이다. 인라인 수식은 `$E = mc^2$`�
 \end{equation}
 ```
 
-이 코드가 컴파일되면 아름다운 수식이 자동 번호와 함께 출력된다. `\ref{eq:constitutive}`으로 본문에서 "식 (1)"과 같이 참조할 수 있고, 수식이 추가되거나 삭제되어도 번호가 자동으로 갱신된다.
+이 코드가 컴파일되면 아름다운 수식이 자동 번호와 함께 출력된다. `식~\eqref{eq:constitutive}`로 본문에서 "식 (1)"과 같이 참조할 수 있고, 수식이 추가되거나 삭제되어도 번호가 자동으로 갱신된다.
 
 ### 표와 그림
 
@@ -173,7 +173,7 @@ Zotero와 LaTeX을 연동하는 가장 효율적인 방법은 Better BibTeX 플�
 
 한국어가 모국어인 연구자에게 영어 논문 작성은 이중의 부담이다. 연구 내용을 영어로 표현하는 것 자체가 어렵고, 문법, 어휘, 문체까지 신경 써야 한다. 다행히 좋은 도구들이 있다.
 
-**Grammarly**: 영문 교정의 대표 도구. 무료 버전으로도 기본 문법 오류와 맞춤법을 교정한다. Premium(유료)은 문체, 어조, 명확성까지 제안한다. 브라우저 확장, Word 플러그인, 독립 앱으로 사용 가능하다. 학술 영어에 특화된 것은 아니지만, 기초적인 문법 오류를 잡는 데 매우 효과적이다.
+**Grammarly**: 영문 교정의 대표 도구. 무료 버전으로도 기본 문법 오류와 맞춤법을 교정한다. Pro(유료)는 문체, 어조, 명확성까지 제안한다. 브라우저 확장, Word 플러그인, 독립 앱으로 사용 가능하다. 학술 영어에 특화된 것은 아니지만, 기초적인 문법 오류를 잡는 데 매우 효과적이다.
 
 **DeepL**: 번역 도구이지만 영문 교정에도 활용할 수 있다. 한국어로 쓴 문장을 DeepL로 영어로 번역하면, 문법적으로 정확하고 자연스러운 영어 문장이 나온다. 이것을 출발점으로 삼아 학술적 어조로 다듬는 전략이 효과적이다. 다만 번역기가 의미를 미묘하게 바꾸는 경우가 있으므로, 반드시 검토해야 한다.
 
@@ -227,7 +227,7 @@ Google Calendar를 쓰면 된다. 복잡하게 생각할 것 없다. 수업, 세
 <span class="highlight-box-icon">⚠️</span>
 <div class="highlight-box-content">
 <p><strong>도구 과부하 경고</strong></p>
-<p>생산성 도구의 역설이 있다. 도구가 너무 많으면 오히려 생산성이 떨어진다. 노트는 Notion에, 할 일은 Todoist에, 논문 메모는 Obsidian에, 캘린더는 Google에, 소통은 Slack과 이메일과 카톡에. 이렇게 정보가 5개 도구에 분산되면 아무것도 찾을 수 없게 된다. 도구는 최소한으로 유지하라. 하나의 도구가 여러 기능을 충분히 해낸다면, 굳이 기능별로 다른 도구를 쓸 필요가 없다. "Best tool for each job"이 아니라 "Good enough tool for most jobs"가 대학원생에게는 맞는 전략이다.</p>
+<p>생산성 도구의 역설이 있다. 도구가 너무 많으면 오히려 생산성이 떨어진다. 노트는 Notion에, 할 일은 Todoist에, 논문 메모는 Obsidian에, 캘린더는 Google에, 소통은 Slack과 이메일과 카톡에. 이렇게 정보가 7개 도구에 분산되면 아무것도 찾을 수 없게 된다. 도구는 최소한으로 유지하라. 하나의 도구가 여러 기능을 충분히 해낸다면, 굳이 기능별로 다른 도구를 쓸 필요가 없다. "Best tool for each job"이 아니라 "Good enough tool for most jobs"가 대학원생에게는 맞는 전략이다.</p>
 </div>
 </div>
 
@@ -242,7 +242,7 @@ Google Calendar를 쓰면 된다. 복잡하게 생각할 것 없다. 수업, 세
 `Makefile`은 빌드 자동화 도구다. 원래 C/C++ 컴파일을 위해 만들어졌지만, 연구 워크플로우 자동화에도 매우 유용하다.
 
 ```makefile
-# Makefile 예시
+.PHONY: all data analysis plots paper clean
 all: data analysis plots paper
 
 data:
@@ -398,25 +398,13 @@ Overleaf 유료 플랜에서는 Git 연동 기능을 제공한다. Overleaf 프�
 
 Overleaf 없이 Git만으로 LaTeX 논문을 관리하는 것도 충분히 가능하다. 이 경우 아래 규칙을 따르면 충돌을 최소화할 수 있다.
 
-**.gitignore 설정**: LaTeX은 컴파일 시 보조 파일을 많이 생성한다. *.aux, *.log, *.bbl, *.blg, *.out, *.toc, *.pdf(컴파일 결과물)를 .gitignore에 추가하여, 소스 파일만 추적한다. 불필요한 파일이 커밋되면 diff가 지저분해지고 충돌이 잦아진다.
+**.gitignore 설정**: LaTeX은 컴파일 시 보조 파일을 많이 생성한다. *.aux, *.log, *.bbl, *.blg, *.out, *.toc, main.pdf(컴파일 결과물)를 .gitignore에 추가하여, 소스 파일만 추적한다. 불필요한 파일이 커밋되면 diff가 지저분해지고 충돌이 잦아진다.
 
 **브랜치 전략**: main 브랜치는 항상 컴파일 가능한 상태를 유지한다. 대규모 수정(섹션 재구성, 새로운 실험 결과 추가)은 별도 브랜치에서 작업하고, 컴파일이 확인된 후 main에 병합한다. "main은 항상 돌아가는 원고"라는 원칙을 지키면, 어느 시점에서든 안전한 버전으로 돌아갈 수 있다.
 
 **.bib 파일 충돌 방지**: 참고문헌 파일(.bib)은 여러 저자가 동시에 수정할 때 충돌이 잦다. 간단한 규칙 하나로 충돌을 크게 줄일 수 있다. 항목을 citation key 알파벳순으로 정렬하는 것이다. 각자 새 항목을 추가할 때 알파벳 순서에 맞는 위치에 넣으면, 다른 위치에서 수정이 발생하므로 충돌 확률이 줄어든다.
 
 **커밋 메시지 규칙**: "update"나 "fix" 같은 모호한 메시지 대신, "Section 3: 실험 결과 표 추가", "Eq. 5: 유도 과정 보완", "Reviewer 2 코멘트 #3 반영" 등 구체적으로 적는다. 나중에 특정 변경 시점을 찾아야 할 때 이 메시지가 결정적으로 도움이 된다.
-
----
-
-## 도구보다 중요한 것
-
-이 장 전체에서 수많은 도구를 소개했다. LaTeX, Overleaf, Zotero, Grammarly, Notion, Obsidian, Slack, Makefile. 그런데 솔직히 말해야 할 것이 있다. 도구를 아무리 잘 갖춰도, 연구를 대신해 주지는 않는다.
-
-가장 생산적인 연구자를 관찰해 보면, 그들이 반드시 가장 좋은 도구를 쓰는 것은 아니다. 어떤 교수는 아직도 emacs에서 LaTeX을 쓰고, 참고문헌을 수동으로 관리하고, 이메일로 모든 소통을 한다. 그럼에도 매년 고품질 논문을 여러 편 낸다. 도구가 아니라 습관과 집중력이 생산성의 진짜 원천이기 때문이다.
-
-매일 30분씩 논문을 쓰는 습관, 읽은 논문을 바로 정리하는 습관, 코드를 수정하면 바로 커밋하는 습관, 아이디어가 떠오르면 즉시 적는 습관. 이런 습관들이 어떤 도구보다 강력하다. 도구는 이 습관을 지원하는 인프라일 뿐이다.
-
-도구에 대한 조언을 한 문장으로 요약하면 이것이다. **"쓸 만한 도구를 골라서, 익숙해질 때까지 쓰고, 쓸데없이 바꾸지 마라."** 6개월마다 새로운 노트 앱으로 갈아타는 것보다, 하나의 도구에 모든 기록을 꾸준히 쌓는 것이 100배 더 가치 있다.
 
 ---
 
@@ -449,7 +437,7 @@ LaTeX은 40년 이상 학술 출판의 표준이었지만, 진입 장벽이 높�
 
 ## 연구를 위한 지식 관리 시스템
 
-대학원 5-6년 동안 읽은 논문, 떠올린 아이디어, 작성한 노트는 수천 건이 된다. 이것을 어떻게 정리하고 검색할 수 있게 만들 것인가는 연구 효율을 결정한다. ch04에서 일일 연구 노트 작성을 다뤘다면, 여기서는 전체 지식을 장기적으로 관리하는 시스템에 집중한다.
+대학원 5-7년 동안 읽은 논문, 떠올린 아이디어, 작성한 노트는 수천 건이 된다. 이것을 어떻게 정리하고 검색할 수 있게 만들 것인가는 연구 효율을 결정한다. ch04에서 일일 연구 노트 작성을 다뤘다면, 여기서는 전체 지식을 장기적으로 관리하는 시스템에 집중한다.
 
 <div class="highlight-box info">
   <span class="highlight-box-icon">ℹ️</span>
@@ -502,7 +490,7 @@ research-vault/
 └── templates/             ← 노트 템플릿
 ```
 
-**연결의 힘 활용하기.** PKM의 진정한 가치는 노트를 만드는 것이 아니라 노트들을 연결하는 데 있다. 새 논문 노트를 작성할 때, 그 논문이 다루는 개념(예: PINN)을 [[PINN]]으로 링크한다. 그러면 [[PINN]] 노트에는 자동으로 "이 논문이 PINN을 다룬다"는 역참조가 쌓인다. 시간이 지나면 PINN 노트가 본인이 읽은 모든 PINN 관련 논문의 종합 인덱스가 된다. 이것을 손으로 만들면 며칠이 걸릴 작업이 자동으로 만들어진다.
+**연결의 힘 활용하기.** PKM의 진정한 가치는 노트를 만드는 것이 아니라 노트들을 연결하는 데 있다. 새 논문 노트를 작성할 때, 그 논문이 다루는 개념(예: PINN)을 [[PINN]]으로 링크한다. 그러면 [[PINN]] 노트에는 자동으로 "이 논문이 PINN을 다룬다"는 역참조가 쌓인다. 시간이 지나면 PINN 노트가 본인이 읽은 모든 PINN 관련 논문의 종합 인덱스가 된다. 손으로 만들면 며칠이 걸릴 인덱스가 자동으로 만들어진다.
 
 **Atomic Notes 원칙.** 한 노트는 한 가지 아이디어만 다룬다. "PINN의 모든 것"이라는 거대한 노트는 검색도 어렵고 재사용도 어렵다. 대신 "PINN의 손실 함수 가중치 조정", "PINN의 boundary layer 문제", "PINN과 FEM의 비교" 같은 작은 노트들로 쪼갠다. 각 노트가 작고 독립적이면 다른 노트와 연결하기 쉽고, 새 글을 쓸 때 재사용하기 쉽다. 이것이 Niklas Luhmann의 Zettelkasten 원칙이다.
 
@@ -518,14 +506,14 @@ research-vault/
 
 | 도구 | 특징 |
 |------|------|
-| Zotero PDF Reader | Zotero 7부터 내장. 하이라이트, 노트가 Zotero 라이브러리와 자동 동기화. 무료. |
+| Zotero PDF Reader | Zotero 6부터 내장. 하이라이트, 노트가 Zotero 라이브러리와 자동 동기화. 무료. |
 | GoodReader (iPad) | iPad용 강력한 PDF 리더. 손글씨와 터치 주석 지원. |
 | Notability (iPad) | 노트 필기에 특화. PDF 위에 자유롭게 쓸 수 있음. |
 | LiquidText (iPad/Mac) | PDF를 잘라서 재배열할 수 있는 독특한 인터페이스. 깊이 읽을 때 유용. |
 | Highlights for Mac | 하이라이트와 노트를 Markdown으로 추출. PKM 연동에 좋다. |
 | Adobe Acrobat | 가장 표준적인 도구. 유료. |
 
-**Zotero 중심 워크플로.** 가장 표준적이고 무료인 워크플로는 Zotero를 중심에 두는 것이다. 첫째, **새 논문을 발견하면 Zotero 브라우저 확장(Zotero Connector)으로 한 클릭에 저장한다**. 메타데이터(저자, 제목, 학회, 연도)가 자동으로 저장되고 PDF도 함께 다운로드된다. 둘째, **Zotero 7의 내장 PDF 리더로 읽으면서 하이라이트한다**. 하이라이트는 자동으로 Zotero 데이터베이스에 저장된다. 셋째, **읽은 후 짧은 노트를 작성한다**. "이 논문의 핵심 기여는 X이고, 한계는 Y다. 우리 연구와의 관련성: Z." 이 노트가 나중에 논문 작성 시 참고가 된다. 넷째, **인용이 필요할 때 LaTeX/Word에서 한 클릭으로 삽입한다**(앞서 다룬 ch18의 워크플로).
+**Zotero 중심 워크플로.** 가장 표준적이고 무료인 워크플로는 Zotero를 중심에 두는 것이다. 첫째, **새 논문을 발견하면 Zotero 브라우저 확장(Zotero Connector)으로 한 클릭에 저장한다**. 메타데이터(저자, 제목, 학회, 연도)가 자동으로 저장되고 PDF도 함께 다운로드된다. 둘째, **Zotero의 내장 PDF 리더로 읽으면서 하이라이트한다**. 하이라이트는 자동으로 Zotero 데이터베이스에 저장된다. 셋째, **읽은 후 짧은 노트를 작성한다**. "이 논문의 핵심 기여는 X이고, 한계는 Y다. 우리 연구와의 관련성: Z." 이 노트가 나중에 논문 작성 시 참고가 된다. 넷째, **인용이 필요할 때 LaTeX/Word에서 한 클릭으로 삽입한다**(앞서 다룬 Zotero → LaTeX/Overleaf 워크플로).
 
 **Zotero + Obsidian 연동.** Zotero의 노트를 Obsidian으로 내보내는 플러그인이 있다(Zotero Integration, Obsidian Citation Plugin). Zotero의 하이라이트와 노트가 Obsidian의 마크다운 노트로 자동 변환된다. 이렇게 하면 Zotero의 강력한 인용 관리와 Obsidian의 강력한 노트 연결을 모두 활용할 수 있다. PKM을 진지하게 운영한다면 이 연동을 권장한다.
 
@@ -539,15 +527,15 @@ research-vault/
 
 저널마다 인용 스타일이 다르다. 어떤 저널은 [1] [2] 같은 숫자 인용을, 다른 저널은 (Smith et al., 2020) 같은 저자-연도 인용을 요구한다. 같은 저자-연도라도 세부 형식이 다르다(쉼표 위치, 이탤릭체, 약어). 매번 손으로 바꾸는 것은 비효율적이고 오류가 잘 생긴다. **CSL(Citation Style Language)**이 이 문제를 해결한다.
 
-**CSL이 무엇인가.** CSL은 인용 스타일을 표준화된 XML 형식으로 정의하는 언어다. Zotero, Mendeley, EndNote, Pandoc, Overleaf 모두 CSL을 지원한다. 9000개 이상의 저널 스타일이 CSL로 작성되어 무료로 배포된다(Zotero Style Repository, zotero.org/styles).
+**CSL이 무엇인가.** CSL은 인용 스타일을 표준화된 XML 형식으로 정의하는 언어다. Zotero, Mendeley, Pandoc, Quarto 모두 CSL을 지원한다. 9000개 이상의 저널 스타일이 CSL로 작성되어 무료로 배포된다(Zotero Style Repository, zotero.org/styles).
 
 **저널 스타일 적용 워크플로.** Zotero를 사용한다고 가정하자. 첫째, Zotero Style Repository에서 투고할 저널을 검색한다(예: "IEEE Transactions on Pattern Analysis and Machine Intelligence"). 둘째, 해당 스타일을 한 클릭으로 설치한다. 셋째, Word/LibreOffice의 Zotero 플러그인에서 그 스타일을 선택한다. 모든 인용이 자동으로 그 저널 형식으로 변환된다. 넷째, 다른 저널에 투고하게 되면 스타일만 바꾸면 모든 인용이 한 번에 새 형식으로 바뀐다.
 
-**LaTeX의 경우.** LaTeX은 BibTeX 또는 BibLaTeX을 사용한다. 저널이 제공하는 .bst 파일(BibTeX 스타일 파일)을 사용하면 된다. 대부분의 주요 저널은 .bst 파일을 함께 제공한다. 저널 템플릿을 다운로드하면 그 안에 포함되어 있다. BibLaTeX은 더 현대적인 대안으로, CSL과 일부 호환된다. 새 프로젝트라면 BibLaTeX을 추천한다.
+**LaTeX의 경우.** LaTeX은 BibTeX 또는 BibLaTeX을 사용한다. 저널이 제공하는 .bst 파일(BibTeX 스타일 파일)을 사용하면 된다. 대부분의 주요 저널은 .bst 파일을 함께 제공한다. 저널 템플릿을 다운로드하면 그 안에 포함되어 있다. BibLaTeX은 더 현대적인 대안으로, CSL과는 별개의 자체 스타일 체계를 쓴다. 새 프로젝트라면 BibLaTeX을 추천한다.
 
 **저널이 제공하지 않는 스타일을 만나면.** 가끔 저널이 .bst 파일도 CSL 스타일도 제공하지 않는 경우가 있다. 이때는 Zotero Style Repository에서 가장 비슷한 스타일을 찾아 시작점으로 사용한다. 그 스타일을 다운로드하여 텍스트 에디터로 열면 XML 코드가 보인다. 일부 항목(예: 저자 이름 형식, 연도 위치)을 수동으로 수정할 수 있다. 본격적인 CSL 편집은 학습이 필요하지만, 작은 수정은 어렵지 않다.
 
-**여러 인용 스타일을 다루는 학생의 팁.** 박사 과정 중 논문이 여러 저널을 거치고, 학위 논문도 별도 스타일을 요구한다. 매번 모든 인용을 손으로 바꾸는 것은 끔찍하다. 처음부터 Zotero/EndNote/Mendeley + CSL/BibTeX 워크플로를 정착시키면, 이 모든 변환이 한 번의 설정으로 끝난다. 시간 절감 효과가 박사 과정 5-6년에 걸쳐 누적되면 수십 시간이 된다.
+**여러 인용 스타일을 다루는 학생의 팁.** 박사 과정 중 논문이 여러 저널을 거치고, 학위 논문도 별도 스타일을 요구한다. 매번 모든 인용을 손으로 바꾸는 것은 끔찍하다. 처음부터 Zotero/EndNote/Mendeley + CSL/BibTeX 워크플로를 정착시키면, 이 모든 변환이 한 번의 설정으로 끝난다. 시간 절감 효과가 박사 과정 5-7년에 걸쳐 누적되면 수십 시간이 된다.
 
 ---
 
@@ -628,7 +616,7 @@ research-vault/
 
 **프로젝트의 "일시 정지"와 재개.** 한 논문을 리뷰어에게 보낸 후 3-6개월간 기다리는 시기가 있다. 이때 다른 프로젝트에 몰입하고 나면, 리뷰가 돌아왔을 때 원래 논문의 맥락을 완전히 잊어버리는 경우가 흔하다. 논문을 제출하고 프로젝트를 "일시 정지"할 때, README에 "복귀 시 읽을 것" 섹션을 추가한다. 주요 결정 사항, 예상 리뷰어 질문, 백업 자료의 위치 등을 2-3줄로 남긴다. 리뷰가 돌아왔을 때 이 섹션을 먼저 읽으면 5-10분 만에 맥락을 복원할 수 있다.
 
-**도구 라이선스와 계정의 중앙 관리.** 여러 프로젝트를 돌리다 보면 Overleaf, Grammarly, DeepL Pro, Adobe Acrobat 등 다양한 유료 도구를 쓰게 된다. 각 도구의 계정, 구독 상태, 공유 링크를 별도의 노트 파일(예: `~/research/tools.md`)에 중앙 관리한다. 프로젝트별로 어떤 Overleaf 프로젝트 링크를 쓰는지, 공저자가 누구에게 초대되었는지 기록한다. 프로젝트가 끝난 후에도 구독을 계속 내고 있지는 않은지 점검한다.
+**도구 라이선스와 계정의 중앙 관리.** 여러 프로젝트를 돌리다 보면 Overleaf, Grammarly, DeepL Pro, Adobe Acrobat 등 다양한 유료 도구를 쓰게 된다. 각 도구의 계정, 구독 상태, 공유 링크를 별도의 노트 파일(예: `~/research/tools.md`)에 중앙 관리한다. 프로젝트별로 어떤 Overleaf 프로젝트 링크를 쓰는지, 어느 공저자를 초대했는지 기록한다. 프로젝트가 끝난 후에도 구독을 계속 내고 있지는 않은지 점검한다.
 
 > 동시 여러 논문 관리는 박사 후반과 포닥 시기에 본격화되는 기술이다. 이 기술 없이 2-3개의 동시 프로젝트를 운영하면, 실제 연구 시간보다 "어디까지 했더라" 찾는 시간이 더 길어진다. 조기에 표준 폴더 구조, README 습관, 주간 리뷰 루틴을 몸에 익히는 것이 장기적으로 가장 큰 생산성 향상을 가져온다. 도구는 단순해도 된다. 중요한 것은 일관성이다.
 
@@ -640,7 +628,7 @@ research-vault/
 
 <div class="highlight-box highlight-warning">
 
-**포맷 변환의 숨은 비용.** 논문 한 편이 리젝되고 다른 저널에 투고될 때까지의 평균 "포맷 변환 시간"은 공학 분야에서 8-16시간이다. 박사 5년 동안 5편의 논문을 각각 2-3번씩 투고한다면, 포맷 변환에만 총 100-200시간(약 2-4주)을 쓴다. 이것이 모두 생산적인 작업이 아니라 "다시 맞추기"에 쓰인 시간이다. 포맷 변환 전략을 알면 이 시간을 절반 이하로 줄일 수 있다.
+**포맷 변환의 숨은 비용.** 논문 한 편이 리젝되고 다른 저널에 투고할 때 포맷을 다시 맞추는 데 하루 이틀이 들곤 한다. 박사 과정 동안 5편의 논문을 각각 2-3번씩 투고한다면, 포맷 변환에만 몇 주를 쓰는 셈이다. 이것이 모두 생산적인 작업이 아니라 "다시 맞추기"에 쓰인 시간이다. 포맷 변환 전략을 알면 이 시간을 절반 이하로 줄일 수 있다.
 
 </div>
 
@@ -661,7 +649,7 @@ research-vault/
 
 이 모든 항목이 저널마다 미묘하게 다르다. 하나하나 수정하는 것이 시간 낭비다.
 
-**전략 1: "저널-불가지론적" LaTeX 소스 작성.**
+**전략 1: "저널 중립적" LaTeX 소스 작성.**
 
 가장 강력한 전략은 **처음부터 저널에 특화되지 않은 소스를 작성**하는 것이다. 이것이 무슨 말인지 구체적으로 본다.
 
@@ -697,7 +685,11 @@ research-vault/
 **파일 구조**:
 ```
 paper/
+├── title.tex             # 제목
+├── abstract.tex          # 초록
 ├── content.tex           # 본문 내용 (중립)
+├── authors_ieee.tex      # 저자 정보 (IEEE 형식)
+├── authors_elsevier.tex  # 저자 정보 (Elsevier 형식)
 ├── references.bib        # 참고문헌
 ├── figures/              # 그림
 ├── ieee_wrapper.tex      # IEEE 투고용
@@ -736,7 +728,7 @@ paper/
 \begin{document}
 \begin{frontmatter}
 \title{\input{title.tex}}
-\author{\input{authors_elsevier.tex}}
+\input{authors_elsevier.tex}
 \begin{abstract}
 \input{abstract.tex}
 \end{abstract}
@@ -757,13 +749,13 @@ paper/
 
 ```latex
 % content.tex에서는 항상 이것 사용
-Figure~\figref{overview} shows our architecture.
+\figref{overview} shows our architecture.
 
 % ieee_wrapper.tex의 정의
-\newcommand{\figref}[1]{\ref{fig:#1}}
-
-% 다른 저널 wrapper의 정의 (예: nature)
 \newcommand{\figref}[1]{Fig.~\ref{fig:#1}}
+
+% 다른 저널 wrapper의 정의 (예: ACM)
+\newcommand{\figref}[1]{Figure~\ref{fig:#1}}
 ```
 
 이것이 수십 개의 작은 차이를 한 곳에서 관리할 수 있게 한다.
@@ -780,6 +772,7 @@ Figure~\figref{overview} shows our architecture.
 Markdown은 매우 단순하고 "저널 중립적"이다. 모든 저널 특화 요소는 template에서 처리된다.
 
 **장점**: Markdown만 알면 되고, 변환이 자동.
+
 **단점**: 복잡한 수식이나 표는 결국 LaTeX 문법을 섞어 써야 한다. 완전히 "LaTeX 없이" 하기는 어렵다.
 
 이 접근은 수식이 많지 않은 분야(컴퓨터 과학 일부, 응용 분야)에 더 적합하다.
@@ -909,7 +902,7 @@ Zotero, EndNote의 Word 플러그인으로 참고문헌을 관리한다. 스타�
 3. **Related Work 압축**: 개별 논문 설명 대신 그룹화하여 서술.
 4. **표를 그림으로**: 표 대신 바 차트로 정보 압축.
 5. **Supplementary로 이동**: 부수적 실험, 긴 유도식, 추가 세부사항을 Supplementary로.
-6. **긴 문장 나누기/압축**: 두 문장을 한 문장으로, 또는 두 단락을 한 단락으로.
+6. **문장과 단락 합치기**: 두 문장을 한 문장으로, 또는 두 단락을 한 단락으로.
 7. **수식 간소화**: 여러 단계로 유도한 식을 핵심 결과만.
 8. **참고문헌 줄이기**: 50개 중에서 진짜 필요한 것만 남김.
 
@@ -935,7 +928,7 @@ Zotero, EndNote의 Word 플러그인으로 참고문헌을 관리한다. 스타�
 
 이렇게 개선된 원고가 새 저널에서 더 나은 결과를 낳는다. "같은 원고를 그대로 재투고"보다 "개선된 원고를 재투고"가 훨씬 나은 전략이다.
 
-> 저널 포맷 변환은 박사 과정의 숨겨진 시간 소비자다. 전략 없이 접근하면 논문 한 편당 수십 시간을 낭비한다. Wrapper 파일, 매크로, 자동화 도구를 배우는 데 몇 시간을 투자하면, 박사 5년 동안 수백 시간을 절약한다. 더 중요한 것은 변환의 감정적 피로를 줄이는 것이다. 리젝 후 빠르게 재투고할 수 있는 능력이 박사 과정의 속도를 결정한다.
+> 저널 포맷 변환은 박사 과정의 숨겨진 시간 소비자다. 전략 없이 접근하면 논문 한 편당 수십 시간을 낭비한다. Wrapper 파일, 매크로, 자동화 도구를 배우는 데 몇 시간을 투자하면, 박사 과정 내내 포맷 변환 시간을 절반 이하로 줄일 수 있다. 더 중요한 것은 변환의 감정적 피로를 줄이는 것이다. 리젝 후 빠르게 재투고할 수 있는 능력이 박사 과정의 속도를 결정한다.
 
 ---
 
@@ -957,16 +950,16 @@ Zotero, EndNote의 Word 플러그인으로 참고문헌을 관리한다. 스타�
 
 ```
 thesis/
-├── main.tex                 # 본인의 최상위 파일 (장 \input 포함)
-├── preamble.tex            # 본인의 패키지, 명령어 정의
-├── macros.tex              # 본인의 개인 매크로
-├── bibliography.bib        # 본인의 참고문헌 데이터베이스
+├── main.tex                 # 최상위 파일 (장을 \include로 불러옴)
+├── preamble.tex             # 패키지, 명령어 정의
+├── macros.tex               # 개인 매크로
+├── bibliography.bib         # 참고문헌 데이터베이스
 ├── front_matter/
-│   ├── title.tex           # 본인의 제목 페이지
-│   ├── abstract_en.tex     # 본인의 영문 초록
-│   ├── abstract_ko.tex     # 본인의 한국어 초록
-│   ├── acknowledgments.tex # 본인의 감사의 글
-│   └── dedication.tex      # 본인의 헌사 (선택)
+│   ├── title.tex           # 제목 페이지
+│   ├── abstract_en.tex     # 영문 초록
+│   ├── abstract_ko.tex     # 한국어 초록
+│   ├── acknowledgments.tex # 감사의 글
+│   └── dedication.tex      # 헌사 (선택)
 ├── chapters/
 │   ├── ch01_introduction.tex
 │   ├── ch02_background.tex
@@ -991,7 +984,7 @@ thesis/
 
 **핵심 원칙**:
 
-- `main.tex`는 간단해야 한다. 장의 `\input{chapters/ch01_introduction}`만.
+- `main.tex`는 간단해야 한다. 장의 `\include{chapters/ch01_introduction}`만.
 - `preamble.tex`에 모든 패키지와 설정을 분리.
 - 각 장을 독립 파일로. 장 단위 편집이 쉽다.
 - 그림과 표를 장별 서브폴더에 정리. 찾기가 쉽다.
@@ -1004,17 +997,17 @@ thesis/
 ```latex
 \documentclass[12pt,a4paper,oneside]{book}
 
-% 본인의 패키지와 설정
+% 패키지와 설정
 \input{preamble}
 \input{macros}
 
-% 본인의 참고문헌 스타일
+% 참고문헌 스타일
 \usepackage[style=ieee,backend=biber]{biblatex}
 \addbibresource{bibliography.bib}
 
 \begin{document}
 
-% 본인의 Front matter
+% Front matter
 \frontmatter
 \input{front_matter/title}
 \input{front_matter/abstract_en}
@@ -1024,23 +1017,23 @@ thesis/
 \listoffigures
 \listoftables
 
-% 본인의 본문
+% 본문 (부분 컴파일을 위해 \include 사용)
 \mainmatter
-\input{chapters/ch01_introduction}
-\input{chapters/ch02_background}
-\input{chapters/ch03_method1}
-\input{chapters/ch04_method2}
-\input{chapters/ch05_results}
-\input{chapters/ch06_discussion}
-\input{chapters/ch07_conclusion}
+\include{chapters/ch01_introduction}
+\include{chapters/ch02_background}
+\include{chapters/ch03_method1}
+\include{chapters/ch04_method2}
+\include{chapters/ch05_results}
+\include{chapters/ch06_discussion}
+\include{chapters/ch07_conclusion}
 
-% 본인의 부록
+% 부록
 \appendix
-\input{appendices/appA_math}
-\input{appendices/appB_code}
-\input{appendices/appC_data}
+\include{appendices/appA_math}
+\include{appendices/appB_code}
+\include{appendices/appC_data}
 
-% 본인의 참고문헌
+% 참고문헌
 \backmatter
 \printbibliography
 
@@ -1091,7 +1084,7 @@ thesis/
 ```latex
 \newcommand{\figref}[1]{Fig.~\ref{fig:#1}}
 \newcommand{\tabref}[1]{Table~\ref{tab:#1}}
-\newcommand{\eqref}[1]{Eq.~(\ref{eq:#1})}
+\newcommand{\eqnref}[1]{Eq.~(\ref{eq:#1})}
 \newcommand{\secref}[1]{Section~\ref{sec:#1}}
 \newcommand{\chref}[1]{Chapter~\ref{ch:#1}}
 ```
@@ -1100,6 +1093,7 @@ thesis/
 
 **유형 5: TODO 매크로**
 ```latex
+% preamble에 \usepackage{xcolor} 필요
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\NOTE}[1]{\textcolor{blue}{\textbf{[NOTE: #1]}}}
 \newcommand{\CITE}{\textcolor{orange}{\textbf{[CITE]}}}
@@ -1135,7 +1129,7 @@ Zotero에 박사 학위 논문의 장별로 컬렉션을 만든다. 한 논문�
 
 **최적화 1: 부분 컴파일**
 
-현재 작업하는 장만 컴파일. `\includeonly{chapters/ch03_method1}`를 `main.tex`에 추가. ch03만 컴파일. 시간이 1/5로.
+현재 작업하는 장만 컴파일. 각 장을 `\include`로 불러왔다면 `main.tex`의 `\begin{document}` 앞에 `\includeonly{chapters/ch03_method1}`를 추가한다(`\input`으로 불러온 파일에는 작동하지 않는다). ch03만 컴파일. 시간이 1/5로.
 
 **최적화 2: 그림의 PDF 변환**
 
@@ -1184,7 +1178,9 @@ Overleaf는 서버 컴파일이므로 대형 프로젝트에서 느리다. 박�
 *.log
 *.out
 *.toc
-*.xml
+*.lof
+*.lot
+*.run.xml
 *.synctex.gz
 build/
 ```
@@ -1309,6 +1305,14 @@ GitHub/GitLab 외에 추가 백업. 박사 학위 논문의 손실이 치명적.
 
 "완벽한 박사 학위 논문"을 추구하지 않는다. "제출 가능한 박사 학위 논문"이 목표. 완벽은 논문 출판에서 추구.
 
+### 마지막: LaTeX 프로젝트 관리는 박사 학위 논문의 숨은 기술
+
+박사 학위 논문의 LaTeX 프로젝트 관리가 박사 학위의 숨은 기술이다. 학술 논문의 LaTeX에는 익숙하지만 박사 학위 논문의 LaTeX는 다른 규모의 작업이다. 구조, 매크로, 참고문헌, 컴파일, 버전 관리, 템플릿을 체계적으로 다루면 박사 학위 논문의 집필이 "생존"에서 "효율"로 전환된다.
+
+박사 중반부터 박사 학위 논문의 LaTeX 프로젝트를 천천히 시작한다. 디렉토리 구조, 매크로, 참고문헌 시스템을 미리 구축. 박사 후반에 집중 집필의 시기가 오면 시스템 위에서 집필에만 집중할 수 있다. 시스템 구축에 미리 투자한 시간이 집필의 수백 시간을 절약한다.
+
+박사 학위 논문의 LaTeX가 박사의 기술적 결과물의 최종 형태다. LaTeX를 도구가 아니라 박사의 한 부분으로 본다면 박사 학위 논문을 자부심으로 완성할 수 있다.
+
 ---
 
 ## 수식과 표의 고급 LaTeX: 공학 박사의 필수 조판 기술
@@ -1328,7 +1332,7 @@ LaTeX의 수식 환경은 여러 가지가 있고, 각각의 용도가 다르다
 **인라인 수식**: `$...$` 또는 `\(...\)`
 본문에 포함되는 짧은 수식. `\(f(x) = ax + b\)`.
 
-**디스플레이 수식 (번호 없음)**: `\[...\]` 또는 `$$...$$`
+**디스플레이 수식 (번호 없음)**: `\[...\]` (`$$...$$`는 구식이라 피한다)
 별도 줄로 표시되지만 번호가 없는 수식. 짧은 독립 수식.
 
 **equation**: `\begin{equation}...\end{equation}`
@@ -1375,7 +1379,7 @@ f''(x) &= 2a
 두 번째와 세 번째 줄은 LHS 없이 시작. `&=`로 정렬.
 
 **번호 제어**:
-- 특정 줄만 번호: `\nonumber` 또는 `\notag`를 해당 줄 끝에
+- 특정 줄만 번호 빼기: `\nonumber` 또는 `\notag`를 해당 줄 끝에
 - 전체 환경 번호 없이: `align*`
 
 **align 내 텍스트**:
@@ -1425,7 +1429,7 @@ a_{m1} & a_{m2} & \cdots & a_{mn}
 \oint_{C} \mathbf{F} \cdot d\mathbf{r}
 ```
 
-`\,`는 미분의 앞 공백. 생략하면 `dx`가 `\int`에 붙어 보기 안 좋다.
+`\,`는 미분의 앞 공백. 생략하면 `dx`가 피적분함수에 붙어 보기 안 좋다.
 
 **합과 곱**:
 ```latex
@@ -1451,7 +1455,7 @@ x^2 & \text{if } x \geq 0 \\
 공학 논문에서 단위 표기가 중요하다. `siunitx` 패키지를 사용.
 
 ```latex
-\usepackage{siunitx}
+\usepackage[per-mode=symbol,group-separator={,}]{siunitx}
 
 % 숫자
 \num{1234567}  % 1,234,567
@@ -1459,7 +1463,7 @@ x^2 & \text{if } x \geq 0 \\
 
 % 단위
 \si{\meter\per\second\squared}  % m/s²
-\si{\kilo\gram\meter\per\second\squared}  % kg·m/s²
+\si{\kilo\gram\meter\per\second\squared}  % kg m/s²
 
 % 숫자와 단위 결합
 \SI{9.81}{\meter\per\second\squared}  % 9.81 m/s²
@@ -1516,22 +1520,22 @@ E = mc^2 \label{eq:einstein}
 
 **수식의 포맷 팁.**
 
-1. **미분 기호**: `dx`보다 `\mathrm{d}x`가 표준. 매크로로 `\d`를 정의.
+1. **미분 기호**: `dx`보다 `\mathrm{d}x`가 표준. 매크로로 `\dd`를 정의(`\d`는 LaTeX에 이미 있는 명령).
 2. **함수명**: `\sin`, `\cos`, `\log` 등 이미 정의된 함수 사용. 직접 `sin`이라 쓰면 기울임으로 나와 틀림.
 3. **볼드 벡터**: `\mathbf{x}` 또는 `\boldsymbol{x}`. 후자가 수식 모드 기울임과 결합.
 4. **공백 조절**: `\,`(얇은), `\:`(중간), `\;`(두꺼운), `\!`(음수 공백).
-5. **여러 줄 수식의 나눔**: 연산자 앞에서 나누지 뒤에서 나누지 말 것. `... \\ + b ...`가 아니라 `... + \\ b ...`.
+5. **여러 줄 수식의 나눔**: 연산자 앞에서 나누지 뒤에서 나누지 말 것. `... + \\ b ...`가 아니라 `... \\ + b ...`.
 
 **표 환경의 선택.**
 
 LaTeX의 표 환경도 여러 가지가 있다.
 
-**tabular**: 기본 표 환경.
-**tabularx**: 지정 폭에 맞춰 열 자동 조정.
-**booktabs**: 고품질 표 (강력 권장).
-**longtable**: 여러 페이지에 걸친 표.
-**multirow**, **multicolumn**: 행/열 병합.
-**threeparttable**: 표와 설명, 주석을 함께.
+- **tabular**: 기본 표 환경.
+- **tabularx**: 지정 폭에 맞춰 열 자동 조정.
+- **booktabs**: 고품질 표 (강력 권장).
+- **longtable**: 여러 페이지에 걸친 표.
+- **multirow**, **multicolumn**: 행/열 병합.
+- **threeparttable**: 표와 설명, 주석을 함께.
 
 **booktabs로 전문적인 표 만들기.**
 
@@ -1729,7 +1733,7 @@ LaTeX의 수식과 표는 에러가 자주 발생한다.
 1. **"Missing $ inserted"**: 본문에서 수식 모드로 전환 안 됨. `$`로 감쌈.
 2. **"Extra alignment tab"**: 표의 `&` 개수가 선언한 열 수와 안 맞음.
 3. **"Misplaced alignment tab"**: `align` 밖에서 `&` 사용.
-4. **"Package amsmath: Missing & in alignment at position X"**: align 내 `&` 누락.
+4. **"Package amsmath Error: Erroneous nesting of equation structures"**: `equation` 안에 `align`을 넣는 등 수식 환경을 잘못 중첩함. 안쪽은 `aligned`나 `split`으로.
 5. **표가 페이지 밖으로 나감**: 열 폭 지정 필요 (tabularx 또는 p{폭}).
 
 **디버깅 팁**:
@@ -1747,7 +1751,7 @@ LaTeX의 수식과 표는 에러가 자주 발생한다.
 - [ ] 모든 표가 같은 booktabs 스타일
 - [ ] 소수점 자리수가 일관 (2자리 또는 3자리)
 - [ ] 단위 표기 통일 (siunitx 사용)
-- [ ] 참조 형식 일관 (Eq.~1, Table~1 등)
+- [ ] 참조 형식 일관 (Eq. 1, Table 1 등)
 
 Preamble에서 매크로와 설정을 정의하고 모든 곳에 동일하게 적용.
 
@@ -1794,7 +1798,7 @@ print(df.to_latex(
 
 **화학 공학**: `chemformula`, `mhchem`
 ```latex
-\usepackage{mhchem}
+\usepackage[version=4]{mhchem}
 \ce{H2O}  % H₂O
 \ce{2H2 + O2 -> 2H2O}  % 화학 반응식
 ```
@@ -1832,9 +1836,9 @@ print(df.to_latex(
 - **본인 분야의 좋은 논문의 소스**: arXiv에서 .tex 파일 다운로드 가능
 - **TikZ 예시**: texample.net
 
-> 수식과 표의 LaTeX은 공학 박사생의 필수 도구다. 박사 과정 초반에 이 기술에 2-3일을 투자하면 이후 5-6년의 모든 논문 작성에 이익이 돌아온다. 논문의 내용이 아무리 훌륭해도 수식과 표가 엉성하면 독자의 첫 인상이 나빠진다. 반대로 깔끔하고 전문적인 수식과 표는 논문에 "품질의 후광"을 만든다. 박사 1-2년차부터 이 섹션의 원칙들을 실천하라. 모든 논문이 조금씩 더 좋아진다.
+> 수식과 표의 LaTeX은 공학 박사생의 필수 도구다. 박사 과정 초반에 이 기술에 2-3일을 투자하면 이후 5-7년의 모든 논문 작성에 이익이 돌아온다. 논문의 내용이 아무리 훌륭해도 수식과 표가 엉성하면 독자의 첫 인상이 나빠진다. 반대로 깔끔하고 전문적인 수식과 표는 논문에 "품질의 후광"을 만든다. 박사 1-2년차부터 이 섹션의 원칙들을 실천하라. 모든 논문이 조금씩 더 좋아진다.
 
-박사 학위 논문의 LaTeX가 박사의 기술적 결과물의 최종 형태다. LaTeX를 도구가 아니라 박사의 한 부분으로 본다면 박사 학위 논문을 자부심으로 완성할 수 있다.
+---
 
 ## 글쓰기 도구의 통합 워크플로: VS Code + LaTeX + Git의 현대적 조합
 
@@ -1842,7 +1846,7 @@ print(df.to_latex(
 
 <div class="highlight-box highlight-important">
 
-**"Overleaf는 입문에 좋지만 박사 후반에는 부족하다".** Overleaf는 진입 장벽이 낮고 협업이 쉽다. 그러나 인터넷 의존, 큰 프로젝트의 느림, 버전 관리의 제약, 오프라인 작업 불가 등의 한계가 있다. 박사 3-4년차에 여러 논문을 동시에 쓰고, 학위 논문을 시작하고, 데이터와 코드와 논문을 모두 관리하기 시작하면 Overleaf의 한계가 보인다. 로컬 환경에 투자하는 것이 박사 중반에 "시간이 아니라 투자"가 된다. VS Code + LaTeX + Git 조합은 현재의 가장 강력한 로컬 워크플로다.
+**"Overleaf는 입문에 좋지만 박사 후반에는 부족하다".** Overleaf는 진입 장벽이 낮고 협업이 쉽다. 그러나 인터넷 의존, 큰 프로젝트의 느림, 버전 관리의 제약, 오프라인 작업 불가 등의 한계가 있다. 박사 3-4년차에 여러 논문을 동시에 쓰고, 학위 논문을 시작하고, 데이터와 코드와 논문을 모두 관리하기 시작하면 Overleaf의 한계가 보인다. 로컬 환경에 투자하는 것이 박사 중반에 "시간 낭비가 아니라 투자"가 된다. VS Code + LaTeX + Git 조합은 현재의 가장 강력한 로컬 워크플로다.
 
 </div>
 
@@ -1931,7 +1935,7 @@ LaTeX 명령어, 수식, 환경이 색깔로 구분. 가독성 향상.
 문서의 section/subsection 구조를 트리로 표시. 큰 문서의 탐색.
 
 **기능 7: 스니펫**.
-`\fig` → `\begin{figure}...\end{figure}` 자동 확장.
+`BFI` → `\begin{figure}...\end{figure}` 자동 확장.
 
 **이 기능들이 조합되어** LaTeX 작업이 크게 가속화된다.
 
@@ -1974,6 +1978,7 @@ cd my-paper
 git init
 mkdir figures bibliography sections
 touch main.tex
+touch sections/{introduction,methods,results,discussion,conclusion}.tex
 touch bibliography/refs.bib
 touch .gitignore
 ```
@@ -1985,7 +1990,7 @@ touch .gitignore
 *.bbl
 *.blg
 *.out
-*.pdf  # 또는 제외: !final.pdf
+/main.pdf
 *.synctex.gz
 ```
 
@@ -2006,7 +2011,7 @@ touch .gitignore
 \input{sections/results}
 \input{sections/discussion}
 \input{sections/conclusion}
-\bibliographystyle{plain}
+\bibliographystyle{plainnat}
 \bibliography{bibliography/refs}
 \end{document}
 ```
@@ -2052,9 +2057,9 @@ latexmk -pdf main.tex
 
 **최종 커밋**:
 ```bash
-git tag v1.0-submitted
 git add -A
 git commit -m "Initial submission"
+git tag v1.0-submitted
 ```
 
 **이 워크플로가** 처음에는 복잡해 보이지만 점차 자연스러워진다.
@@ -2149,7 +2154,7 @@ thesis/
 
 **main.tex**:
 ```latex
-\documentclass{thesis}
+\documentclass{thesis}  % 학교 템플릿의 클래스 이름으로 바꾼다
 \input{preamble}
 
 \begin{document}
@@ -2181,7 +2186,7 @@ thesis/
 - 병렬 작업 가능 (협업 시)
 - 한 파일의 오류가 다른 파일에 영향 적음
 
-**`\subfile` 패키지**: 각 챕터를 독립적으로 컴파일 가능. 빠른 미리보기.
+**`subfiles` 패키지**: 각 챕터를 독립적으로 컴파일 가능. 빠른 미리보기.
 
 **원격 서버에서의 편집**.
 
@@ -2228,8 +2233,7 @@ VS Code에 AI 어시스턴트 통합.
 - ch09의 AI 글쓰기 원칙 적용
 
 **다른 LLM 통합**:
-- Continue 확장: Claude, GPT-4 등과 통합
-- Codeium: 무료 대안
+- Continue 확장: Claude, GPT 등과 통합
 
 **활용**: 형식적 LaTeX 생성은 AI, 학술 내용은 본인. 이것이 건강한 조합.
 
@@ -2251,7 +2255,7 @@ LaTeX의 PDF 미리보기 설정.
 PDF를 브라우저에서 표시. 외부 창으로 분리 가능.
 
 **SyncTeX 설정**:
-소스 ↔ PDF의 양방향 동기화. `\usepackage[synctex=1]` 또는 컴파일 옵션.
+소스 ↔ PDF의 양방향 동기화. Preamble에 `\synctex=1`을 넣거나 컴파일 옵션 `-synctex=1`을 쓴다.
 
 **듀얼 모니터 팁**: 한 모니터에 VS Code, 다른 모니터에 PDF. 매우 생산적.
 
@@ -2354,12 +2358,12 @@ Overleaf를 완전히 버릴 필요는 없다. 상황에 따라 선택.
 
 이 모든 것이 동시에 너무 복잡할 수 있다. 단계적 학습.
 
-**1주차**: VS Code + LaTeX Workshop 설치, 간단한 .tex 파일 작성.
-**2주차**: Git 기초, 로컬 저장소.
-**3-4주차**: Zotero 연동.
-**5-6주차**: 멀티 파일 프로젝트.
-**7-8주차**: 원격 저장소, 협업.
-**9-10주차**: 고급 기능, 자동화.
+- **1주차**: VS Code + LaTeX Workshop 설치, 간단한 .tex 파일 작성.
+- **2주차**: Git 기초, 로컬 저장소.
+- **3-4주차**: Zotero 연동.
+- **5-6주차**: 멀티 파일 프로젝트.
+- **7-8주차**: 원격 저장소, 협업.
+- **9-10주차**: 고급 기능, 자동화.
 
 **원칙**: 한 번에 한 가지씩. 모든 것을 동시에 배우려 하지 말자.
 
@@ -2390,16 +2394,16 @@ Overleaf를 완전히 버릴 필요는 없다. 상황에 따라 선택.
 
 이 모든 설정에 시간이 든다. 회수는 언제 올까.
 
-**초기 설정**: 5-10시간 (1-2일)
-**학습 기간**: 2-4주 (점진적)
-**익숙해짐**: 2-3개월
+- **초기 설정**: 5-10시간 (1-2일)
+- **학습 기간**: 약 10주 (점진적)
+- **익숙해짐**: 2-3개월
 
 **회수**:
 - **6개월 후**: 투자 회수 시작
 - **1년 후**: 확연히 더 생산적
-- **박사 전체**: 수천 시간 절약
+- **박사 전체**: 수백 시간 절약
 
-**계산**: 박사 5-6년 동안 논문 10편 + 학위 논문 = 수만 줄의 LaTeX. 하루 10% 시간 절약 = 전체 수백 시간. 투자 대비 100배 이상.
+**계산**: 박사 5-7년 동안 논문 10편 + 학위 논문 = 수만 줄의 LaTeX. 하루 10% 시간 절약 = 전체 수백 시간. 투자 대비 수십 배.
 
 **지속적 개선**.
 
@@ -2453,7 +2457,7 @@ Overleaf를 완전히 버릴 필요는 없다. 상황에 따라 선택.
 <p><strong>2025년 박사 논문 작성의 새 지형</strong></p>
 <p>2020년 이전: LaTeX + Grammarly + 영어 교정 서비스가 표준.<br>
 2025년: Claude·GPT-5로 초안·다듬기, Semantic Scholar로 관련 논문, Elicit로 문헌 검토, Paperpal로 학술 교정, DeepL로 번역, Overleaf 또는 VS Code + LaTeX로 조판.<br>
-새 도구들이 <em>논문 작성의 시간을 30-50% 단축</em>할 수 있지만, 잘못 쓰면 윤리·저자성 문제가 생긴다. 도구의 기술과 윤리를 함께 배워야 한다.</p>
+새 도구들이 <em>논문 작성 시간을 크게 단축</em>할 수 있지만, 잘못 쓰면 윤리·저자성 문제가 생긴다. 도구의 기술과 윤리를 함께 배워야 한다.</p>
 </div>
 </div>
 
@@ -2489,7 +2493,7 @@ Overleaf를 완전히 버릴 필요는 없다. 상황에 따라 선택.
 
 **단계 6: 그림·시각화**.
 - **Claude·GPT**: matplotlib·plotly 코드 생성
-- **Gamma·Tome**: 프레젠테이션 자동 생성
+- **Gamma**: 프레젠테이션 자동 생성
 - **DALL-E·Midjourney**: 다이어그램 (논문 Figure에는 제한적)
 - **경계**: 데이터의 시각화는 본인이 검증. ch10의 Figure 원칙.
 
@@ -2522,13 +2526,13 @@ Overleaf를 완전히 버릴 필요는 없다. 상황에 따라 선택.
 |---|---|---|---|
 | Claude Pro | 긴 맥락·학술 톤·코드 | $20/월 | 핵심 도구 |
 | GPT-5 | 범용 최고 성능 | $20/월 | Claude 대안 |
-| Grammarly Premium | 문법·스타일 | $12/월 | 학생 무료 |
+| Grammarly Pro | 문법·스타일 | $12/월 (연 결제) | 무료판으로 시작 |
 | Paperpal | 학술 교정 | $19/월 | ESL 박사 유용 |
 | DeepL Pro | 번역 | $10/월 | 한국 박사 필수 |
 | Elicit | AI 문헌 검토 | Free tier | 유용 |
 | Semantic Scholar | 논문 검색·관계 | Free | 필수 |
 | Zotero | 참고문헌 | Free | 필수 |
-| Overleaf | LaTeX 온라인 | $15/월 | 협업 시 필요 |
+| Overleaf | LaTeX 온라인 | 학생 $13/월 (연 결제 $98) | 협업 시 필요 |
 | Notion AI / Mem | 노트 + AI | $10-20/월 | 선택 |
 
 **박사 권장 월 $30-50 스택**: Claude Pro + DeepL Pro + Zotero + Semantic Scholar + Overleaf (필요 시)
@@ -2621,14 +2625,18 @@ AI에게 생각을 맡기면 본인의 사고 근육이 약해짐. 어려운 문
 
 ### 마지막: AI는 도구이지 대체자가 아니다
 
-2022+ AI 시대의 논문 작성은 이전 시대와 근본적으로 다르다. 10단계 모든 작업에 AI 도구가 있고, 월 $30-50의 스택으로 박사의 글쓰기 효율이 30-50% 향상. 그러나 4가지 경계(저자성·독창성·투명성·검증)를 지키면서 사용해야 본인의 학자적 정체성이 유지된다. 도구가 아무리 좋아져도 **본인의 사고·판단·목소리**가 박사 논문의 핵심이다.
+2022+ AI 시대의 논문 작성은 이전 시대와 근본적으로 다르다. 10단계 모든 작업에 AI 도구가 있고, 월 $30-50의 스택으로 박사의 글쓰기 효율이 크게 오른다. 그러나 4가지 경계(저자성·독창성·투명성·검증)를 지키면서 사용해야 본인의 학자적 정체성이 유지된다. 도구가 아무리 좋아져도 **본인의 사고·판단·목소리**가 박사 논문의 핵심이다.
 
-> 2022+ AI 시대의 논문 작성은 10단계마다 AI 도구가 있고, 박사의 효율을 30-50% 향상한다. 그러나 저자성·독창성·투명성·검증의 4가지 경계를 지키면서 써야 한다. 박사 권장 스택(Claude Pro·DeepL Pro·Zotero·Semantic Scholar·Overleaf)으로 월 $30-50에 현대적 글쓰기 환경을 만든다. 도구가 아무리 좋아져도 본인의 사고·판단·목소리가 박사 논문의 핵심이다.
+> 2022+ AI 시대의 논문 작성은 10단계마다 AI 도구가 있고, 박사의 글쓰기 효율을 크게 높인다. 그러나 저자성·독창성·투명성·검증의 4가지 경계를 지키면서 써야 한다. 박사 권장 스택(Claude Pro·DeepL Pro·Zotero·Semantic Scholar·Overleaf)으로 월 $30-50에 현대적 글쓰기 환경을 만든다. 도구가 아무리 좋아져도 본인의 사고·판단·목소리가 박사 논문의 핵심이다.
 
 ---
 
-## 마지막: LaTeX 프로젝트 관리는 박사 학위 논문의 숨은 기술
+## 도구보다 중요한 것
 
-박사 학위 논문의 LaTeX 프로젝트 관리가 박사 학위의 숨은 기술이다. 학술 논문의 LaTeX에는 익숙하지만 박사 학위 논문의 LaTeX는 다른 규모의 작업이다. 구조, 매크로, 참고문헌, 컴파일, 버전 관리, 템플릿을 체계적으로 다루면 박사 학위 논문의 집필이 "생존"에서 "효율"로 전환된다.
+이 장 전체에서 수많은 도구를 소개했다. LaTeX, Overleaf, Zotero, Grammarly, Notion, Obsidian, Slack, Makefile. 그런데 솔직히 말해야 할 것이 있다. 도구를 아무리 잘 갖춰도, 연구를 대신해 주지는 않는다.
 
-박사 중반부터 박사 학위 논문의 LaTeX 프로젝트를 천천히 시작한다. 디렉토리 구조, 매크로, 참고문헌 시스템을 미리 구축. 박사 후반에 집중 집필의 시기가 오면 시스템 위에서 집필에만 집중할 수 있다. 시스템 구축에 미리 투자한 시간이 집필의 수백 시간을 절약한다.
+가장 생산적인 연구자를 관찰해 보면, 그들이 반드시 가장 좋은 도구를 쓰는 것은 아니다. 어떤 교수는 아직도 emacs에서 LaTeX을 쓰고, 참고문헌을 수동으로 관리하고, 이메일로 모든 소통을 한다. 그럼에도 매년 고품질 논문을 여러 편 낸다. 도구가 아니라 습관과 집중력이 생산성의 진짜 원천이기 때문이다.
+
+매일 30분씩 논문을 쓰는 습관, 읽은 논문을 바로 정리하는 습관, 코드를 수정하면 바로 커밋하는 습관, 아이디어가 떠오르면 즉시 적는 습관. 이런 습관들이 어떤 도구보다 강력하다. 도구는 이 습관을 지원하는 인프라일 뿐이다.
+
+도구에 대한 조언을 한 문장으로 요약하면 이것이다. **"쓸 만한 도구를 골라서, 익숙해질 때까지 쓰고, 쓸데없이 바꾸지 마라."** 6개월마다 새로운 노트 앱으로 갈아타는 것보다, 하나의 도구에 모든 기록을 꾸준히 쌓는 것이 100배 더 가치 있다.

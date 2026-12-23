@@ -204,7 +204,7 @@ PINN이 기존 수치해석(FEM, FDM, FVM)을 대체할 수 있을까? 솔직한
 <li>희소 데이터 통합: 부분적 실험 데이터 + 물리 법칙으로 전체 해를 복원할 때</li>
 <li>복잡한 형상의 메쉬 없는 해석: 메쉬 생성이 어려운 형상에서 (PINN은 메쉬가 필요 없다)</li>
 <li>다중 물리 문제: 여러 물리 현상이 결합된 문제에서 유연한 적용 가능</li>
-<li>파라미터 스터디: 경계조건이나 물성치를 바꿔가며 빠르게 근사해를 구할 때</li>
+<li>파라미터 스터디: 경계조건이나 물성치를 신경망의 입력 변수로 함께 넣어 학습해 두고, 값을 바꿔가며 빠르게 근사해를 구할 때</li>
 </ul>
 </div>
 <div class="dont-box">
@@ -233,7 +233,7 @@ PINN이 기존 수치해석(FEM, FDM, FVM)을 대체할 수 있을까? 솔직한
 
 대리 모델은 "비싼 함수를 싼 함수로 근사하는 것"이다. 제한된 횟수의 시뮬레이션(훈련 데이터)을 수행하고, 그 입출력 관계를 빠른 수학적 모델로 학습한다. 학습된 대리 모델은 밀리초 단위로 예측하므로, 최적화나 불확실성 분석에 직접 활용할 수 있다.
 
-구체적인 예를 들어보자. 자동차 충돌 시뮬레이션(LS-DYNA)은 한 번에 6-12시간이 걸린다. 차체 두께 10개 부위를 설계 변수로 두고, 충돌 안전성을 만족하면서 중량을 최소화하려면 수백 번의 시뮬레이션이 필요하다. 100회의 시뮬레이션으로 대리 모델을 구축하면, 이후 최적화 알고리즘이 대리 모델을 수만 번 호출하여 최적해를 탐색할 수 있다. 총 계산 시간이 수개월에서 며칠로 줄어든다.
+구체적인 예를 들어보자. 자동차 충돌 시뮬레이션(LS-DYNA)은 한 번에 6-12시간이 걸린다. 차체 두께 10개 부위를 설계 변수로 두고, 충돌 안전성을 만족하면서 중량을 최소화하려면 수백 번의 시뮬레이션이 필요하다. 100회의 시뮬레이션으로 대리 모델을 구축하면, 이후 최적화 알고리즘이 대리 모델을 수만 번 호출하여 최적해를 탐색할 수 있다. 총 계산 시간이 수개월에서 한두 달 이내로 줄고, 100회를 병렬로 돌리면 며칠이면 된다.
 
 ### 대리 모델링의 주요 기법
 
@@ -306,7 +306,7 @@ GP와 RSM은 고차원에서 "차원의 저주"를 심하게 받는다. 20개 �
 
 ## 베이지안 최적화
 
-대리 모델의 가장 강력한 응용 중 하나가 베이지안 최적화(Bayesian Optimization, BO)다. BO는 "비싼 함수를 최소한의 평가 횟수로 최적화하는 것"이 목표다. 시뮬레이션 한 번에 수시간이 걸리는 상황에서, 20-50회의 시뮬레이션만으로 최적해를 찾으려는 것이다.
+대리 모델의 가장 강력한 응용 중 하나가 베이지안 최적화(Bayesian Optimization, BO)다. BO는 "비싼 함수를 최소한의 평가 횟수로 최적화하는 것"이 목표다. 시뮬레이션 한 번에 수시간이 걸리는 상황에서, 50-150회의 시뮬레이션만으로 최적해를 찾으려는 것이다.
 
 BO의 작동 원리는 다음과 같다.
 
@@ -314,7 +314,7 @@ BO의 작동 원리는 다음과 같다.
 <div class="pipeline-step">
 <div class="pipeline-step-icon">🎲</div>
 <div class="pipeline-step-title">초기 샘플링</div>
-<div class="pipeline-step-desc">LHS로 10-20개 포인트 생성, 시뮬레이션 수행</div>
+<div class="pipeline-step-desc">LHS로 변수 수의 5-10배 포인트 생성, 시뮬레이션 수행</div>
 </div>
 <span class="pipeline-arrow">→</span>
 <div class="pipeline-step">
@@ -362,7 +362,7 @@ BO의 핵심은 "다음에 어디를 평가할 것인가"를 결정하는 획득
 <span class="highlight-box-icon">ℹ️</span>
 <div class="highlight-box-content">
 <p><strong>Python 도구: BO 구현</strong></p>
-<p>베이지안 최적화를 직접 구현할 필요는 없다. BoTorch(PyTorch 기반, Meta), GPyOpt(GPy 기반), scikit-optimize(sklearn 인터페이스), Optuna(하이퍼파라미터 최적화) 등의 라이브러리가 있다. BoTorch가 가장 유연하고 강력하지만 학습 곡선이 가파르다. Optuna는 가장 쉽게 시작할 수 있지만 맞춤화가 제한적이다. 처음에는 Optuna로 시작하고, 필요에 따라 BoTorch로 전환하는 것을 추천한다.</p>
+<p>베이지안 최적화를 직접 구현할 필요는 없다. BoTorch(PyTorch 기반, Meta), Ax(BoTorch 기반의 상위 도구, Meta), scikit-optimize(sklearn 인터페이스), Optuna(하이퍼파라미터 최적화) 등의 라이브러리가 있다. BoTorch가 가장 유연하고 강력하지만 학습 곡선이 가파르다. Optuna는 가장 쉽게 시작할 수 있지만 맞춤화가 제한적이다. 처음에는 Optuna로 시작하고, 필요에 따라 BoTorch로 전환하는 것을 추천한다.</p>
 </div>
 </div>
 
@@ -414,7 +414,7 @@ PINN과 대리 모델은 강력한 도구이지만, 만능이 아니다. 연구�
 
 ## PINN의 실전 함정과 디버깅
 
-ch24 본문에서 PINN의 원리와 가능성을 다뤘다. 하지만 실제로 PINN을 학습시켜 본 사람은 안다. PINN은 종이 위에서는 우아하지만 실전에서는 까다롭다. 학습이 수렴하지 않거나, 수렴해도 물리적으로 잘못된 답을 내거나, 아주 단순한 문제는 잘 되지만 조금만 복잡해지면 실패한다. 본 섹션은 PINN을 실제로 사용할 때 만나는 함정과 해결책을 정리한다.
+앞에서 PINN의 원리와 가능성을 다뤘다. 하지만 실제로 PINN을 학습시켜 본 사람은 안다. PINN은 종이 위에서는 우아하지만 실전에서는 까다롭다. 학습이 수렴하지 않거나, 수렴해도 물리적으로 잘못된 답을 내거나, 아주 단순한 문제는 잘 되지만 조금만 복잡해지면 실패한다. 본 섹션은 PINN을 실제로 사용할 때 만나는 함정과 해결책을 정리한다.
 
 <div class="highlight-box warning">
   <span class="highlight-box-icon">⚠️</span>
@@ -456,7 +456,7 @@ ch24 본문에서 PINN의 원리와 가능성을 다뤘다. 하지만 실제로 
 
 ## PINN과 불확실성 정량화의 결합
 
-ch17의 UQ 섹션과 ch24의 PINN을 결합하면 강력한 도구가 된다. 단일 PINN은 결정론적(deterministic) 예측을 한다. 즉, 같은 입력에 대해 항상 같은 출력. 하지만 현실에서는 측정 노이즈, 모델 불확실성, 매개변수 불확실성이 있다. 이 불확실성을 정량화한 PINN이 더 신뢰할 수 있는 결과를 낸다.
+ch17의 UQ 섹션과 이 장의 PINN을 결합하면 강력한 도구가 된다. 단일 PINN은 결정론적(deterministic) 예측을 한다. 즉, 같은 입력에 대해 항상 같은 출력. 하지만 현실에서는 측정 노이즈, 모델 불확실성, 매개변수 불확실성이 있다. 이 불확실성을 정량화한 PINN이 더 신뢰할 수 있는 결과를 낸다.
 
 **Bayesian PINN (B-PINN).** 신경망의 가중치를 점 추정 대신 확률 분포로 다룬다. 같은 입력에 대해 여러 다른 가중치 샘플로 여러 예측을 하고, 그 분포가 불확실성이 된다. 구현 방법:
 
@@ -498,7 +498,7 @@ ch17에서 다물리 결합 시뮬레이션을 다뤘다. PINN도 다물리 문�
 
 ## 하이브리드 모델링: 물리와 데이터의 균형
 
-ch19에서 실험-시뮬레이션 융합을 다뤘고, ch24의 PINN은 본질적으로 물리(PDE)와 데이터의 결합이다. 하이브리드 모델링은 더 넓은 개념으로, 물리 모델과 데이터 모델을 다양한 방식으로 결합하는 모든 접근을 포함한다.
+ch19에서 실험-시뮬레이션 융합을 다뤘고, 이 장의 PINN은 본질적으로 물리(PDE)와 데이터의 결합이다. 하이브리드 모델링은 더 넓은 개념으로, 물리 모델과 데이터 모델을 다양한 방식으로 결합하는 모든 접근을 포함한다.
 
 **하이브리드 모델링의 4가지 패턴.**
 
@@ -510,7 +510,7 @@ ch19에서 실험-시뮬레이션 융합을 다뤘고, ch24의 PINN은 본질적
 
 넷째, **Residual Modeling**: 물리 모델로 1차 근사를 얻고, ML로 잔차(physics model이 못 잡는 부분)를 학습. 예: 단순 1D 모델의 결과 + ML이 학습한 보정. 가장 실용적이고 안정적인 패턴.
 
-**Residual Modeling의 강점.** Residual modeling은 가장 보수적이지만 가장 안정적이다. 물리 모델의 신뢰성을 유지하면서 ML로 정확도를 보강한다. 이점: 첫째, **물리 일관성**. 물리 모델이 보존 법칙을 만족하면 전체 모델도 만족. 둘째, **데이터 효율**. ML은 작은 보정만 학습하면 되므로 적은 데이터로 충분. 셋째, **외삽 안정성**. 물리 모델이 외삽에서도 어느 정도 작동하면, 전체 모델도 외삽에서 안정적. 넷째, **해석 가능성**. 무엇이 물리이고 무엇이 ML 보정인지 명확히 분리.
+**Residual Modeling의 강점.** Residual modeling은 가장 보수적이지만 가장 안정적이다. 물리 모델의 신뢰성을 유지하면서 ML로 정확도를 보강한다. 이점: 첫째, **물리 일관성**. 물리 모델이 보존 법칙의 큰 틀을 잡아 준다. 다만 ML 보정항이 이를 깨뜨릴 수 있으므로 전체 모델에서 다시 확인한다. 둘째, **데이터 효율**. ML은 작은 보정만 학습하면 되므로 적은 데이터로 충분. 셋째, **외삽 안정성**. 물리 모델이 외삽에서도 어느 정도 작동하면, 전체 모델도 외삽에서 안정적. 넷째, **해석 가능성**. 무엇이 물리이고 무엇이 ML 보정인지 명확히 분리.
 
 **박사 연구에서 하이브리드 모델링의 가치.** 박사 연구가 "ML 모델 vs 물리 모델"의 단순 비교가 아니라, 두 가지를 결합한 새로운 모델을 제안한다면 그 자체가 큰 학술적 기여다. 공학 분야의 ML 논문 중에서 하이브리드 모델링은 가장 인용을 잘 받는 카테고리 중 하나다. 도메인 지식과 ML 기술을 모두 활용할 수 있는 영역이기 때문이다.
 
@@ -561,7 +561,7 @@ PINN과 전통 대리 모델을 다뤘다면, 최근(2020년 이후) 빠르게 �
 
 둘째, **FNO (Fourier Neural Operator, 2021)**. Li et al.이 제안. 핵심 아이디어는 해 함수의 주파수 영역에서 선형 변환을 학습하는 것이다. FFT를 사용하여 입력을 주파수 공간으로 보내고, 학습 가능한 가중치로 저주파 성분을 변환한 후, 역 FFT로 돌아온다. 이 과정을 여러 층 쌓는다. **메쉬 독립적**이라는 놀라운 성질을 가진다. 학습 때 본 해상도와 다른 해상도에서도 추론이 작동한다. 유체역학(Navier-Stokes)에서 특히 강력하다.
 
-셋째, **GraphNO (Graph Neural Operator)**. 불규칙 메쉬에 적용 가능하도록 FNO를 일반화. 복잡한 기하학이나 유한요소 메쉬에 적용할 때 유용하다. 구조해석, 지반공학 같은 불규칙 메쉬 분야에서 관심이 높아지고 있다.
+셋째, **GraphNO (Graph Neural Operator)**. 적분 커널을 그래프 위의 메시지 전달로 계산하여 불규칙 메쉬에도 적용할 수 있다. FNO보다 먼저 제안된 방법이다. 복잡한 기하학이나 유한요소 메쉬에 적용할 때 유용하다. 구조해석, 지반공학 같은 불규칙 메쉬 분야에서 관심이 높아지고 있다.
 
 넷째, **Transformer-based Operator**. 최근에는 Transformer 아키텍처를 Neural Operator로 사용하는 연구가 활발하다. Galerkin Transformer, OFormer 등. Attention 메커니즘의 장거리 의존성 모델링 능력을 활용한다.
 
@@ -608,8 +608,8 @@ PINN과 전통 대리 모델을 다뤘다면, 최근(2020년 이후) 빠르게 �
 **구현 리소스.**
 
 - **neuraloperator** (GitHub: neuraloperator/neuraloperator): FNO와 관련 방법의 공식 PyTorch 구현. 튜토리얼과 벤치마크 포함.
-- **DeepXDE** (ch24에서 이미 언급): 최근 버전은 DeepONet도 지원.
-- **Modulus** (NVIDIA): FNO, DeepONet, PINN을 모두 포함하는 상용급 프레임워크. HPC 환경에서 강력.
+- **DeepXDE** (PINN 라이브러리): 최근 버전은 DeepONet도 지원.
+- **Modulus** (NVIDIA, 2025년에 PhysicsNeMo로 이름이 바뀜): FNO, DeepONet, PINN을 모두 포함하는 상용급 프레임워크. HPC 환경에서 강력.
 - **JAX 기반 구현**: 연구 코드는 JAX로 작성되는 경우가 많다. 자동 미분과 속도 모두 이점이 있다.
 
 **연구 주제로서의 매력.** Neural Operator는 2021년 이후 NeurIPS, ICML, ICLR 같은 Top 학회에서 매년 수십 편의 논문이 나오는 활발한 분야다. 공학 분야(유체, 구조, 재료)에서도 적용 논문이 빠르게 늘고 있다. 박사 주제로 삼기에 좋은 이유는 다음과 같다. 첫째, 아직 성숙하지 않은 분야라 기여할 여지가 많다. 둘째, 공학 분야에 적용할 때 분야 지식이 결정적이어서, 단순 ML 연구자와 차별화할 수 있다. 셋째, 실용성이 높아 산학 협력 기회도 많다.
@@ -656,7 +656,7 @@ PINN의 가장 강력한 응용은 보통의 forward 시뮬레이션이 아니�
 **예**:
 - 바다의 해류 추정 (관측 부표들의 움직임으로부터)
 - 대기 오염원 분포 (원격 측정으로부터)
-- 엔진 내부 온도 분포 (외벽 온도만 측정)
+- 엔진 연소실 내벽의 온도와 열유속 (벽 내부에 심은 온도 센서로부터)
 
 **4. 장(Field) 재구성.**
 드문드문한 측정으로부터 전체 장의 분포를 복원.
@@ -693,7 +693,7 @@ PINN의 가장 강력한 응용은 보통의 forward 시뮬레이션이 아니�
 2. θ₀로 FEM 시뮬레이션 실행
 3. FEM 결과와 관측 데이터 비교 → 오차 계산
 4. 오차를 줄이는 방향으로 θ 업데이트
-5. 1-4 반복 (수백~수천 번)
+5. 2-4 반복 (수백~수천 번)
 ```
 
 이 접근의 문제:
@@ -723,7 +723,12 @@ PINN의 장점:
 역문제 PINN의 손실은 기본 PINN보다 약간 복잡하다.
 
 ```python
-def inverse_pinn_loss(model, x_data, u_data, x_pde):
+import torch
+
+def inverse_pinn_loss(model, x_data, u_data, x_pde,
+                      lambda_data=1.0, lambda_pde=1.0, lambda_bc=1.0):
+    x_pde.requires_grad_(True)  # 입력에 대한 미분을 위해 필요
+
     # 1. 데이터 피팅 항
     u_pred_data = model(x_data)
     data_loss = torch.mean((u_pred_data - u_data) ** 2)
@@ -741,8 +746,8 @@ def inverse_pinn_loss(model, x_data, u_data, x_pde):
     pde_residual = d2u_dx2 - model.theta * u_pred_pde
     pde_loss = torch.mean(pde_residual ** 2)
 
-    # 3. 경계 조건 (있다면)
-    bc_loss = ...
+    # 3. 경계 조건 (있다면 문제에 맞게 채운다)
+    bc_loss = torch.tensor(0.0)
 
     # 가중합
     total_loss = lambda_data * data_loss + lambda_pde * pde_loss + lambda_bc * bc_loss
@@ -752,11 +757,14 @@ def inverse_pinn_loss(model, x_data, u_data, x_pde):
 **핵심**: `model.theta`를 학습 가능한 파라미터로 선언한다. PyTorch에서는 `nn.Parameter`로, TensorFlow에서는 `tf.Variable`로.
 
 ```python
+import torch
+import torch.nn as nn
+
 class InverseModel(nn.Module):
     def __init__(self):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Linear(2, 64), nn.Tanh(),
+            nn.Linear(1, 64), nn.Tanh(),
             nn.Linear(64, 64), nn.Tanh(),
             nn.Linear(64, 1)
         )
@@ -779,11 +787,11 @@ class InverseModel(nn.Module):
 
 **균형 찾기 전략**:
 
-1. **그래디언트 기반 자동 가중치**: 각 loss 항의 그래디언트 크기를 맞춘다. `lambda`를 학습 중 동적으로 조정. Wang et al. (2021)의 "Learning the PINN loss landscape".
+1. **그래디언트 기반 자동 가중치**: 각 loss 항의 그래디언트 크기를 맞춘다. `lambda`를 학습 중 동적으로 조정. Wang et al. (2021)의 "Understanding and Mitigating Gradient Flow Pathologies in Physics-Informed Neural Networks".
 
 2. **불확실성 기반 가중치**: 각 loss를 "측정 불확실성"으로 정규화. Bayesian 관점.
 
-3. **어닐링(Annealing)**: 학습 초기에는 `lambda_data`가 크게(데이터 따라가기), 나중에 `lambda_pde`가 커지는 스케줄.
+3. **어닐링(Annealing)**: 학습 초기에는 `lambda_data`를 크게 두고(데이터 따라가기), 나중에 `lambda_pde`를 키우는 스케줄.
 
 4. **수동 튜닝**: 경험적으로 `lambda_pde / lambda_data` 비율을 log scale로 탐색. 보통 1/100, 1/10, 1, 10, 100.
 
@@ -827,12 +835,13 @@ class InverseModel(nn.Module):
 **문제**: 변위 측정으로부터 재료의 Young's modulus E 추정.
 
 **설정**:
-- PDE: $\nabla \cdot (E \nabla u) = f$ (탄성 방정식)
+- PDE: $\nabla \cdot (E \nabla u) = f$ (탄성 방정식을 스칼라 변위로 단순화한 형태)
 - 측정: 여러 지점의 변위 $u_i$
 - 미지수: 재료의 E(x,y) 분포
 
 **접근**:
 ```python
+# 의사 코드: MLP, div, grad, f, lambda_pde는 문제에 맞게 정의
 class ElasticityInversePINN(nn.Module):
     def __init__(self):
         super().__init__()
@@ -884,7 +893,7 @@ def loss(model, x_data, u_data, x_pde):
 
 솔직하게 인정해야 할 한계.
 
-1. **학습 시간**: 여전히 forward 방법의 10-100배 느리다. 실시간 역문제에는 아직 부적합.
+1. **학습 시간**: 여전히 forward 방법보다 10-100배 느리다. 실시간 역문제에는 아직 부적합.
 
 2. **하이퍼파라미터 민감**: loss 가중치, 네트워크 구조 등에 매우 민감. 튜닝이 어렵다.
 
@@ -902,8 +911,8 @@ def loss(model, x_data, u_data, x_pde):
 
 - **Raissi et al. (2019) "Physics-Informed Neural Networks"**: PINN의 원 논문. 역문제 예시 포함.
 - **Lu et al. "DeepXDE" 라이브러리**: 역문제 예시가 많다.
-- **"Inverse Problems and Data Assimilation" (Law, Stuart, Zygalakis)**: 역문제의 수학적 기초.
-- **NVIDIA Modulus 튜토리얼**: 역문제 코드 예시.
+- **"Inverse Problems and Data Assimilation" (Sanz-Alonso, Stuart, Taeb)**: 역문제의 수학적 기초.
+- **NVIDIA PhysicsNeMo(옛 Modulus) 튜토리얼**: 역문제 코드 예시.
 - **최근 논문**: "PINN-based inverse problems" 또는 "Bayesian PINN"으로 Google Scholar 검색.
 
 > PINN을 연구 주제로 삼고 있다면, forward 문제에만 머물지 말고 역문제로 확장하는 것을 적극 고려한다. 역문제 PINN은 단순한 "forward의 역"이 아니라 완전히 다른 연구 방향이며, 공학의 실제 응용에서 훨씬 큰 가치를 가진다. 박사 학위논문에 forward와 inverse 양쪽을 다룬다면 논문의 깊이와 폭이 크게 확장된다. 이것이 PINN 연구를 "또 하나의 forward 연구"에서 "의미 있는 과학적 기여"로 올려준다.
@@ -960,7 +969,7 @@ PINN 또는 대리 모델 논문을 저널에 투고하면 리뷰어의 지적�
 
 대응:
 - 모든 실험을 여러 시드(최소 5개)로 반복. 결과의 평균과 표준편차를 보고.
-- 코드와 전체 실험 설정을 GitHub에 공개. 논문의 URL 명시.
+- 코드와 전체 실험 설정을 GitHub에 공개. 논문에 URL 명시.
 - Docker 컨테이너를 제공. 독자가 환경을 재현할 수 있다.
 - 실험 추적 도구 (W&B, MLflow)의 공개 링크를 제공. 리뷰어가 전체 실험을 볼 수 있다.
 
@@ -1064,11 +1073,11 @@ PINN 논문을 어느 저널에 투고하느냐가 수락 확률에 영향. 분�
 
 **PINN 친화적 학회**
 
-- **NeurIPS**: ML4PS (Machine Learning for Physical Sciences) 워크숍.
-- **ICLR**: AI4Science 트랙.
-- **AAAI**: AI for Science 트랙.
-- **SciML**: Scientific Machine Learning 전문 학회.
-- **분야 특화 학회**: 분야의 연 학회의 ML 관련 세션.
+- **NeurIPS**: ML4PS (Machine Learning and the Physical Sciences) 워크숍.
+- **ICLR**: AI for Science 관련 워크숍.
+- **AAAI**: AI for Science 관련 워크숍.
+- **SIAM 학회 (CSE 등)**: Scientific Machine Learning 세션.
+- **분야 특화 학회**: 해당 분야 연례 학회의 ML 관련 세션.
 
 **PINN에 회의적인 저널 (특별한 주의 필요)**
 
@@ -1084,7 +1093,7 @@ PINN 논문을 어느 저널에 투고하느냐가 수락 확률에 영향. 분�
 
 **원칙 2: 모든 지적에 답**
 
-리뷰어의 모든 지적에 답. 한 지적을 무시하면 리뷰어가 좌절한다. 답이 "동의한다, 수정했다"이거나 "동의하지 않는다, 다음 이유로"이거나 중 하나.
+리뷰어의 모든 지적에 답. 한 지적을 무시하면 리뷰어가 좌절한다. 답이 "동의한다, 수정했다"이거나 "동의하지 않는다, 다음 이유로" 둘 중 하나.
 
 **원칙 3: 변경을 논문에 하이라이트**
 
@@ -1096,7 +1105,7 @@ PINN 논문을 어느 저널에 투고하느냐가 수락 확률에 영향. 분�
 
 **원칙 5: 정중함**
 
-리뷰어를 적이 아니라 협력자로 본다. 리뷰어가 논문을 개선하기 위한 노력을 인정. 답변의 시작에 감사의 한 문장.
+리뷰어를 적이 아니라 협력자로 본다. 리뷰어가 논문을 개선하려고 들인 노력을 인정. 답변의 시작에 감사의 한 문장.
 
 ---
 
@@ -1120,7 +1129,7 @@ Fourier Neural Operator (FNO), DeepONet, Graph Neural Operator가 PINN을 부분
 
 **방향 3: 실제 산업 응용**
 
-PINN이 학술 연구에서 실제 산업 응용으로 이동. NVIDIA Modulus, Ansys Discovery AI 같은 상용 도구가 PINN을 통합.
+PINN이 학술 연구에서 실제 산업 응용으로 이동. NVIDIA PhysicsNeMo 같은 도구가 PINN을 지원하고, 상용 해석 소프트웨어도 AI 대리 모델을 도입.
 
 대응: 박사 연구에 산업체 파트너를 포함. 실제 산업 문제에 PINN을 적용.
 
@@ -1146,7 +1155,7 @@ PINN이 모든 문제에 만능이 아니라는 인식이 확산. 커뮤니티�
 
 **경로 2: 산업체의 PINN 팀**
 
-NVIDIA Modulus 팀, Siemens Digital Industries, Ansys, Autodesk 같은 회사의 R&D 팀.
+NVIDIA PhysicsNeMo 팀, Siemens Digital Industries, Ansys, Autodesk 같은 회사의 R&D 팀.
 
 **경로 3: AI 기업의 과학 응용 팀**
 
@@ -1170,7 +1179,7 @@ PINN 연구에서 가장 조용하고 가장 결정적인 문제는 **손실 함
 
 <div class="highlight-box highlight-important">
 
-**"PINN의 실패 80%는 손실 가중치 문제다".** 수렴 안 함, 이상한 해, 물리 법칙 위반, 경계에서의 잘못된 값. 이 모든 증상의 공통 원인이 손실 가중치의 불균형이다. 손실 항의 크기가 다른데 같은 가중치로 더하면 큰 항만 최소화되고 작은 항은 무시된다. 이 문제를 해결하지 못하면 아무리 좋은 네트워크 아키텍처와 최적화기를 써도 결과가 나오지 않는다. 반대로 이 문제를 해결하면 PINN이 놀랍게 잘 작동한다.
+**"PINN이 실패하면 손실 가중치부터 의심하라".** 수렴 안 함, 이상한 해, 물리 법칙 위반, 경계에서의 잘못된 값. 이 모든 증상의 흔한 원인이 손실 가중치의 불균형이다. 손실 항의 크기가 다른데 같은 가중치로 더하면 큰 항만 최소화되고 작은 항은 무시된다. 이 문제를 해결하지 못하면 아무리 좋은 네트워크 아키텍처와 최적화기를 써도 결과가 나오지 않는다. 반대로 이 문제를 해결하면 PINN이 놀랍게 잘 작동한다.
 
 </div>
 
@@ -1191,7 +1200,7 @@ $$
 **스케일 차이의 원인**:
 1. **미분의 효과**: PDE 잔차에는 고차 미분이 포함되어 값이 크거나 작을 수 있음
 2. **물리량의 단위**: 속도, 압력, 온도 등 서로 다른 크기
-3. **샘플 수**: 내부 샘플은 10000개, 경계는 100개라면 평균 손실의 크기가 다름
+3. **샘플 수**: 내부 샘플은 10000개, 경계는 100개라면 합산 손실의 크기가 다르고, 평균을 써도 추정 노이즈가 다름
 4. **정규화 유무**: 정규화된 값(0-1)과 그렇지 않은 값의 차이
 5. **비선형성**: 손실 항의 비선형성이 다르면 기울기 크기도 다름
 
@@ -1203,26 +1212,32 @@ PINN이 "이상하게" 작동할 때의 증상과 그 원인.
 
 **증상 1: 수렴은 하는데 물리 법칙 위반.**
 손실이 감소하지만, 해가 PDE를 만족하지 않는다. 데이터만 맞춤.
+
 **원인**: $\lambda_{\text{data}}$가 너무 크거나 $\lambda_{\text{PDE}}$가 너무 작음.
 
 **증상 2: PDE는 만족하는데 데이터 무시.**
 해가 PDE는 잘 만족하지만 관측 데이터와 동떨어짐.
+
 **원인**: 반대로 $\lambda_{\text{PDE}}$가 너무 크거나 $\lambda_{\text{data}}$가 너무 작음.
 
 **증상 3: 경계에서 큰 오차.**
 내부는 괜찮은데 경계 조건이 지켜지지 않음.
+
 **원인**: $\lambda_{\text{BC}}$가 작거나 경계 샘플이 부족.
 
 **증상 4: 수렴 안 함 (NaN 또는 발산).**
 학습이 아예 진행되지 않음.
+
 **원인**: 초기 가중치가 극단적. 또는 특정 항의 기울기가 너무 큼.
 
 **증상 5: 수렴은 하는데 품질이 낮음.**
 모든 손실이 감소하지만 해가 부정확.
+
 **원인**: 전체적 밸런스가 맞지 않음. 일부 항이 무시됨.
 
 **증상 6: 훈련 초반만 좋고 후반에 악화.**
 처음에는 좋다가 나빠짐.
+
 **원인**: 최적화기가 한 항에 "과적합". 다른 항의 기울기가 거의 없어짐.
 
 이 증상들을 인식하면 어떤 가중치를 조정할지 파악할 수 있다.
@@ -1243,6 +1258,7 @@ PINN 연구의 역사에서 여러 가중치 전략이 제안되었다. 각각�
 **예시**: PDE loss = $10^3$, BC loss = $1$, data loss = $10^{-1}$이면, $\lambda_{\text{PDE}} = 1, \lambda_{\text{BC}} = 10^3, \lambda_{\text{data}} = 10^4$로 시작.
 
 **장점**: 단순, 직관적. 구현 없음.
+
 **단점**: 시행착오 많음. 문제마다 다시 해야 함.
 
 **전략 2: 기울기 기반 (Gradient-Based).**
@@ -1268,6 +1284,7 @@ for step in range(max_iter):
 ```
 
 **장점**: 자동. 문제 간 일반화.
+
 **단점**: 계산 비용. 매 스텝마다 여러 기울기 계산.
 
 **전략 3: 동적 가중치 (Dynamic Weighting), GradNorm 스타일**.
@@ -1276,6 +1293,7 @@ for step in range(max_iter):
 **아이디어**: 어떤 항이 다른 항보다 빠르게 감소하면 그 항의 $\lambda$를 줄임. 모든 항이 같은 속도로 감소하도록.
 
 **장점**: 이론적 근거. 여러 작업에서 효과 입증.
+
 **단점**: 구현 복잡. 초기 손실 저장 필요.
 
 **전략 4: Self-Adaptive Weights (Mcclenny & Braga-Neto 2020)**.
@@ -1284,12 +1302,13 @@ for step in range(max_iter):
 **아이디어**: $\lambda$를 고정 상수가 아닌 학습 변수로. 네트워크 파라미터와 함께 최적화.
 
 ```python
-# 가중치를 학습 변수로 정의
+# 의사 코드: 가중치를 학습 변수로 정의
 lambda_pde = nn.Parameter(torch.tensor(1.0))
 lambda_bc = nn.Parameter(torch.tensor(1.0))
+lambda_data = 1.0  # 기준 항은 고정
 
 # 손실 함수
-def loss_fn(params, lambdas, inputs):
+def loss_fn(L_PDE, L_BC, L_data):
     L_total = (
         lambda_pde * L_PDE +
         lambda_bc * L_BC +
@@ -1301,15 +1320,17 @@ def loss_fn(params, lambdas, inputs):
 optimizer = torch.optim.Adam([*params, lambda_pde, lambda_bc])
 ```
 
-**주의**: 그대로 쓰면 모든 $\lambda$가 0으로 수렴한다 (손실을 최소화하려고). 페널티나 제약이 필요.
+**주의**: 그대로 쓰면 모든 $\lambda$가 계속 작아져 0을 지나 음수까지 내려간다 (손실을 최소화하려고). 페널티나 제약을 두거나, 원 논문처럼 $\lambda$에 대해서는 손실을 최대화하는 방향(gradient ascent)으로 업데이트한다.
 
 **장점**: 완전 자동.
+
 **단점**: 제약 설정이 까다로움.
 
 **전략 5: NTK 기반 (Neural Tangent Kernel)**.
 이론적으로 가장 엄밀한 방법. NTK의 고유값 분석을 통해 각 항의 "학습 속도"를 측정하고 가중치 조정.
 
 **장점**: 이론적 근거 강력.
+
 **단점**: 계산 매우 복잡. 큰 문제에 적용 어려움.
 
 **실전: 어떤 전략을 쓸 것인가.**
@@ -1332,7 +1353,7 @@ optimizer = torch.optim.Adam([*params, lambda_pde, lambda_bc])
 
 가중치와 함께 중요한 것이 샘플 수와 배치의 균형이다.
 
-**문제**: 도메인 내부에 10000개 샘플, 경계에 100개 샘플이면 평균 손실의 크기가 다르고 기울기도 편향된다.
+**문제**: 도메인 내부에 10000개 샘플, 경계에 100개 샘플이면 합산 손실에서는 내부 항이 압도하고, 평균을 써도 경계 항의 기울기 추정에 노이즈가 크다.
 
 **해결**:
 
@@ -1340,7 +1361,7 @@ optimizer = torch.optim.Adam([*params, lambda_pde, lambda_bc])
 
 2. **가중 샘플링**: 경계나 초기 조건의 샘플을 더 자주 뽑음. 각 epoch마다.
 
-3. **Adaptive Sampling (He et al. 2022)**: PDE 잔차가 큰 영역에 더 많은 샘플을 동적으로 배치. Residual-based adaptive sampling.
+3. **Adaptive Sampling (Wu et al. 2023)**: PDE 잔차가 큰 영역에 더 많은 샘플을 동적으로 배치. Residual-based adaptive sampling.
 
 ```python
 # 의사 코드
@@ -1400,7 +1421,7 @@ PINN이 잘 안 될 때 따라갈 디버깅 순서.
 학습 시작 전, 초기 네트워크 출력으로 각 손실을 계산. 크기 비율 기록.
 
 ```python
-with torch.no_grad():
+with torch.enable_grad():  # PDE 잔차는 입력 미분이 필요하므로 no_grad를 쓰면 오류
     L_pde_init = pde_loss(net, points).item()
     L_bc_init = bc_loss(net, bc_points).item()
     L_data_init = data_loss(net, data_points).item()
@@ -1409,7 +1430,7 @@ print(f"Initial: PDE={L_pde_init:.4f}, BC={L_bc_init:.4f}, Data={L_data_init:.4f
 ```
 
 **단계 2: 가중치 설정**.
-가장 작은 항을 기준으로 다른 항의 가중치를 조정. 목표: 모든 $\lambda \cdot \mathcal{L}$이 비슷한 크기.
+가장 큰 항의 $\lambda$를 1로 두고 작은 항의 가중치를 올림. 목표: 모든 $\lambda \cdot \mathcal{L}$이 비슷한 크기.
 
 **단계 3: 짧은 학습 후 관찰**.
 100-500 스텝 학습 후 각 항의 감소 속도를 확인. 불균형하면 재조정.
@@ -1473,7 +1494,7 @@ PINN 논문에서 손실 가중치는 "사소한 디테일"이 아니다. 명시
 **함정 4: 배치 크기 무시**.
 배치 크기가 작으면 기울기 추정이 노이즈가 많아 가중치 자동 조정이 불안정.
 
-**함정 5: 손실의 로그 스케일 보기**.
+**함정 5: 손실을 선형 스케일로만 보기**.
 각 손실을 선형 스케일로 보면 차이가 안 보인다. 로그 스케일로 확인.
 
 **학습 자원**:
@@ -1486,12 +1507,14 @@ PINN 논문에서 손실 가중치는 "사소한 디테일"이 아니다. 명시
 
 **구현**:
 - DeepXDE 라이브러리의 자동 가중치
-- Modulus (NVIDIA)의 GradNorm 구현
+- NVIDIA Modulus Sym(지금은 PhysicsNeMo Sym)의 GradNorm 구현
 
 **튜토리얼**:
 - DeepXDE 공식 문서의 "troubleshooting" 섹션
 
 > PINN 연구의 성공은 이론적 엄밀성이 아니라 손실 가중치 튜닝의 기술에서 결정된다. 많은 학생이 몇 달 동안 "왜 내 PINN은 안 되지?"로 고생하지만, 사실은 손실 가중치 문제다. 이 섹션의 원칙들을 일찍 익히면 PINN 연구가 몇 주에서 몇 개월 더 빨리 진행될 수 있다. 박사 1년차에 이 기술을 마스터하는 것이 박사 전체의 성공을 좌우한다. 가중치는 "하이퍼파라미터"가 아니라 "PINN의 핵심 설계"임을 기억하라.
+
+---
 
 ## PINN의 훈련 전략: Curriculum Learning과 Multi-stage Training
 
@@ -1705,11 +1728,12 @@ model = PINN()
 for t_start in range(0, 100, 10):
     t_end = t_start + 10
     # 이전 결과를 초기 조건으로
-    u0 = model.evaluate(t=t_start)
+    u0 = initial_condition if t_start == 0 else model.evaluate(t=t_start)
     train(model, t_range=[t_start, t_end], u0=u0)
 ```
 
-**이점**: 한 번에 10 시간만 학습하면 되므로 쉬움.
+**이점**: 한 번에 길이 10의 시간 구간만 학습하면 되므로 쉬움.
+
 **단점**: 오차 누적. 각 구간의 오차가 다음에 전파.
 
 **해결 2: 중첩 시간 분해**.
@@ -1748,7 +1772,7 @@ def adaptive_sampling(model, n_points):
     candidates = generate_random_points(n_points * 10)
 
     # 각 점의 PDE 잔차 계산
-    residuals = compute_pde_residual(model, candidates)
+    residuals = compute_pde_residual(model, candidates).detach().flatten()
 
     # 잔차에 비례하는 확률로 선택
     probs = residuals.abs() / residuals.abs().sum()
@@ -1787,12 +1811,14 @@ def loss_analytical(model, x, t):
 # Stage 1: 해석해 모방
 for epoch in range(500):
     loss = loss_analytical(model, x, t)
+    optimizer.zero_grad()
     loss.backward()
     optimizer.step()
 
 # Stage 2: 진짜 PINN 손실
 for epoch in range(1000):
     loss = loss_pinn(model, x, t)
+    optimizer.zero_grad()
     loss.backward()
     optimizer.step()
 ```
@@ -1805,6 +1831,7 @@ for epoch in range(1000):
 **예시**: 여러 Reynolds 수의 Navier-Stokes를 한 네트워크로.
 
 **이점**: 일반화 향상.
+
 **단점**: 복잡성 증가.
 
 **훈련 스케줄의 설계**.
@@ -1841,13 +1868,13 @@ Multi-stage training의 세부 스케줄.
 
 **실전 예시: 1D 열방정식의 Curriculum**.
 
-구체적 예시로 보자.
+Curriculum 없이도 풀리는 단순한 문제지만, 단계를 나누는 방법을 보기에 좋다.
 
 **문제**: $u_t = u_{xx}$, $u(x, 0) = \sin(\pi x)$, $u(0, t) = u(1, t) = 0$, $t \in [0, 1]$.
 
 **해석해**: $u(x, t) = e^{-\pi^2 t} \sin(\pi x)$.
 
-**순진한 PINN**: 종종 수렴 안 함.
+**순진한 PINN**: 이 정도 문제는 대개 풀리지만 수렴이 느릴 수 있음.
 
 **Curriculum 접근**:
 
@@ -1875,7 +1902,7 @@ def loss_bcic(model, x, t):
 ```python
 def loss_short_time(model, x, t):
     # t ∈ [0, 0.1]
-    return pinn_loss(model, x, t[t < 0.1])
+    return pinn_loss(model, x[t < 0.1], t[t < 0.1])
 ```
 
 **이유**: 시간 전파를 조금씩.
@@ -1891,12 +1918,12 @@ for t_max in [0.1, 0.2, 0.5, 1.0]:
 train(model, t_range=[0, 1], epochs=2000)
 ```
 
-**결과**: 순진한 접근 대비 수렴 2-3배 빠름, 정확도 향상.
+**기대 효과**: 순진한 접근보다 수렴이 안정적. 얼마나 빨라지는지는 문제마다 다르므로 직접 비교해 확인.
 
 **다른 고급 기법들**.
 
 **기법 1: NTK (Neural Tangent Kernel) 기반**.
-이론적으로 최적 학습률을 결정.
+각 손실 항의 학습 속도를 분석해 가중치를 조정.
 
 **기법 2: Causal Training**.
 시간 의존 문제에서 "원인과 결과"를 존중. 과거가 먼저, 미래가 나중.
@@ -1949,6 +1976,9 @@ Stage마다 학습률을 리셋. 이전 학습 파괴.
 Multi-stage training의 깔끔한 코드 구조.
 
 ```python
+import torch
+
+# _get_optimizer, _get_loss_fn, _get_data, evaluate, val_data는 문제에 맞게 구현
 class PINNTrainer:
     def __init__(self, model, stages):
         self.model = model
@@ -1966,15 +1996,17 @@ class PINNTrainer:
         optimizer = self._get_optimizer(stage['lr'])
         loss_fn = self._get_loss_fn(stage['loss_config'])
         data = self._get_data(stage['data_config'])
+        self.losses = []
 
         for epoch in range(stage['epochs']):
             loss = loss_fn(self.model, data)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+            self.losses.append(loss.item())
 
             if epoch % 100 == 0:
-                print(f"  Epoch {epoch}: loss = {loss:.6f}")
+                print(f"  Epoch {epoch}: loss = {loss.item():.6f}")
 
     def _save_checkpoint(self, stage_idx):
         torch.save(self.model.state_dict(), f'stage_{stage_idx}.pt')
@@ -1983,15 +2015,16 @@ class PINNTrainer:
         val_loss = evaluate(self.model, val_data)
         self.history.append({
             'stage': stage_idx,
+            'loss': self.losses,
             'val_loss': val_loss,
         })
 
-# 사용
+# 사용 (각 단계에 'loss_config'와 'data_config'도 문제에 맞게 넣는다)
 stages = [
-    {'name': 'IC only', 'lr': 1e-3, 'epochs': 500, ...},
-    {'name': 'BC + IC', 'lr': 1e-3, 'epochs': 500, ...},
-    {'name': 'Short time', 'lr': 5e-4, 'epochs': 1000, ...},
-    {'name': 'Full problem', 'lr': 1e-4, 'epochs': 2000, ...},
+    {'name': 'IC only', 'lr': 1e-3, 'epochs': 500},
+    {'name': 'BC + IC', 'lr': 1e-3, 'epochs': 500},
+    {'name': 'Short time', 'lr': 5e-4, 'epochs': 1000},
+    {'name': 'Full problem', 'lr': 1e-4, 'epochs': 2000},
 ]
 
 trainer = PINNTrainer(model, stages)
@@ -2023,7 +2056,7 @@ ax.legend()
 **그래프 3: 단계 전환 지점의 성능**.
 막대 그래프로 각 단계의 최종 검증 오차.
 
-**이 시각화**가 보인을 디버깅하고 논문에 포함시킬 수 있다.
+**이 시각화**로 훈련 과정을 디버깅하고 논문에도 포함시킬 수 있다.
 
 **논문에서의 Training 섹션**.
 
@@ -2112,11 +2145,10 @@ Stage 4 fine-tuned the full problem using L-BFGS (500 epochs)."
 Curriculum 구현에 쓸 수 있는 도구.
 
 **DeepXDE**:
-- 기본 Curriculum 기능
-- 단계별 훈련 지원
+- 학습을 여러 번 나눠 이어 갈 수 있어 단계별 훈련을 구성하기 쉬움
 
-**Modulus (NVIDIA)**:
-- Curriculum과 multi-stage 내장
+**PhysicsNeMo (NVIDIA, 옛 Modulus)**:
+- PINN과 대리 모델 학습용 구성 요소 제공
 - GPU 최적화
 
 **커스텀 PyTorch**:
@@ -2154,7 +2186,7 @@ Curriculum 구현에 쓸 수 있는 도구.
 
 ## Scientific ML의 박사 연구 방법론: 물리·AI 교차 연구의 실전
 
-PINN을 넘어 **Scientific Machine Learning (SciML)** 전체 영역이 2022년 이후 급성장. AI for Science, Neural Operators, Differentiable Simulation, AI for Physics/Chemistry/Biology. 박사가 이 교차점에서 연구할 때 **전통 ML 논문과 다른 방법론**이 필요. 이 섹션은 박사가 SciML 분야에서 성공적 연구를 수행하는 실전을 다룬다. ch24의 다른 섹션(PINN 원리·훈련·논문 심사)이 **PINN 중심**이었다면, 이 섹션은 **SciML 전반**이다.
+PINN을 넘어 **Scientific Machine Learning (SciML)** 전체 영역이 2022년 이후 급성장. AI for Science, Neural Operators, Differentiable Simulation, AI for Physics/Chemistry/Biology. 박사가 이 교차점에서 연구할 때 **전통 ML 논문과 다른 방법론**이 필요. 이 섹션은 박사가 SciML 분야에서 성공적 연구를 수행하는 실전을 다룬다. 이 장의 다른 섹션(PINN 원리·훈련·논문 심사)이 **PINN 중심**이었다면, 이 섹션은 **SciML 전반**이다.
 
 **Scientific ML의 5가지 주요 영역.**
 
@@ -2490,12 +2522,12 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 **가중치 조정 (λ 튜닝).**
 
 - **수동 조정**: Trial and error.
-- **Gradient-based balancing**: Wang et al. (2021) NTK method.
-- **Learning Rate Annealing**: 각 항 LR 다르게.
+- **Gradient-based balancing**: Wang et al. (2021)의 기울기 크기 기반 방법. NTK 기반 방법은 Wang et al. (2022).
+- **Learning Rate Annealing**: gradient 통계로 각 항의 λ를 학습 중 조정 (Wang et al. 2021).
 - **SoftAdapt**: 자동 조정.
 - **Causal weighting**: 시간 진행에 따른 가중.
 
-**고정된 λ는 대부분 실패**: 동적 조정.
+**고정된 λ로 안 풀리면**: 동적 조정.
 
 **Sampling 전략.**
 
@@ -2505,11 +2537,11 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 - **Importance Sampling**: 주요 영역.
 - **Causal Sampling**: 시간순 진행.
 
-**Sampling이 PINN 성능의 30-50%** 결정.
+**Sampling이 PINN 성능을 크게 좌우**.
 
 **Network Architecture의 선택.**
 
-- **Fully Connected (MLP)**: 가장 흔함. 4-10 layers.
+- **Fully Connected (MLP)**: 가장 흔함. 보통 3-6 layers, 복잡한 문제는 그 이상.
 - **Fourier Features**: 고주파 포착 (Tancik et al.).
 - **SIREN**: Sinusoidal activation (Sitzmann et al.).
 - **Adaptive Activation**: LAAF.
@@ -2557,8 +2589,8 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 **Curriculum Learning.**
 
 - **점진적 난이도**: 쉬운 문제 → 어려운 문제.
-- **해석: 작은 도메인 → 큰 도메인**: 훈련 순서.
-- **ν의 증가**: Viscosity 감소 (Navier-Stokes).
+- **도메인 확장**: 작은 도메인 → 큰 도메인.
+- **Re의 증가**: 점성 ν 감소 (Navier-Stokes).
 - **Time horizon 증가**: 짧은 시간 → 긴 시간.
 
 **인간 학습처럼 PINN도 커리큘럼**.
@@ -2598,8 +2630,8 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 - **Toy problem 건너뛰기**: 바로 현실 문제.
 - **Loss 한 항만 보기**: Total loss만 체크.
 - **고정 λ**: 자동 조정 없이.
-- **작은 네트워크**: 6 layer 이하는 제한적.
-- **짧은 훈련**: PINN은 10만+ epoch 필요.
+- **작은 네트워크**: 복잡한 문제에서 2-3 layer는 제한적.
+- **짧은 훈련**: 복잡한 문제는 10만+ epoch가 필요할 수 있음.
 - **단일 실험**: Seed 다양성 없음.
 - **논문 수치 맹신**: 재현 어려운 경우 많음.
 
@@ -2625,7 +2657,7 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 - **Parameters as trainable**: θ를 학습.
 - **Application**: 지진·유체·의학 영상.
 
-**Inverse가 PINN의 kill app**.
+**Inverse가 PINN의 killer app**.
 
 **PINN의 Validation.**
 
@@ -2651,7 +2683,7 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 
 - **DeepXDE**: PINN 프레임워크.
 - **PyTorch Lightning + 사용자 코드**: 유연함.
-- **NVIDIA Modulus**: Production급.
+- **NVIDIA PhysicsNeMo (옛 Modulus)**: Production급.
 - **SciANN**: TensorFlow 기반.
 - **JAX-based**: JAX-PINN.
 
@@ -2662,7 +2694,7 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 - **전통 공학 랩과 ML 랩의 협업**: 분야 교차.
 - **KISTI·NIMS의 계산 자원**: 활용.
 - **공학 저널의 SciML 섹션**: 증가.
-- **한국 SciML 커뮤니티**: SIAM Korea Section.
+- **한국 SciML 커뮤니티**: 한국산업응용수학회(KSIAM).
 - **한국어 교재**: 제한적, 영어 주류.
 
 **분야 간 다리 역할**이 기회.
@@ -2715,7 +2747,17 @@ L_total = λ_data·L_data + λ_pde·L_pde + λ_bc·L_bc + λ_ic·L_ic
 
 PINN 논문은 이상적 시나리오. 실전은 복잡. 7가지 실패 모드·Loss Landscape·λ 튜닝·Sampling·Network Architecture·Scaling·Optimizer·Hard vs Soft BC·Causal·Curriculum·Multi-scale·Gradient Pathology·디버깅 순서·7가지 함정·Classical 비교·Inverse·Validation·Hardware·Open-source·한국 특수·2024+ 진화·커리어·체크리스트·5년 진화, 이 모든 것을 의식적으로 다루면 박사가 **PINN을 실전에서 정복**한다. PINN은 이론이 아닌 기술.
 
-> PINN 디버깅은 박사의 실전 SciML 기술. 7가지 실패 모드 (발산·정체·Trivial·BC 위반·Spectral Bias·Gradient Pathology·Multi-scale). Loss Landscape의 복잡성. λ 튜닝 (수동·NTK·SoftAdapt·Causal). Sampling (Uniform·Latin·Adaptive·Importance·Causal). Architecture (MLP·Fourier·SIREN·LAAF·xPINN). 스케일링·무차원화. Adam + L-BFGS 표준. Hard BC 선호. Causal PINN 시간 의존. Curriculum·Multi-scale. Gradient Pathology (NTK·Weighted·RWF). 디버깅 7단계. 7가지 함정 (Toy 건너뛰기·Loss 한 항·고정 λ·작은 네트워크·짧은 훈련·단일 Seed·논문 맹신). PINN vs FEM 비교. Inverse Problem 강점. 다중 Validation. Hardware GPU. DeepXDE·Modulus·SciANN. 한국 분야 교차 기회. 2024+ Foundation·Neural Operators·Differentiable·Bayesian. 커리어 경로. 10가지 체크리스트. 5년 진화. PINN은 이론이 아닌 기술.
+> PINN 디버깅은 박사의 실전 SciML 기술. 7가지 실패 모드 (발산·정체·Trivial·BC 위반·Spectral Bias·Gradient Pathology·Multi-scale). Loss Landscape의 복잡성. λ 튜닝 (수동·NTK·SoftAdapt·Causal). Sampling (Uniform·Latin·Adaptive·Importance·Causal). Architecture (MLP·Fourier·SIREN·LAAF·xPINN). 스케일링·무차원화. Adam + L-BFGS 표준. Hard BC 선호. Causal PINN 시간 의존. Curriculum·Multi-scale. Gradient Pathology (NTK·Weighted·RWF). 디버깅 7단계. 7가지 함정 (Toy 건너뛰기·Loss 한 항·고정 λ·작은 네트워크·짧은 훈련·단일 Seed·논문 맹신). PINN vs FEM 비교. Inverse Problem 강점. 다중 Validation. Hardware GPU. DeepXDE·PhysicsNeMo·SciANN. 한국 분야 교차 기회. 2024+ Foundation·Neural Operators·Differentiable·Bayesian. 커리어 경로. 10가지 체크리스트. 5년 진화. PINN은 이론이 아닌 기술.
+
+---
+
+## PINN 연구에서 본인의 자리 찾기
+
+박사 과정에서 PINN 연구를 할 때 "모든 문제를 PINN으로 풀 수 있다"는 과신과 "PINN은 쓸모없다"는 회의주의의 두 극단 사이의 균형을 찾는다. PINN이 특정 종류의 문제 (역문제, 데이터 통합, 고차원 PDE)에서 진짜 가치를 준다. 다른 문제에서는 기존 방법이 더 낫다. 학위논문이 이 구분을 명확히 한다면 그 논문이 PINN 분야의 한 기여가 된다.
+
+PINN 논문의 리뷰가 엄격한 것은 분야가 성숙하고 있다는 신호다. 리뷰어의 관점을 이해하고 논문을 리뷰어의 기준에 맞게 설계하면 수락 가능성이 높아진다. 리뷰어의 지적은 장애가 아니라 논문을 강하게 만드는 도구다.
+
+박사 학위 후의 경로가 PINN 분야의 성장과 함께 넓어진다. 박사 5-7년 동안 PINN의 강점과 한계를 모두 겪어 본 사람은 분야의 한 전문가가 된다. 그 경험으로 박사 후의 자리를 자신 있게 고른다.
 
 ---
 
@@ -2726,13 +2768,3 @@ PINN 논문은 이상적 시나리오. 실전은 복잡. 7가지 실패 모드·
 그렇다고 이 도구들이 기존 방법을 완전히 대체하는 것은 아니다. FEM은 여전히 산업 표준이고, 실험은 여전히 최종 검증의 기준이다. 새로운 도구의 가치는 "기존에 불가능했던 것을 가능하게 하는 것"이다. PINN으로 역문제를 풀어서 비파괴 검사의 정확도를 높이고, 대리 모델로 설계 공간을 효율적으로 탐색하여 최적 설계를 찾는 것. 이런 구체적인 기여가 논문이 된다.
 
 물리를 이해하는 공학자가 AI를 도구로 활용할 때, 가장 강력한 연구가 나온다. 물리를 모르는 AI 연구자는 비물리적 결과를 걸러내지 못하고, AI를 모르는 공학자는 새로운 도구의 가능성을 놓친다. 두 영역을 잇는 위치에 서는 것이 공학 대학원생의 전략적 선택이다.
-
----
-
-## 마지막: PINN 연구에서 본인의 자리 찾기
-
-박사 과정에서 PINN 연구를 할 때 "모든 문제를 PINN으로 풀 수 있다"는 과신과 "PINN은 쓸모없다"는 회의주의의 두 극단 사이의 균형을 찾는다. PINN이 특정 종류의 문제 (역문제, 데이터 통합, 고차원 PDE)에서 진짜 가치를 준다. 다른 문제에서는 기존 방법이 더 낫다. 박사 학위가 이 구분을 명확히 한다면 박사 학위가 PINN 분야의 한 기여가 된다.
-
-PINN 논문의 리뷰가 엄격한 것은 분야가 성숙하고 있다는 신호다. 리뷰어의 관점을 이해하고 논문을 리뷰어의 기준에 맞게 설계하면 논문이 수락된다. 리뷰어의 지적은 장애가 아니라 논문을 강하게 만드는 도구다.
-
-박사 학위 후의 경로가 PINN 분야의 성장과 함께 넓어진다. 박사 1-2년차에 PINN을 선택했다면 박사 후반에 선택이 옳았다는 것을 본다. 박사 5-7년 동안 분야의 한 전문가가 된다. 박사 후의 자리를 자신감으로 선택한다.

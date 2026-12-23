@@ -30,11 +30,11 @@
 
 한국어에는 관사가 없으므로, 한국인에게 관사는 영어 글쓰기의 최대 난관 중 하나이다. 관사 실수만으로 원어민이 아니라는 것이 즉각 드러난다. 완벽한 관사 사용은 어렵지만, 학술 글쓰기에서 자주 나오는 패턴을 익히면 80% 이상은 해결된다.
 
-Before: "Model was trained using dataset."
-After: "The model was trained using the dataset."
+- Before: "Model was trained using dataset."
+- After: "The model was trained using the dataset."
 
-Before: "We propose a novel method. Method consists of three modules."
-After: "We propose a novel method. The method consists of three modules."
+- Before: "We propose a novel method. Method consists of three modules."
+- After: "We propose a novel method. The method consists of three modules."
 
 원칙은 이렇다. 처음 언급할 때는 "a/an"을 쓰고, 이미 언급했거나 독자가 무엇을 가리키는지 아는 경우에는 "the"를 쓴다. "유일한 것"(the proposed method, the maximum value)에는 항상 "the"를 쓴다. 일반적인 개념을 말할 때는 관사를 쓰지 않거나 복수형을 쓴다("Deep learning models have shown...", "Concrete structures are...").
 
@@ -42,8 +42,8 @@ After: "We propose a novel method. The method consists of three modules."
 
 한국어는 단수와 복수를 엄격히 구분하지 않는다. 그래서 영어 논문에서 단수/복수가 뒤섞이는 경우가 많다.
 
-Before: "The result shows that the method achieve high accuracy."
-After: "The results show that the method achieves high accuracy."
+- Before: "The result shows that the method achieve high accuracy."
+- After: "The results show that the method achieves high accuracy."
 
 "result"가 여러 개이므로 "results show"가 맞고, "method"는 단수이므로 "method achieves"가 맞다. 주어와 동사의 수 일치는 기본 중의 기본이지만, 문장이 길어지면 주어와 동사가 멀어져서 실수하기 쉽다.
 
@@ -51,8 +51,8 @@ After: "The results show that the method achieves high accuracy."
 
 영어 학술 글쓰기에서 시제 선택에는 관례가 있다. 이 관례를 모르면 한 문단 안에서 현재, 과거, 현재완료가 뒤섞여 혼란스러운 글이 된다.
 
-Before: "We train the model using PyTorch. The dataset was collected from field surveys. The accuracy is 94%."
-After: "We trained the model using PyTorch. The dataset was collected from field surveys. The model achieved an accuracy of 94%."
+- Before: "We train the model using PyTorch. The dataset was collected from field surveys. The accuracy is 94%."
+- After: "We trained the model using PyTorch. The dataset was collected from field surveys. The model achieved an accuracy of 94%."
 
 시제 규칙은 뒤에서 별도 섹션으로 상세히 다루겠지만, 핵심만 먼저 말하면 이렇다. 자기가 한 일(Method, Results)은 과거형을 쓴다. 일반적인 사실이나 현재도 유효한 진술은 현재형을 쓴다. 기존 연구를 인용할 때는 현재완료 또는 과거형을 쓴다.
 
@@ -60,14 +60,14 @@ After: "We trained the model using PyTorch. The dataset was collected from field
 
 한국어 문장을 영어로 직역하면 문법적으로는 맞아도 어색한 경우가 많다. 한국어의 어순, 수식 구조, 표현 방식이 영어와 다르기 때문이다.
 
-Before: "In order to solve this problem, in this study, a new method was proposed." (한국어 어순 직역)
-After: "This study proposes a new method to address this problem."
+- Before: "In order to solve this problem, in this study, a new method was proposed." (한국어 어순 직역)
+- After: "This study proposes a new method to address this problem."
 
-Before: "The performance of the proposed method showed a tendency to improve." (한국어식 표현)
-After: "The proposed method showed improved performance."
+- Before: "The performance of the proposed method showed a tendency to improve." (한국어식 표현)
+- After: "The proposed method showed improved performance."
 
-Before: "As a result of the experiment, it was confirmed that the proposed method is effective." (한국어식 결과 보고)
-After: "The experimental results confirm the effectiveness of the proposed method."
+- Before: "As a result of the experiment, it was confirmed that the proposed method is effective." (한국어식 결과 보고)
+- After: "The experimental results confirm the effectiveness of the proposed method."
 
 직역을 피하는 가장 효과적인 방법은 한국어로 먼저 쓰지 않는 것이다. 처음부터 영어로 생각하고 영어로 쓰는 것이 이상적이다. 하지만 이것이 어렵다면, 한국어로 핵심 아이디어를 정리한 후 영어로 "다시 쓰는" 것이 낫다. 한국어 문장을 한 문장씩 번역하는 것은 가장 피해야 할 방법이다.
 
@@ -75,8 +75,8 @@ After: "The experimental results confirm the effectiveness of the proposed metho
 
 한국어는 수식어가 앞에 오고 문장이 길어져도 자연스러운 편이지만, 영어에서 한 문장이 3줄을 넘으면 가독성이 급격히 떨어진다.
 
-Before: "In order to evaluate the performance of the proposed deep learning-based crack detection method that utilizes transfer learning with a pre-trained ResNet-50 model as the backbone network, we conducted extensive experiments on three different datasets that were collected from actual concrete bridge inspection sites under various lighting and weather conditions."
-After: "We evaluated the proposed crack detection method on three datasets collected from concrete bridge inspection sites. These datasets covered various lighting and weather conditions. The method uses transfer learning with a pre-trained ResNet-50 backbone."
+- Before: "In order to evaluate the performance of the proposed deep learning-based crack detection method that utilizes transfer learning with a pre-trained ResNet-50 model as the backbone network, we conducted extensive experiments on three different datasets that were collected from actual concrete bridge inspection sites under various lighting and weather conditions."
+- After: "We evaluated the proposed crack detection method on three datasets collected from concrete bridge inspection sites. These datasets covered various lighting and weather conditions. The method uses transfer learning with a pre-trained ResNet-50 backbone."
 
 하나의 긴 문장을 2-3개의 짧은 문장으로 나누면 가독성이 크게 향상된다. 한 문장에 하나의 정보를 담는 것을 원칙으로 하고, 영어 기준으로 한 문장이 25단어를 넘으면 나눌 수 있는지 검토한다.
 
@@ -255,37 +255,37 @@ After: "We evaluated the proposed crack detection method on three datasets colle
 
 자기가 수행한 실험과 절차는 이미 완료된 행위이므로 과거형을 쓴다.
 
-"The specimens were cured at 23°C for 28 days."
-"The model was trained for 200 epochs with a batch size of 32."
-"We collected 5,000 images from field inspection records."
-"The dataset was randomly split into training and test sets."
+- "The specimens were cured at 23°C for 28 days."
+- "The model was trained for 200 epochs with a batch size of 32."
+- "We collected 5,000 images from field inspection records."
+- "The dataset was randomly split into training and test sets."
 
 ### Results 섹션: 과거형이 기본
 
 자기 실험에서 나온 결과도 이미 관찰된 것이므로 과거형을 쓴다.
 
-"The proposed method achieved an accuracy of 94.2%."
-"The loss converged after approximately 50 epochs."
-"No significant difference was observed between Group A and Group B."
-"The processing time was reduced by 40% compared to the baseline."
+- "The proposed method achieved an accuracy of 94.2%."
+- "The loss converged after approximately 50 epochs."
+- "No significant difference was observed between Group A and Group B."
+- "The processing time was reduced by 40% compared to the baseline."
 
 ### Introduction 배경: 현재형 또는 현재완료
 
 분야의 일반적인 배경이나 현재도 유효한 사실은 현재형을 쓴다.
 
-"Structural health monitoring is essential for ensuring the safety of aging infrastructure."
-"Deep learning has emerged as a powerful tool for image-based inspection."
-"Finite element analysis is widely used in structural engineering."
+- "Structural health monitoring is essential for ensuring the safety of aging infrastructure."
+- "Deep learning has emerged as a powerful tool for image-based inspection."
+- "Finite element analysis is widely used in structural engineering."
 
 기존 연구의 축적을 언급할 때는 현재완료가 적합하다.
 
-"Several studies have investigated the use of CNNs for crack detection."
-"Significant progress has been made in automated damage assessment."
+- "Several studies have investigated the use of CNNs for crack detection."
+- "Significant progress has been made in automated damage assessment."
 
 특정 연구자의 특정 결과를 언급할 때는 과거형이 적합하다.
 
-"Kim et al. (2022) proposed a transfer learning approach for bridge inspection."
-"Zhang and Lee (2023) demonstrated that data augmentation improves detection accuracy."
+- "Kim et al. (2022) proposed a transfer learning approach for bridge inspection."
+- "Zhang and Lee (2023) demonstrated that data augmentation improves detection accuracy."
 
 ### Discussion 섹션: 혼합
 
@@ -374,7 +374,7 @@ DeepL은 초안 작성의 보조 도구로 활용한다. 한국어로 정리한 
 
 ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구체적인 프롬프트가 중요하다. "Proofread this paragraph"보다 "Check this paragraph for grammar errors and suggest more concise phrasing. Keep the academic tone."이 더 유용한 결과를 준다. 특정 문장이 자연스러운지 확인하고 싶을 때 "Is this sentence natural in academic English? If not, suggest alternatives."라고 물으면 된다.
 
-그러나 AI 도구의 한계를 반드시 인식해야 한다. AI가 제안하는 수정이 항상 정확한 것은 아니다. 특히 분야 특유의 전문 용어나 수식 표현에서는 AI가 틀릴 수 있다. AI 교정은 보조일 뿐이고, 최종 판단은 항상 연구자 내려야 한다. AI가 고쳐준 문장을 이해하지 못한 채 그대로 넣는 것은 위험하다. 리뷰어가 질문하면 답할 수 있어야 한다.
+그러나 AI 도구의 한계를 반드시 인식해야 한다. AI가 제안하는 수정이 항상 정확한 것은 아니다. 특히 분야 특유의 전문 용어나 수식 표현에서는 AI가 틀릴 수 있다. AI 교정은 보조일 뿐이고, 최종 판단은 항상 연구자 본인이 내려야 한다. AI가 고쳐준 문장을 이해하지 못한 채 그대로 넣는 것은 위험하다. 리뷰어가 질문하면 답할 수 있어야 한다.
 
 전문 교정 서비스는 완성된 원고의 최종 단계에서 사용한다. 비용이 논문 한 편당 수십만 원이 들 수 있으므로, 이미 여러 차례 자가 교정과 AI 교정을 거친 후에 의뢰하는 것이 비용 효율적이다. 교정 서비스를 선택할 때는 해당 분야(engineering, materials science 등)의 전문 교정이 가능한지 확인한다. 일반 영어 교정자는 학술 용어의 적절성을 판단하기 어렵다.
 
@@ -443,19 +443,9 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 
 ---
 
-## 결국은 많이 읽고, 많이 쓰는 것이다
-
-영어 학술 글쓰기에 마법 같은 지름길은 없다. 도구는 도움이 되지만, 근본적인 실력은 읽기와 쓰기의 반복에서 온다. 자기 분야의 좋은 논문을 100편 읽으면, 학술 영어의 패턴이 체화된다. 논문을 3편 쓰면, 첫 번째 논문을 쓸 때의 고통이 거짓말처럼 줄어든다.
-
-처음 쓰는 영어 논문이 어색하고 부끄러운 것은 자연스러운 일이다. 대부분의 한국인 연구자가 그 과정을 거쳤다. 지금 Nature에 논문을 내는 한국인 교수도, 석사 시절 첫 영어 논문에서는 관사를 틀리고 시제를 섞었다. 중요한 것은 매번 조금씩 나아지는 것이다. 어제보다 오늘 한 문장이라도 더 자연스럽게 쓸 수 있다면, 그것이 성장이다.
-
-영어 때문에 좋은 연구가 묻히는 일은 없어야 한다. 영어는 기술이고, 기술은 습득 가능하다. 이 장에서 다룬 원칙과 표현들을 하나씩 적용하면서, 자기만의 학술 영어 글쓰기 역량을 쌓아가기를 바란다.
-
----
-
 ## 응집성과 흐름: 문장과 단락을 잇는 기술
 
-문법적으로 완벽한 문장만 모아 놓는다고 좋은 글이 되지는 않는다. 문장과 문장 사이, 단락과 단락 사이의 연결이 매끄러워야 독자가 논리를 따라올 수 있다. 이것을 영어 작문에서는 **응집성**(cohesion)과 **일관성**(coherence)이라고 부른다. 학술 영어의 가장 큰 약점이 바로 이것이다.
+문법적으로 완벽한 문장만 모아 놓는다고 좋은 글이 되지는 않는다. 문장과 문장 사이, 단락과 단락 사이의 연결이 매끄러워야 독자가 논리를 따라올 수 있다. 이것을 영어 작문에서는 **응집성**(cohesion)과 **일관성**(coherence)이라고 부른다. 한국인이 쓴 학술 영어의 가장 큰 약점이 바로 이것이다.
 
 <div class="highlight-box info">
   <span class="highlight-box-icon">ℹ️</span>
@@ -553,7 +543,7 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 
 **섹션별 사용 비율(대략적 가이드).**
 
-- **Abstract**: 능동 50%, 수동 50%. "We propose..."로 시작하고, 방법은 수동으로.
+- **Abstract**: 능동 60%, 수동 40%. "We propose..."로 시작하고, 방법은 수동으로.
 - **Introduction**: 능동 60%, 수동 40%. 기여를 명확히 하기 위해 능동 비중 높음.
 - **Method**: 능동 30%, 수동 70%. 방법론은 객관성을 위해 수동 비중 높음.
 - **Results**: 능동 40%, 수동 60%. 결과 자체는 수동, 분석은 능동.
@@ -583,7 +573,7 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 
 **나쁜 예 (과도한 명사화).**
 
-> The investigation of the correlation between temperature and strength was the objective of this study. The performance of the model was evaluation by the comparison with experimental results.
+> The investigation of the correlation between temperature and strength was the objective of this study. The evaluation of the performance of the model was conducted by the comparison with experimental results.
 
 **좋은 예 (동사화).**
 
@@ -591,7 +581,7 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 
 두 번째 버전이 훨씬 활력 있고 읽기 쉽다.
 
-**실전 가이드.** 첫째, **추상적 개념을 다룰 때만 명사화한다**. "the validation of the model"은 OK, "the construction of the equation" 같은 평이한 행위는 동사화가 낫다. 둘째, **한 문장에 명사화 2개를 넘지 않는다**. "The optimization of the parameters of the model"는 명사화가 3개 연속이라 무겁다. 셋째, **동사가 더 강하면 동사를 쓴다**. "We discovered" > "Our discovery showed". 동사 자체가 정보를 담고 있을 때 명사화는 손해다. 넷째, **글에서 명사화 비율을 점검**한다. 한 단락에 명사화가 5개 이상 나오면 다시 쓴다.
+**실전 가이드.** 첫째, **추상적 개념을 다룰 때만 명사화한다**. "the validation of the model"은 OK, "the construction of the equation" 같은 평이한 행위는 동사화가 낫다. 둘째, **한 문장에 명사화 2개를 넘지 않는다**. "The evaluation of the optimization of the implementation"은 명사화가 3개 연속이라 무겁다. 셋째, **동사가 더 강하면 동사를 쓴다**. "We discovered" > "Our discovery showed". 동사 자체가 정보를 담고 있을 때 명사화는 손해다. 넷째, **글에서 명사화 비율을 점검**한다. 한 단락에 명사화가 5개 이상 나오면 다시 쓴다.
 
 ---
 
@@ -693,11 +683,11 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 
 **문장 4: 방법의 구체적 세부** (1-2문장)
 - "Specifically, [technical detail]. We [specific action] using [data/dataset]."
-- 예: "Specifically, we embed Dang Van criterion as a loss function and train on a dataset of 12,000 fatigue tests collected over 20 years of industrial experience."
+- 예: "Specifically, we embed the Dang Van criterion as a loss function and train on a dataset of 12,000 fatigue tests collected over 20 years of industrial experience."
 
 **문장 5: 결과** (1-2문장, 숫자 포함)
 - "Our method achieves [quantitative result] on [benchmark], outperforming [baseline] by [%]."
-- 예: "Our method achieves RMSE of 0.18 log-cycles on the held-out test set, outperforming traditional rainflow-counting approaches by 35%."
+- 예: "Our method achieves an RMSE of 0.18 log-cycles on the held-out test set, outperforming traditional rainflow-counting approaches by 35%."
 
 **문장 6: 의의와 기여** (1문장)
 - "This work [broader impact/contribution to field]."
@@ -711,7 +701,7 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 
 **문제 1: 첫 문장이 너무 추상적.**
 - 나쁨: "In recent years, with the development of artificial intelligence and deep learning technologies, many problems in various fields have been addressed."
-- 문제: 6가지 이상의 진부한 표현("In recent years", "with the development of", "many problems", "various fields")
+- 문제: 진부한 표현 4가지("In recent years", "with the development of", "many problems", "various fields")
 - 좋음: "Crack propagation in reinforced concrete remains difficult to predict under cyclic loading."
 - 원칙: 첫 문장부터 구체적 문제로 바로 들어간다.
 
@@ -726,7 +716,7 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 **문제 4: 수동태 남용.**
 - 나쁨: "A novel method is proposed in which..."
 - 좋음: "We propose a method that..."
-- 원칙: 초록에서는 능동태가 더 명확하다. "We propose", "We show", "We demonstrate"를 사용한다. (ch09의 능동/수동 섹션 참조)
+- 원칙: 초록에서는 능동태가 더 명확하다. "We propose", "We show", "We demonstrate"를 사용한다. (이 장의 능동/수동 섹션 참조)
 
 **문제 5: 초록과 본문의 불일치.**
 - 초록에 "95% accuracy"라고 썼는데 본문의 Table 1에서는 "94.7%"인 경우. 리뷰어가 즉시 알아챈다.
@@ -739,7 +729,7 @@ ChatGPT나 Claude 같은 AI 도구는 교정 보조 역할로 활용한다. 구�
 1. **제안서 초록 (연구 시작 전)**: 달성하려는 것. 과거 시제가 아닌 현재/미래 시제.
 2. **첫 초고 초록**: 실험이 끝난 후 쓰는 첫 번째 버전. 아직 다듬어지지 않아도 됨.
 3. **제출 초록**: 투고 직전의 버전. 엄격히 검토된 것.
-4. **리비전 초록**: 리뷰어 의견을 반영한 버전. 리뷰어가 제기한 기여를 더 명확히.
+4. **리비전 초록**: 리뷰어 의견을 반영한 버전. 리뷰어가 의문을 제기한 기여를 더 명확히.
 5. **최종 출판 초록**: 편집자의 수정을 반영한 최종 버전.
 
 각 버전을 다른 파일로 저장해 두면, 나중에 연구의 관점이 어떻게 변했는지 볼 수 있다.
@@ -772,13 +762,13 @@ ChatGPT나 Claude에게 "이 초록을 개선해줘"라고 요청하는 것은 �
 
 공저자나 다른 분야의 동료에게 제목과 초록만 보여주고 "이 논문이 무엇에 관한 것인지, 그리고 읽고 싶은지"를 물어본다. 만약 그들이 분명하게 설명할 수 없다면, 제목이나 초록이 아직 명확하지 않은 것이다.
 
-> 본인 논문의 99%는 제목과 초록만 읽힐 것이다. 본문을 쓰는 데 한 달을 썼다면, 제목과 초록에 최소 2-3일을 써도 아깝지 않다. 훌륭한 본문에 평범한 제목과 초록을 붙이면 연구는 발견되지 않는다. 발견되지 않는 연구는 없는 것과 마찬가지다. 이 두 가지에 들이는 시간은 연구 인생에서 가장 투자 대비 수익이 높은 시간 중 하나다.
+> 본인 논문을 접하는 사람의 대부분은 제목과 초록만 읽을 것이다. 본문을 쓰는 데 한 달을 썼다면, 제목과 초록에 최소 2-3일을 써도 아깝지 않다. 훌륭한 본문에 평범한 제목과 초록을 붙이면 연구는 발견되지 않는다. 발견되지 않는 연구는 없는 것과 마찬가지다. 이 두 가지에 들이는 시간은 연구 인생에서 가장 투자 대비 수익이 높은 시간 중 하나다.
 
 ---
 
 ## 학술 영어 스피킹: 프레젠테이션과 Q&A
 
-이 챕터의 대부분은 영어 **글쓰기**에 집중했다. 그러나 박사 과정에서 영어 **말하기**도 똑같이 중요하다. 학회 발표, 연구실 세미나, 국제 협력자와의 화상회의, 취업 인터뷰: 모두 실시간 영어 말하기다. 글쓰기와 달리 말하기는 "생각할 시간"이 거의 없다. 한국 학생에게 가장 큰 공포의 대상이기도 하다. 이 섹션은 학술 영어 스피킹의 실전 기술을 다룬다.
+여기까지는 영어 **글쓰기**에 집중했다. 그러나 박사 과정에서 영어 **말하기**도 똑같이 중요하다. 학회 발표, 연구실 세미나, 국제 협력자와의 화상회의, 취업 인터뷰: 모두 실시간 영어 말하기다. 글쓰기와 달리 말하기는 "생각할 시간"이 거의 없다. 한국 학생에게 가장 큰 공포의 대상이기도 하다. 이 섹션은 학술 영어 스피킹의 실전 기술을 다룬다.
 
 <div class="highlight-box highlight-important">
 
@@ -808,7 +798,7 @@ Zoom 미팅, 전화 면접. 시각적 단서가 제한되어 더 어려움. 음�
 **전략 1: 스크립트 작성과 리허설.**
 영어가 완벽하지 않다면, 처음에는 **전체 스크립트를 작성**한다. 모든 문장을 적어보고, 어색한 표현을 수정한다. 그 후 스크립트를 암기하지 말고 **핵심 포인트만** 기억한다.
 
-**왜 암기하지 말라**: 암기하면 한 단어가 막히면 전체가 무너진다. 핵심 포인트만 기억하고 나머지는 즉흥적으로 말하면 한 단어가 막혀도 다음 포인트로 넘어갈 수 있다.
+**암기하지 말라는 이유**: 암기하면 한 단어가 막히면 전체가 무너진다. 핵심 포인트만 기억하고 나머지는 즉흥적으로 말하면 한 단어가 막혀도 다음 포인트로 넘어갈 수 있다.
 
 **전략 2: 슬라이드가 본인을 이끌게.**
 잘 설계된 슬라이드는 말하기를 유도한다. 각 슬라이드가 "이 슬라이드를 보면서 말해야 할 내용"을 자연스럽게 떠올리게 해야 한다. 슬라이드를 "읽는" 것이 아니라 "설명하는" 것.
@@ -838,10 +828,10 @@ I will talk about [주제], which addresses the problem of
 
 **발표 준비의 구체적 일정 (4주).**
 
-**1주차**: 슬라이드 초안 작성. 내용 확정.
-**2주차**: 전체 스크립트 작성. 영어 표현 점검. 원어민이나 AI로 교정.
-**3주차**: 혼자 연습 5회 이상. 녹음하고 다시 듣기.
-**4주차**: 동료 앞에서 모의 발표 2-3회. 피드백 반영.
+- **1주차**: 슬라이드 초안 작성. 내용 확정.
+- **2주차**: 전체 스크립트 작성. 영어 표현 점검. 원어민이나 AI로 교정.
+- **3주차**: 혼자 연습 5회 이상. 녹음하고 다시 듣기.
+- **4주차**: 동료 앞에서 모의 발표 2-3회. 피드백 반영.
 
 이 4주 과정이 발표의 질을 크게 높인다. 당일 급하게 준비한 발표와 완전히 다른 결과를 만든다.
 
@@ -858,7 +848,7 @@ I will talk about [주제], which addresses the problem of
 "Could you clarify what you mean by X?"
 ```
 
-이것이 두 가지 이점. 첫째, 답할 시간을 번다. 둘째, 오해 없이 답할 수 있다.
+여기에는 두 가지 이점이 있다. 첫째, 답할 시간을 번다. 둘째, 오해 없이 답할 수 있다.
 
 **기법 2: 구조화된 답변 (Structured Answers).**
 즉흥적이지만 구조를 가진 답변이 인상적이다.
@@ -906,7 +896,7 @@ it would be interesting to investigate in future work."
 "That's wrong"이라고 반박하고 싶어도 참는다. 학술 담론에서는 공손함이 강함이다.
 
 **원칙 2: 질문의 "선의"를 가정.**
-"The reviewer is trying to help me improve my work"라는 자세. 실제로는 공격이어도 이 자세를 유지한다.
+"The questioner is trying to help me improve my work"라는 자세. 실제로는 공격이어도 이 자세를 유지한다.
 
 **원칙 3: 동의할 수 있는 부분 찾기.**
 "You raise an important concern. Indeed, X is a limitation of our approach. However, we address it by Y."
@@ -948,7 +938,7 @@ Zoom/Google Meet 미팅은 대면과 다른 도전이 있다.
 대면에서 5초 침묵은 자연스럽지만, 화상에서는 "연결이 끊어졌나?"로 느껴진다. 생각이 긴 경우 "Let me think about this" 같은 언어적 신호를 준다.
 
 **도전 4: 한 번에 한 명씩.**
-화상에서는 동시 발화가 소리가 겹쳐 들리지 않는다. 의식적으로 한 명씩 말하는 규칙을 따른다.
+화상에서는 여러 명이 동시에 말하면 소리가 겹쳐 알아들을 수 없다. 의식적으로 한 명씩 말하는 규칙을 따른다.
 
 **도전 5: 시선 처리.**
 카메라를 볼지 화면을 볼지 혼란스럽다. 중요한 순간(인사, 감사, 결론)에는 카메라를 본다. 나머지는 화면을 봐도 괜찮다.
@@ -958,12 +948,12 @@ Zoom/Google Meet 미팅은 대면과 다른 도전이 있다.
 지금 영어 스피킹이 약하다면 어떻게 개선할 것인가?
 
 **훈련 1: Shadowing.**
-영어 발표나 TED Talk를 들으며 동시에 따라 말한다. 화자의 발음, 억양, 리듬을 그대로 모방. 하루 15분씩 30일 하면 변화가 느껴진다.
+영어 발표나 TED Talk를 들으며 동시에 따라 말한다. 화자의 발음, 억양, 리듬을 그대로 모방. 하루 15분씩 30일 하면 변화가 느껴진다. 5단계 방법은 뒤의 발음·청취 섹션에서 다룬다.
 
 **추천 자료**: TED Talks (학술 주제), MIT OCW 강의, Stanford CS 강의 (학생에게 익숙한 주제).
 
 **훈련 2: 혼자 말하기 (Self-Talk).**
-연구 내용을 영어로 소리 내어 말한다. 5-10분씩. 청중이 없어도 괜찮다. 영어가 얼마나 부자연스러운지 먼저 인식하는 것이 개선의 시작.
+연구 내용을 영어로 소리 내어 말한다. 5-10분씩. 청중이 없어도 괜찮다. 본인의 영어가 얼마나 부자연스러운지 먼저 인식하는 것이 개선의 시작.
 
 **훈련 3: 학술 영어 팟캐스트.**
 "Science" 잡지의 팟캐스트, "Data Skeptic", "Lex Fridman Podcast" 같은 학술 콘텐츠. 듣기만 해도 어휘와 표현이 쌓인다.
@@ -1005,7 +995,7 @@ Toastmasters International 같은 스피킹 동아리. 비학술적이지만 대
 영어에서 문법 실수는 정상이다. 원어민도 한다. 완벽하게 말하려다 한 마디도 못 하는 것보다, 실수를 해도 말하는 것이 낫다.
 
 **자신감 형성 2: "나도 전문가다" 자세.**
-박사 연구 주제에 대해 세계에서 가장 잘 아는 사람 중 한 명이다. 영어가 약해도 내용 전문성은 본인이 우위. 이 사실을 기억한다.
+본인은 자신의 박사 연구 주제에 대해 세계에서 가장 잘 아는 사람 중 한 명이다. 영어가 약해도 내용 전문성은 본인이 우위. 이 사실을 기억한다.
 
 **자신감 형성 3: 작은 성공 쌓기.**
 먼저 쉬운 상황(작은 학회, 친한 동료)에서 영어로 말하고, 점점 어려운 상황(큰 학회, 유명 교수)로 확장. 성공 경험이 자신감을 만든다.
@@ -1076,7 +1066,7 @@ Toastmasters International 같은 스피킹 동아리. 비학술적이지만 대
 
 이것이 현실적이다. 하룻밤에 원어민이 되지는 않지만, 꾸준히 하면 반드시 개선된다.
 
-> 학술 영어 스피킹은 박사 과정의 또 다른 필수 역량이다. 글쓰기만 잘해서는 국제 무대에서 완전한 연구자가 될 수 없다. 부끄러워하지 말고, 실수를 두려워하지 말고, 매일 조금씩 말하는 연습을 한다. 박사 과정 5-6년은 영어 말하기를 마스터하기에 충분한 시간이다. 중요한 것은 "시작"과 "지속"이다. 박사 졸업 시점에 영어로 자유롭게 토론하는 연구자가 되는 것을 목표로 삼는다.
+> 학술 영어 스피킹은 박사 과정의 또 다른 필수 역량이다. 글쓰기만 잘해서는 국제 무대에서 완전한 연구자가 될 수 없다. 부끄러워하지 말고, 실수를 두려워하지 말고, 매일 조금씩 말하는 연습을 한다. 박사 과정 5-7년은 영어 말하기를 마스터하기에 충분한 시간이다. 중요한 것은 "시작"과 "지속"이다. 박사 졸업 시점에 영어로 자유롭게 토론하는 연구자가 되는 것을 목표로 삼는다.
 
 ---
 
@@ -1086,7 +1076,7 @@ Toastmasters International 같은 스피킹 동아리. 비학술적이지만 대
 
 <div class="highlight-box highlight-important">
 
-**이메일 하나가 경력을 바꾼다.** 학회에서 만난 유명 교수에게 보내는 cold email, 포닥 자리를 문의하는 첫 연락, 리뷰어 추천 요청. 이 짧은 이메일들이 경력의 방향을 결정할 수 있다. 이메일이 잘 쓰이면 응답률이 3-5배 올라간다. 잘 쓰인다는 것은 "격식 있음"이 아니라 "상대방이 읽고 답하기 쉬움"이다.
+**이메일 하나가 경력을 바꾼다.** 학회에서 만난 유명 교수에게 보내는 cold email, 포닥 자리를 문의하는 첫 연락, 리뷰어 추천 요청. 이 짧은 이메일들이 경력의 방향을 결정할 수 있다. 이메일이 잘 쓰이면 답장을 받을 가능성이 올라간다. 잘 쓰인다는 것은 "격식 있음"이 아니라 "상대방이 읽고 답하기 쉬움"이다.
 
 </div>
 
@@ -1138,7 +1128,7 @@ working on [topic] under Prof. [Advisor]."
 상대방의 시간을 빼앗는 것이므로 감사 표현. 하지만 3-4번 반복하면 과함.
 
 **원칙 8: 답장 받을 것을 기대하지 말기.**
-응답이 없어도 상처받지 말기. 교수의 80% 이상이 cold email에 답하지 않는다.
+응답이 없어도 상처받지 말기. cold email에는 답이 오지 않는 경우가 더 많다.
 
 **상황 1: Cold Email, 잠재 지도교수에게 PhD 지원 문의.**
 
@@ -1180,7 +1170,7 @@ Best regards,
 ```
 
 **핵심 요소**:
-- 구체적 논문 언급 (본인이 자신의 연구를 읽었음을 그들이 알게)
+- 구체적 논문 언급 (본인이 그들의 연구를 읽었음을 알 수 있게)
 - 업적 (짧지만 구체적)
 - 명확한 요청 (accepting students?)
 - CV 첨부
@@ -1526,7 +1516,7 @@ Best regards,
 - "Sincerely," 또는 "Best regards,"
 
 **중간 공식 (지인, 정기 소통)**:
-- "Dear [Dr./Prof. First Name]" 또는 "Hi [Name]"
+- "Dear [Dr./Prof. Last Name]" 또는 "Hi [Name]"
 - "I hope this email finds you well."
 - "Thanks,"
 - "Best,"
@@ -1542,7 +1532,7 @@ Best regards,
 **이메일의 시간 관리.**
 
 **언제 보낼지**:
-- **평일 오전**: 가장 좋음. 상대방이 하루를 시작하며 읽음.
+- **화-금요일 오전**: 가장 좋음. 상대방이 하루를 시작하며 읽음.
 - **평일 오후**: 괜찮음.
 - **평일 저녁**: 다음 날 아침에 읽힐 가능성.
 - **금요일 오후**: 주말에 묻힘. 피하기.
@@ -1595,7 +1585,7 @@ Best regards,
 
 **이메일 언어의 레벨 조정.**
 
-**TOEFL 80-90 수준 (기본)**:
+**TOEFL 80-90 수준 (120점 만점 기준, 기본)**:
 ```
 "I am writing to ask about..."
 "Thank you for your time."
@@ -1616,7 +1606,7 @@ Best regards,
 "I would welcome the opportunity to discuss further."
 ```
 
-수준보다 약간 높은 것을 시도. 점차 발전.
+본인 수준보다 약간 높은 것을 시도. 점차 발전.
 
 **AI 도구의 활용**.
 
@@ -1630,7 +1620,7 @@ ChatGPT, Claude, Grammarly가 이메일 작성에 매우 유용.
 
 **주의**:
 - AI의 답변을 그대로 복사하지 말 것. 너무 "AI스럽다"
-- 목소리를 유지
+- 본인의 목소리를 유지
 - 과도하게 공식적인 표현 제거
 
 **학습 자원**.
@@ -1644,9 +1634,12 @@ ChatGPT, Claude, Grammarly가 이메일 작성에 매우 유용.
 **박사 과정의 영어 이메일 실력 발전**.
 
 **1년차**: 간단한 요청 이메일. 실수 많지만 괜찮음.
+
 **2년차**: 다양한 상황에 대응. 템플릿 활용.
+
 **3-4년차**: 상황에 맞는 톤 조정. 미묘한 차이 이해.
-**5-6년차**: 자연스럽고 효과적. 자신감.
+
+**5년차 이후**: 자연스럽고 효과적. 자신감.
 
 **첫 이메일의 두려움 극복**.
 
@@ -1692,10 +1685,10 @@ AI는 글쓰기 프로세스의 여러 단계에서 다른 역할을 할 수 있
 
 **위험**: AI가 의미를 왜곡할 수 있다. 본인의 목소리가 사라진다. 단순한 표현을 과도하게 복잡화할 수 있다.
 
-**적정 사용**: 주요 문장에만 (abstract, thesis statement, conclusion). 모든 문장에 사용하면 글이 아닌 AI의 글이 된다.
+**적정 사용**: 주요 문장에만 (abstract, thesis statement, conclusion). 모든 문장에 사용하면 본인의 글이 아닌 AI의 글이 된다.
 
 **단계 3: 문법 교정.**
-쓴 완성 원고에서 문법 오류를 찾아내는 용도. Grammarly나 ChatGPT에 "문법 오류를 지적해달라"고 요청.
+본인이 완성한 원고에서 문법 오류를 찾아내는 용도. Grammarly나 ChatGPT에 "문법 오류를 지적해달라"고 요청.
 
 **장점**: 놓친 오류 발견. 객관적 검토.
 
@@ -1706,7 +1699,7 @@ AI는 글쓰기 프로세스의 여러 단계에서 다른 역할을 할 수 있
 **단계 4: 표현 뱅크 구축.**
 자주 쓰는 학술 표현을 AI에게 "다양한 대안을 보여달라"고 요청. 수집해서 표현 뱅크를 만듦.
 
-**장점**: 어휘 확장. 수준을 장기적으로 향상.
+**장점**: 어휘 확장. 본인의 영어 수준을 장기적으로 향상.
 
 **위험**: 거의 없음. 학습하는 것이므로 안전.
 
@@ -1721,9 +1714,9 @@ AI와 협업할 때의 이상적 비율은 "본인 4 : AI 1"이다.
 - AI가 20% 개선한다
 - 그 개선을 검토하고 100% 이해한다
 
-반대의 비율(AI가 80% 쓰고 20% 다듬음)은 다음 위험을 만든다:
+반대의 비율(AI가 80% 쓰고 본인이 20% 다듬음)은 다음 위험을 만든다:
 1. 실력이 늘지 않음
-2. 글이 아닌 평균적 AI 글이 됨
+2. 본인의 글이 아닌 평균적 AI 글이 됨
 3. 저널의 AI 공개 정책 위반 가능성
 4. 학위논문 심사에서 설명하지 못하는 문장 등장
 5. AI 의존으로 인한 자신감 상실
@@ -1732,7 +1725,7 @@ AI와 협업할 때의 이상적 비율은 "본인 4 : AI 1"이다.
 
 **"설명할 수 있는가" 테스트.**
 
-AI를 적절히 사용했는지 확인하는 간단한 테스트. 쓴 논문의 어떤 문장을 골라 "왜 이 단어를 선택했나요? 다른 어떤 선택이 있었나요? 이 구조의 이유는?"을 자문한다. 답할 수 있으면 문장. 답할 수 없으면 AI에 지나치게 의존한 문장이다.
+AI를 적절히 사용했는지 확인하는 간단한 테스트. 본인이 쓴 논문에서 아무 문장이나 골라 "왜 이 단어를 선택했나요? 다른 어떤 선택이 있었나요? 이 구조의 이유는?"을 자문한다. 답할 수 있으면 본인의 문장이다. 답할 수 없으면 AI에 지나치게 의존한 문장이다.
 
 **테스트 예시**:
 - "Our study investigates..." → 왜 investigates? examines, explores, analyzes는 왜 안 되는가? → 답할 수 있어야 한다.
@@ -1744,8 +1737,8 @@ AI를 적절히 사용했는지 확인하는 간단한 테스트. 쓴 논문의 
 
 2024-2026년에 저널의 정책이 빠르게 변하고 있다. 투고 전에 반드시 확인해야 한다.
 
-**정책 유형 1: 완전 금지.**
-일부 저널(특히 Nature 계열 일부)은 "AI가 저자가 될 수 없다"와 "생성 내용의 금지"를 함께 선언. 그러나 "문법 교정과 번역 보조"는 허용.
+**정책 유형 1: 생성 금지.**
+AI가 만든 문장이나 그림을 원고에 넣는 것을 금지. 문법 교정과 번역 보조는 허용하는 경우가 많다. AI를 저자로 올리는 것은 어느 유형에서도 금지.
 
 **정책 유형 2: 공개 의무.**
 대부분의 저널이 이 정책. "AI 도구를 사용했다면 Methods나 Acknowledgments에 공개". 어떤 도구를 어떻게 사용했는지 명시.
@@ -1780,19 +1773,19 @@ AI 의존의 가장 큰 위험은 "편리함에 기대어 실력이 늘지 않�
 매주 1회는 AI 없이 영어로 글을 쓴다. 일지, 아이디어 메모, 짧은 에세이 등. 도움 없이 영어 능력을 시험. 부족한 부분을 발견하고 학습.
 
 **방법 2: AI의 수정을 학습 기회로.**
-AI가 문장을 수정할 때, 무엇을 바꿨는지 의식적으로 관찰. 특정 패턴(예: "the X of Y" → "Y's X")이 반복되면 약점. 메모하고 다음에는 AI 없이 그 패턴을 적용.
+AI가 문장을 수정할 때, 무엇을 바꿨는지 의식적으로 관찰. 특정 패턴(예: "the X of Y" → "Y's X")이 반복되면 그것이 본인의 약점이다. 메모하고 다음에는 AI 없이 그 패턴을 적용.
 
 **방법 3: "왜?"의 습관.**
 AI가 수정한 각 부분에 대해 "왜 이것이 더 나은가?"를 자문. 답할 수 없으면 학습 기회를 놓친 것이다. 이 습관이 AI를 "공부 도구"로 바꾼다.
 
 **방법 4: 표현 수집과 재사용.**
-AI에서 배운 유용한 표현을 뱅크에 수집. 다음 글쓰기에서 그 표현을 의도적으로 재사용. 사용 횟수가 3-5번을 넘으면 표현이 된다.
+AI에서 배운 유용한 표현을 뱅크에 수집. 다음 글쓰기에서 그 표현을 의도적으로 재사용. 사용 횟수가 3-5번을 넘으면 본인의 표현이 된다.
 
 **방법 5: 원문 읽기의 병행.**
 AI 사용과 함께 원어민의 학술 글을 계속 읽는다. 영어의 "직감"은 AI가 아니라 많이 읽는 데서 온다. AI는 "쓰기 보조"이고, 읽기는 "언어 습득"이다.
 
 **방법 6: 분야별 표준 표현의 숙달.**
-분야의 고빈도 표현 50-100개를 외운다. "We propose", "Results indicate", "It is worth noting" 같은 표현들. 이것을 외우면 AI 의존을 크게 줄일 수 있다.
+본인 분야의 고빈도 표현 50-100개를 외운다. "We propose", "Results indicate", "It is worth noting" 같은 표현들. 이것을 외우면 AI 의존을 크게 줄일 수 있다.
 
 **AI 사용의 레드라인: 절대 하지 말 것.**
 
@@ -1846,7 +1839,7 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 **새로운 질문**:
 - 원어민의 "언어 프리미엄"이 사라지고 있는가?
 - 학술 글쓰기의 평가 기준이 바뀌어야 하는가?
-- 글이 "것"이라고 말할 수 있는 최소 기준은 무엇인가?
+- 글이 "본인의 것"이라고 말할 수 있는 최소 기준은 무엇인가?
 
 이 질문들에 대한 답은 아직 학계가 합의하지 못했다. 이 변화의 한복판에 있다는 것을 인식하고, 건강한 원칙을 스스로 세운다.
 
@@ -1864,7 +1857,7 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 
 이 7가지가 건강한 AI 협업의 출발점이다.
 
-> AI는 비원어민 박사생에게 주어진 역사적 기회다. 지난 수십 년간 영어의 벽으로 잠재력을 다 발휘하지 못했던 연구자들이 이제 아이디어를 국제 학계에 제대로 전달할 수 있다. 그러나 이 도구를 잘못 쓰면 실력은 정체되고, 윤리적 위험에 노출되고, 학술적 목소리를 잃는다. 원칙은 하나다. AI를 "능력의 증폭기"로 쓰되 "능력의 대체자"로 쓰지 말 것. 주인이고 AI는 도구다. 이 관계를 지키는 학생이 AI 시대의 건강한 박사 연구자가 된다.
+> AI는 비원어민 박사생에게 주어진 역사적 기회다. 지난 수십 년간 영어의 벽으로 잠재력을 다 발휘하지 못했던 연구자들이 이제 아이디어를 국제 학계에 제대로 전달할 수 있다. 그러나 이 도구를 잘못 쓰면 실력은 정체되고, 윤리적 위험에 노출되고, 학술적 목소리를 잃는다. 원칙은 하나다. AI를 "능력의 증폭기"로 쓰되 "능력의 대체자"로 쓰지 말 것. 본인이 주인이고 AI는 도구다. 이 관계를 지키는 학생이 AI 시대의 건강한 박사 연구자가 된다.
 
 ## 학술 영어 리스닝: 학회와 세미나에서 살아남는 법
 
@@ -1881,9 +1874,9 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 일반 영어 리스닝과 다른 점.
 
 **특수성 1: 전문 용어의 밀도**.
-학술 영어는 분야별 전문 용어가 많다. 분야 용어는 알지만 인접 분야 용어는 모른다. "Reynolds number"는 알지만 "Damköhler number"는 처음 들을 수 있다.
+학술 영어는 분야별 전문 용어가 많다. 본인 분야 용어는 알지만 인접 분야 용어는 모른다. "Reynolds number"는 알지만 "Damköhler number"는 처음 들을 수 있다.
 
-**함의**: 용어를 모르면 전체 문장의 의미가 흐릿해진다. 분야의 전문 용어 어휘를 확장하는 것이 기본.
+**함의**: 용어를 모르면 전체 문장의 의미가 흐릿해진다. 본인 분야와 인접 분야의 전문 용어를 넓히는 것이 기본.
 
 **특수성 2: 문장 구조의 복잡성**.
 학술 영어는 관계절, 삽입구, 긴 명사구가 많다. "The model, which was trained on the dataset collected by Smith et al., exhibits performance..."
@@ -1911,12 +1904,12 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 
 **수준 2: 중급**.
 - 일반적 학술 영상을 75-85% 이해 (집중하면)
-- 분야의 학회 발표는 어느 정도 이해
+- 본인 분야의 학회 발표는 어느 정도 이해
 - 인접 분야는 어려움
 - Q&A에서 질문이 무엇인지 파악은 하지만 상세는 놓침
 
 **수준 3: 중고급**.
-- 분야 학회 발표 95% 이해
+- 본인 분야 학회 발표 95% 이해
 - 인접 분야도 대략 이해
 - Q&A에서 대답할 수 있음
 - 비공식 대화도 대부분 참여
@@ -1928,7 +1921,7 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 - 원어민과 거의 구분 없음
 
 **자가 진단 방법**:
-1. YouTube에서 분야의 학회 강연을 찾는다 (예: "ICML invited talk")
+1. YouTube에서 본인 분야의 학회 강연을 찾는다 (예: "ICML invited talk")
 2. 자막 없이 1시간 듣는다
 3. 이해도를 추정 (50%? 75%? 90%?)
 4. 자막 켜고 다시 들어 확인
@@ -1969,14 +1962,14 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 긴 시간 편안하게 많이 듣기.
 
 **방법**:
-1. 수준 조금 아래의 자료 (이해도 70-80%)
+1. 본인 수준보다 조금 쉬운 자료 (이해도 70-80%)
 2. 30분-1시간 흐름대로 듣기
 3. 완벽한 이해를 추구하지 말자
 4. 흐름과 맥락에 집중
 
 **효과**: 자연스러움에 적응. 귀의 피로를 줄이고 장기 노출.
 
-**자료**: 분야의 팟캐스트, 학회 기조 강연, 교수의 강의 시리즈.
+**자료**: 본인 분야의 팟캐스트, 학회 기조 강연, 교수의 강의 시리즈.
 
 **전략 4: Shadowing**.
 말하는 사람의 말을 따라 말하기.
@@ -1990,7 +1983,7 @@ AI가 보편화된 시대에 "영어 실력"이 무엇을 의미하는가는 재
 
 **효과**: 리스닝 + 발음 + 리듬 동시 훈련. 가장 효과적인 기술 중 하나.
 
-**자료**: TED Talks의 과학 강연, 분야의 명강의.
+**자료**: TED Talks의 과학 강연, 본인 분야의 명강의.
 
 **전략 5: 배경 지식 구축**.
 주제에 대한 사전 지식을 쌓기.
@@ -2043,7 +2036,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 본인의 수준에 맞는 세션을 선택. 모든 세션에 갈 필요 없다.
 
 **우선순위**:
-1. 연구와 직접 관련
+1. 본인 연구와 직접 관련
 2. 아는 발표자 (이전 논문 읽음)
 3. 기조 강연 (준비된 완성도 높음)
 4. 포스터 세션 (개별 대화로 속도 조절 가능)
@@ -2104,7 +2097,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 - **ICTP (International Centre for Theoretical Physics)**: 물리학/수학
 
 **분야별 팟캐스트**:
-- **Talking Machines**: ML
+- **Talking Machines**: ML (새 회차는 뜸하지만 지난 회차가 좋은 자료)
 - **Lex Fridman Podcast**: AI, 과학
 - **The Joe Rogan Experience** (과학 게스트): 일반 대화
 - **Science Weekly (The Guardian)**: 뉴스
@@ -2192,8 +2185,11 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 학술 리스닝에서 상황에 따라 다른 모드로 들어야 한다.
 
 **모드 E (Extensive)**: 일반적 이해. 흐름에 집중.
-**모드 R (Research)**: 연구 관련. 상세 내용 포착.
-**모드 R (Reaction)**: Q&A 준비. 질문이나 반응 형성.
+
+**모드 R1 (Research)**: 연구 관련. 상세 내용 포착.
+
+**모드 R2 (Reaction)**: Q&A 준비. 질문이나 반응 형성.
+
 **모드 P (Performance)**: 발표 기법 학습. 발표자의 스타일 관찰.
 
 같은 강연을 들어도 목적에 따라 초점이 다르다. 의식적으로 모드를 선택.
@@ -2205,7 +2201,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 **주요 억양별 자료**:
 - **British**: BBC Documentary, Oxford lectures
 - **American**: Stanford, MIT lectures
-- **Indian**: IIT lectures (유튜브), Satyam Talks
+- **Indian**: IIT 교수들의 NPTEL 강의 (유튜브)
 - **Chinese**: Tsinghua lectures
 - **Australian**: ABC documentaries
 - **French**: INRIA talks
@@ -2238,19 +2234,23 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 
 **이유**:
 1. **자연스러운 표현 습득**: 듣기에서 습득된 표현이 말하기에 나옴
-2. **발음의 정확성**: 정확한 발음을 들으면 발음도 개선
+2. **발음의 정확성**: 정확한 발음을 들으면 본인의 발음도 개선
 3. **리듬과 강세**: 영어 고유의 리듬이 몸에 배어듦
 4. **어휘 확장**: 문맥에서 배운 어휘가 실전에서 쓰임
 
 **선순환의 활용**: 리스닝 훈련 후 즉시 말해보기. "지금 들은 내용을 영어로 요약해 본다." 이것이 리스닝과 말하기의 다리.
 
-**박사 5-6년의 리스닝 성장 경로**.
+**박사 5-7년의 리스닝 성장 경로**.
 
 **박사 1년차**: 수준 1-2. 학회에서 많은 것을 놓침. 기본 훈련 시작.
+
 **박사 2년차**: 수준 2. 분야 이해도 향상. 학회에서 주요 메시지 파악.
+
 **박사 3년차**: 수준 2-3. 대부분의 발표 이해. Q&A에서 질문 가능.
+
 **박사 4-5년차**: 수준 3. 편안함 증가. 다양한 억양 적응.
-**박사 6년차**: 수준 3-4. 학회 주인공처럼 참여.
+
+**박사 6년차 이후**: 수준 3-4. 학회 주인공처럼 참여.
 
 **이 경로는 자동이 아니다**. 의식적 훈련이 필요하다. 훈련 없이는 수준 1에 머물 수 있다.
 
@@ -2263,7 +2263,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 - [ ] 현재 수준을 솔직히 평가했는가?
 - [ ] 매일 30분 이상 학술 영어 리스닝 시간을 확보하는가?
 - [ ] 정독과 통독 리스닝을 모두 하는가?
-- [ ] Shadowing을 주 1-2회 하는가?
+- [ ] Shadowing을 꾸준히 하는가?
 - [ ] 다양한 억양에 노출되는가?
 - [ ] 리스닝 일지를 작성하는가?
 - [ ] 학회 전 발표자의 논문을 미리 읽는가?
@@ -2277,11 +2277,11 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 
 이 12가지가 리스닝을 체계적으로 개선한다.
 
-> 학술 영어 리스닝은 박사 과정에서 가장 저평가된 기술 중 하나다. 아무리 좋은 논문을 쓸 수 있어도, 학회에서 다른 사람의 말을 이해 못 하면 학술 공동체에 완전히 참여할 수 없다. 리스닝은 타고난 재능이 아니라 훈련의 결과다. 박사 1-2년차에 체계적 훈련을 시작하면 박사 후반에 국제 학회에서 자신감 있는 참여자가 된다. 매일 30분의 투자가 5-6년의 학술 인생을 바꾼다. "못 알아들었다"를 부끄러워하지 말고, 훈련으로 극복하라.
+> 학술 영어 리스닝은 박사 과정에서 가장 저평가된 기술 중 하나다. 아무리 좋은 논문을 쓸 수 있어도, 학회에서 다른 사람의 말을 이해 못 하면 학술 공동체에 완전히 참여할 수 없다. 리스닝은 타고난 재능이 아니라 훈련의 결과다. 박사 1-2년차에 체계적 훈련을 시작하면 박사 후반에 국제 학회에서 자신감 있는 참여자가 된다. 매일 30분의 투자가 5-7년의 학술 인생을 바꾼다. "못 알아들었다"를 부끄러워하지 말고, 훈련으로 극복하라.
 
 ## 학술 영어의 논리 연결어: 문장과 문장을 잇는 기술
 
-쓴 학술 영어 논문을 원어민이 읽고 "문법은 괜찮은데 흐름이 이상해요"라고 말한 적이 있는가? 문장 하나하나는 정확한데 전체가 어색하다. 이것은 문법의 문제가 아니라 **논리 연결어(transitions)**의 문제다. 한국 박사생이 영어 글쓰기에서 가장 약한 부분이 이것이다. 한국어에서는 문장 사이의 연결이 암시적이지만, 영어는 명시적이어야 한다. "However", "Therefore", "Furthermore"를 아는 것만으로는 부족하다. 언제, 어떻게, 어떤 미묘한 차이로 사용하는지가 학술 영어의 품질을 결정한다. 이 섹션은 학술 영어의 논리 연결어를 체계적으로 다룬다.
+본인이 쓴 학술 영어 논문을 원어민이 읽고 "문법은 괜찮은데 흐름이 이상해요"라고 말한 적이 있는가? 문장 하나하나는 정확한데 전체가 어색하다. 이것은 문법의 문제가 아니라 **논리 연결어(transitions)**의 문제다. 한국 박사생이 영어 글쓰기에서 가장 약한 부분이 이것이다. 한국어에서는 문장 사이의 연결이 암시적이지만, 영어는 명시적이어야 한다. "However", "Therefore", "Furthermore"를 아는 것만으로는 부족하다. 언제, 어떻게, 어떤 미묘한 차이로 사용하는지가 학술 영어의 품질을 결정한다. 이 섹션은 학술 영어의 논리 연결어를 체계적으로 다룬다.
 
 <div class="highlight-box highlight-important">
 
@@ -2387,7 +2387,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 - Specifically, In particular
 - To illustrate, As an illustration
 
-**예시**: "Several methods exist. **For instance,** SVM, Random Forest, and Neural Networks."
+**예시**: "Several methods exist. **For instance,** SVM, random forests, and neural networks are widely used."
 
 **미묘한 차이**:
 - **For example**: 가장 일반적
@@ -2507,7 +2507,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 
 **원칙**: 연결어는 필요한 곳에만. "모든 문장 시작에 연결어"는 금지.
 
-**비율**: 학술 영어 논문에서 연결어가 문장의 30-50%에 있는 것이 적당. 그 이상이면 과도.
+**비율**: 학술 영어 논문에서 연결어는 5-7문장에 한 번 정도가 적당. 거의 모든 문장에 있으면 과도.
 
 **연결어의 미묘한 차이: "However" 계열**.
 
@@ -2547,7 +2547,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 "The data is noisy. Therefore, we apply a filter."
 
 **Thus**: 더 공식적. 수학/논리 증명.
-"If A > B and B > C, thus A > C."
+"A > B and B > C; thus, A > C."
 
 **Hence**: Thus와 유사. 약간 고풍.
 "The equation balances. Hence, the system is stable."
@@ -2607,8 +2607,9 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 **Signposting이란**: 독자에게 글의 구조를 미리 알려주는 것.
 
 **유형 1: 섹션의 시작**.
-"In this section, we describe the experimental setup."
-"The following section presents our results."
+
+- "In this section, we describe the experimental setup."
+- "The following section presents our results."
 
 **유형 2: 논리의 전개**.
 "We will first describe X, then explain Y, and finally discuss Z."
@@ -2617,12 +2618,14 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 "There are three reasons for this: first, ...; second, ...; third, ..."
 
 **유형 4: 돌아가기**.
-"Returning to the main question, ..."
-"As mentioned earlier, ..."
+
+- "Returning to the main question, ..."
+- "As mentioned earlier, ..."
 
 **유형 5: 앞으로 가기**.
-"We will return to this point in Section 5."
-"The implications will be discussed below."
+
+- "We will return to this point in Section 5."
+- "The implications will be discussed below."
 
 **이것들이 독자의 navigator**. 독자가 논리를 따라가기 쉽게.
 
@@ -2643,24 +2646,28 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 한국어의 "그리고"를 문장 시작의 "And"로.
 
 **나쁨**: "And the results show..."
+
 **좋음**: "Furthermore, the results show..."
 
 **함정 3: 연결 없는 나열**.
 한국어처럼 암시적으로.
 
 **나쁨**: "We trained the model. We evaluated it. It performed well."
+
 **좋음**: "After training the model, we evaluated its performance, which proved satisfactory."
 
 **함정 4: "In the paper"의 과도**.
 "본 논문에서"의 번역.
 
 **나쁨**: "In the paper, we propose... In the paper, we show... In the paper, we argue..."
+
 **좋음**: "We propose... We show... We argue..." (한 번만 "in this paper")
 
 **함정 5: Dangling 연결어**.
 "However"로 시작했지만 대조가 아님.
 
 **나쁨**: "Our method uses deep learning. However, the implementation is in Python."
+
 **이유**: "However"는 대조를 예상시키지만 대조가 없음.
 
 **수정**: 연결어 제거 또는 "Also"로.
@@ -2781,6 +2788,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 한국 학생의 흔한 실수.
 
 **나쁨**: "We applied method X **in order to** improve performance."
+
 **좋음**: "We applied method X **to** improve performance."
 
 **이유**: "in order to"는 공식적이지만 대부분의 경우 불필요. "to"만으로 충분.
@@ -2806,7 +2814,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 "However"가 정말 대조인가? "Therefore"가 정말 원인-결과인가?
 
 **체크 5: Signposting**.
-각 섹션과 단락이 명확히 이정되어 있는가?
+각 섹션과 단락이 명확히 안내되어 있는가?
 
 **체크 6: 문법**.
 접속사 vs 접속 부사의 정확한 사용.
@@ -2840,12 +2848,12 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 
 **이 시각적 연습**이 논리 감각을 기른다.
 
-**연습 방법: 매일 30분**.
+**연습 방법: 주 3시간 안팎**.
 
 연결어 숙달의 연습.
 
 **연습 1: 좋은 논문 분석**.
-분야의 top 논문. 연결어에 표시. 어떻게 사용하는지 관찰.
+본인 분야의 top 논문. 연결어에 표시. 어떻게 사용하는지 관찰.
 
 **시간**: 주 1회, 1시간.
 
@@ -2860,7 +2868,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 **시간**: 주 1회, 30분.
 
 **연습 4: 비평 글쓰기**.
-분야의 논문을 비평. 비판의 연결어 연습.
+본인 분야의 논문을 비평. 비판의 연결어 연습.
 
 **시간**: 월 1회, 2시간.
 
@@ -2869,7 +2877,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 
 **시간**: 매일 짧게.
 
-**ch09 앞부분의 AI 협업 원칙**과 결합.
+**이 장 앞부분의 AI 협업 원칙**과 결합.
 
 **연결어의 단계적 학습**.
 
@@ -2906,7 +2914,7 @@ Q&A에서 질문이 안 들리면 당황스럽다.
 - **Grammarly**: 실시간 피드백
 
 **학술 논문**:
-- 분야 top 5 논문 분석
+- 본인 분야의 top 5 논문 분석
 - "좋은 글"의 예시
 
 **연결어 리스트**:
@@ -3022,17 +3030,17 @@ Shadowing (섀도잉)은 **원어민 음성을 들으며 동시에 따라 말하
 - **B/V**: bat/vat, berry/very, base/vase.
 - **L/R**: light/right, lock/rock, flight/fright.
 - **S/SH**: sip/ship, sea/she, save/shave.
-- **Z/TH**: zin/thin, raise/rays, clothes/closes.
+- **Z/TH**: Zen/then, breeze/breathe, closing/clothing.
 
-**매일 10분 Minimal Pairs** 연습.
+**한 번에 10분, 주 3회 Minimal Pairs** 연습.
 
 **강세의 규칙.**
 
 - **명사 vs 동사**: "record" (RE-cord 명사, re-CORD 동사).
 - **2음절 명사**: 보통 첫 음절 (TA-ble, WIN-dow).
 - **2음절 동사**: 보통 둘째 음절 (re-LAX, de-CIDE).
-- **-tion, -sion**: 앞 음절 강세 (pre-SEN-ta-tion).
-- **-ity, -ify**: 앞 2음절 (a-BIL-i-ty).
+- **-tion, -sion**: 앞 음절 강세 (pre-sen-TA-tion).
+- **-ity, -ify**: 접미사 바로 앞 음절 (a-BIL-i-ty).
 - **복합명사**: 첫 단어 (BLACKbird, HOTdog).
 
 **강세 틀리면 단어 자체가 다르게 들림**.
@@ -3087,7 +3095,7 @@ Shadowing (섀도잉)은 **원어민 음성을 들으며 동시에 따라 말하
 - **전문가 평가**: Speech Pathologist (있다면).
 - **AI 발음 평가**: ELSA Speak·Duolingo.
 
-**본인 발음을 들으면 크게 다름** 깨달음.
+본인 발음을 녹음해 들으면 **생각과 크게 다르다**는 것을 깨닫는다.
 
 **발표 리허설의 녹음.**
 
@@ -3135,7 +3143,7 @@ Shadowing (섀도잉)은 **원어민 음성을 들으며 동시에 따라 말하
 - **속도 느림**: 단어 찾느라 느려짐.
 - **단조로움**: Monotone.
 - **낮은 목소리**: 작아서 안 들림.
-- **한국어 어순 그대로**: "I can do it well", 어색.
+- **한국어 어순 그대로**: "I yesterday paper read"처럼 어색한 문장.
 - **Filler Words**: "um", "uh" 남발.
 
 이 7가지가 **말하기 실수**.
@@ -3182,16 +3190,16 @@ Shadowing (섀도잉)은 **원어민 음성을 들으며 동시에 따라 말하
 
 **발음·청취 일일 루틴.**
 
-- **아침 10분**: Shadowing (TED).
+- **아침 15분**: Shadowing (TED).
 - **이동 중 20분**: Podcast.
-- **저녁 10분**: 녹음·평가.
+- **저녁 5분**: 녹음·평가.
 - **주말 1시간**: 집중 훈련.
 
 **총 하루 40분**: 6개월 후 큰 변화.
 
 **학회 전 특별 훈련.**
 
-- **발표 녹음**: 10회+.
+- **발표 녹음**: 5회 이상.
 - **Q&A 시뮬레이션**: 예상 질문·답변.
 - **네트워킹 대본**: Opening·Elevator Pitch.
 - **Mock 리허설**: 친구와 영어로.
@@ -3203,7 +3211,7 @@ Shadowing (섀도잉)은 **원어민 음성을 들으며 동시에 따라 말하
 - ☐ 매일 Shadowing 15분
 - ☐ Minimal Pairs 주 3회
 - ☐ IPA 활용
-- ☐ 본인 녹음 주 1회
+- ☐ 본인 녹음 매일 5분
 - ☐ 팟캐스트 주 5회
 - ☐ Speaking Club 주 1회
 - ☐ 학회 전 집중 훈련
@@ -3223,6 +3231,16 @@ Shadowing (섀도잉)은 **원어민 음성을 들으며 동시에 따라 말하
 
 **마지막: 발음·청취는 박사의 국제 경쟁력이다.**
 
-한국 박사의 영어 논문은 AI 시대에 덜 장벽, 하지만 발음·청취는 여전히 인간의 영역. 7가지 발음 문제·4가지 청취 장벽·Shadowing·5단계·IPA·Minimal Pairs·강세·발표 특수 발음·Reduction·청취 자료·속도 조절·녹음 피드백·1:1 대화·네트워킹·Accent 자연스러움·7가지 말하기 함정·Speaking Club·Writing 활용·한국 특수·AI 시대·일일 루틴·학회 전 훈련·체크리스트·5년 진화, 이 모든 것을 의식적으로 다루면 박사의 영어가 **국제 경쟁력**이 된다. 영어는 박사의 세계 시민권.
+한국 박사에게 영어 논문의 장벽은 AI 시대에 낮아졌다. 하지만 발음·청취는 여전히 인간의 영역. 7가지 발음 문제·4가지 청취 장벽·Shadowing·5단계·IPA·Minimal Pairs·강세·발표 특수 발음·Reduction·청취 자료·속도 조절·녹음 피드백·1:1 대화·네트워킹·Accent 자연스러움·7가지 말하기 함정·Speaking Club·Writing 활용·한국 특수·AI 시대·일일 루틴·학회 전 훈련·체크리스트·5년 진화, 이 모든 것을 의식적으로 다루면 박사의 영어가 **국제 경쟁력**이 된다. 영어는 박사의 세계 시민권.
 
 > 박사의 영어 발음·청취는 국제 경쟁력. 7가지 발음 문제 (자음 구분·군집·Silent·강세·리듬·연음·억양). 4가지 청취 장벽 (속도·약음화·연음·어휘). Shadowing 5단계로 발음·청취 동시. IPA 활용. Minimal Pairs (P/F·B/V·L/R·S/SH·Z/TH). 강세 규칙. 학술 특수 발음 (Greek·Math·Latin). Reduction 이해. TED·NPR·BBC 청취. 속도 0.75→1.5 점진. 녹음 자기 피드백. 발표 리허설 5회 반복. 1:1 Active Listening. 네트워킹 영어. Accent는 명료성 우선. 7가지 말하기 함정 (완벽주의·문법 집착·속도·단조·목소리·어순·Filler). Speaking Club. Writing으로 Speaking. 한국 시험 영어 편향·Codeswitching. 2024+ AI Voice. 일일 40분 루틴. 학회 전 집중 훈련. 10가지 체크리스트. 5년 진화. 영어는 박사의 세계 시민권.
+
+---
+
+## 결국은 많이 읽고, 많이 쓰는 것이다
+
+영어 학술 글쓰기에 마법 같은 지름길은 없다. 도구는 도움이 되지만, 근본적인 실력은 읽기와 쓰기의 반복에서 온다. 자기 분야의 좋은 논문을 100편 읽으면, 학술 영어의 패턴이 체화된다. 논문을 3편 쓰면, 첫 번째 논문을 쓸 때의 고통이 거짓말처럼 줄어든다.
+
+처음 쓰는 영어 논문이 어색하고 부끄러운 것은 자연스러운 일이다. 대부분의 한국인 연구자가 그 과정을 거쳤다. 지금 Nature에 논문을 내는 한국인 교수도, 석사 시절 첫 영어 논문에서는 관사를 틀리고 시제를 섞었다. 중요한 것은 매번 조금씩 나아지는 것이다. 어제보다 오늘 한 문장이라도 더 자연스럽게 쓸 수 있다면, 그것이 성장이다.
+
+영어 때문에 좋은 연구가 묻히는 일은 없어야 한다. 영어는 기술이고, 기술은 습득 가능하다. 이 장에서 다룬 원칙과 표현들을 하나씩 적용하면서, 자기만의 학술 영어 글쓰기 역량을 쌓아가기를 바란다.
