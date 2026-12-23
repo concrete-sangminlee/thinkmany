@@ -49,6 +49,8 @@ test('a compound of three or more syllables matches with or without spaces, and 
   assert.equal(matchRanges('연구\n노트', ['연구노트']), null, 'not from one line to the next');
   assert.equal(matchRanges('이 문장', ['이문']), null, 'two syllables stay as typed');
   assert.equal(matchRanges('p i n n', ['pinn']), null, 'Hangul only');
+  assert.equal(find('연구 노트', '연구노트', { spaces: false }), -1, 'as typed, when asked');
+  assert.equal(matchRanges('연구 노트', ['가'.repeat(20000)]), null, 'a very long paste is no error');
 });
 
 test('regular expression characters in a term are plain characters', () => {

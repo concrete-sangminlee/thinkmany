@@ -338,8 +338,9 @@ async function math(root) {
 
 /**
  * Highlight `terms` inside the section that starts at `heading` (or the
- * chapter intro when null) up to the next h2/h3, and return the first hit so
- * a search result lands on the actual match.
+ * chapter intro when null) up to the next h2/h3, and return the first hit (as
+ * typed, if there is one: 대학원생 before 대학원 생활) so a search result lands
+ * on the match its snippet shows.
  */
 export function highlightTerms(root, heading, terms) {
   if (!terms.length) return null;
@@ -360,6 +361,7 @@ export function highlightTerms(root, heading, terms) {
     if (re.test(n.nodeValue)) hits.push(n);
   }
 
+  re.lastIndex = 0; // matchAll starts from it, and a hit in the last text leaves it set
   let first = null;
   for (const textNode of hits) {
     const value = textNode.nodeValue;
@@ -378,7 +380,9 @@ export function highlightTerms(root, heading, terms) {
     textNode.replaceWith(frag);
   }
   // Prefer a hit in the body over the heading itself.
-  return [...root.querySelectorAll('mark.search-hit')].find((m) => !m.closest('h2, h3')) ?? first;
+  const body = [...root.querySelectorAll('mark.search-hit')].filter((m) => !m.closest('h2, h3'));
+  const typed = new RegExp(`^(?:${terms.map((t) => termPattern(t, { spaces: false })).join('|')})$`, 'i');
+  return body.find((m) => typed.test(m.textContent)) ?? body[0] ?? first;
 }
 
 export function clearHighlights(root) {

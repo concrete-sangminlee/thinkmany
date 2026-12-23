@@ -50,4 +50,6 @@ test('a compound typed without a space finds the spaced form, after exact matche
   assert.deepEqual(r.results.map((x) => x.ch), ['ch02', 'ch01'], 'and not from a title into its text');
   const long = `${'가'.repeat(100)} 연구 노트 ${'나'.repeat(200)}`;
   assert.ok(snippet(long, ['연구노트']).includes('연구 노트'));
+  const both = `대학원 생활의 틀 ${'가'.repeat(200)} 대학원생의 하루`;
+  assert.ok(snippet(both, ['대학원생']).includes('대학원생의 하루'), 'the snippet shows the word as typed when it is there');
 });
