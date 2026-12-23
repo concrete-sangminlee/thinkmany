@@ -88,7 +88,7 @@ npm run dev -- --host 0.0.0.0
 
 `.github/workflows/deploy.yml`이 PR과 `main` 푸시마다 원고 검사, 테스트, 빌드, 브라우저 테스트를 돌린다. 원고 검사의 오류와 경고는 PR의 해당 파일·줄에 표시된다. `main`에서는 이어서 GitHub Pages에 배포한다(1~2분).
 
-저장소의 Pages 설정(Settings → Pages → Source)이 "Deploy from a branch"이면 GitHub가 빌드 전 파일을 먼저 올려, 배포가 끝날 때까지 모든 페이지가 없는 상태가 된다. 워크플로의 `keep-online` 작업이 그 업로드를 취소한다. 취소가 늦으면 처음 온 독자에게는 루트의 `404.html`("새 내용을 올리는 중입니다")이, 전에 온 독자에게는 저장된 글이 보인다. Source를 "GitHub Actions"로 바꾸면 이 장치는 필요 없다.
+저장소의 Pages 설정(Settings → Pages → Source)이 "Deploy from a branch"이면 GitHub가 빌드 전 파일을 먼저 올려, 배포가 끝날 때까지 모든 페이지가 없는 상태가 된다. `.github/workflows/keep-online.yml`이 푸시마다 그 업로드를 취소한다(앞선 배포를 기다리지 않도록 `deploy.yml`과 따로 둔다). 취소가 늦으면 처음 온 독자에게는 루트의 `404.html`("새 내용을 올리는 중입니다")이, 전에 온 독자에게는 저장된 글이 보인다. Source를 "GitHub Actions"로 바꾸면 이 장치는 필요 없다.
 
 ## 구조
 
