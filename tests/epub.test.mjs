@@ -5,10 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { zip } from '../scripts/lib/zip.mjs';
 import { toXhtml } from '../scripts/lib/xhtml.mjs';
-import { adaptForEpub, EPUB_FILE } from '../scripts/lib/epub.mjs';
+import { adaptForEpub, makeEpub, EPUB_FILE } from '../scripts/lib/epub.mjs';
 import { build } from '../scripts/build.mjs';
+import { lastContentCommit } from '../scripts/lib/book-data.mjs';
 
 /** Read a ZIP back through its central directory: [{ name, method, data }]. */
 function unzip(buf) {
@@ -73,6 +75,39 @@ test('adaptForEpub: tabs become labelled sections, checkboxes characters, chapte
   assert.match(out, /href="ch05\.xhtml#3-pass"/);
   assert.match(out, /href="\/b\/ch99\/"/, 'a chapter the book does not have is left alone');
   assert.match(out, /href="https:\/\/x\.y\/"/);
+});
+
+test('the edition is dated by the last change to the text, not only by the last chapter update', () => {
+  const part = { id: 'part-1', number: '01', title: '부' };
+  const chapters = [{ id: 'ch01', num: '1', title: '장', lead: '', html: '<p>글</p>', updated: '2026-04-24T22:19:07+09:00', part }];
+  const edition = (edited) => {
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const files = new Map(unzip(makeEpub({ book: { parts: [part] }, chapters, site: 'https://example.test/book/', base: '/book/', root, edited })).map((f) => [f.name, f.data.toString('utf8')]));
+    return [/dcterms:modified">([^<]+)/.exec(files.get('OEBPS/content.opf'))[1], /([\d.]+) 판/.exec(files.get('OEBPS/title.xhtml'))[1]];
+  };
+  assert.deepEqual(edition('2026-12-22T17:49:20+09:00'), ['2026-12-22T08:49:20Z', '2026.12.22']);
+  assert.deepEqual(edition(''), ['2026-04-24T13:19:07Z', '2026.04.24'], 'outside a git checkout');
+});
+
+test('the last change to content/ counts whatever its message says', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'thinkmany-git-'));
+  try {
+    assert.equal(lastContentCommit(root), '', 'not a git checkout');
+    const commit = (file, message, date) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), message);
+      const env = { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date };
+      execFileSync('git', ['add', '.'], { cwd: root });
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', 'commit', '-qm', message], { cwd: root, env });
+    };
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    commit('content/ch01.md', 'docs: 보강', '2026-04-24T22:19:07+09:00');
+    commit('content/ch01.md', '원고: 오타', '2026-12-22T17:49:20+09:00');
+    commit('js/app.js', 'fix: 코드', '2026-12-23T10:00:00+09:00');
+    assert.equal(lastContentCommit(root), '2026-12-22T17:49:20+09:00');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('the built EPUB: package, every chapter, well-formed XHTML', async () => {
