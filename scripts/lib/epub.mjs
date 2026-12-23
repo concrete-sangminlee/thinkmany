@@ -91,10 +91,12 @@ export function adaptForEpub(html, { base, chapterIds }) {
 /**
  * Build the .epub. `chapters`: [{ id, num, title, lead, html, updated, part }]
  * in book order (html: the chapter's rendered prose with math as MathML).
+ * `edited`: when the text last changed in any way (corrections too), which is
+ * this edition's date; without it, the newest chapter update.
  */
-export function makeEpub({ book, chapters, site, base, root }) {
+export function makeEpub({ book, chapters, site, base, root, edited = '' }) {
   const chapterIds = new Set(chapters.map((c) => c.id));
-  const newest = chapters.map((c) => c.updated).filter(Boolean).sort().at(-1);
+  const newest = edited || chapters.map((c) => c.updated).filter(Boolean).sort().at(-1);
   const modified = newest ? utc(newest) : '2026-01-01T00:00:00Z';
   const files = []; // [name, data, { id, properties, linear, mediaType }]
   const add = (name, data, opts = {}) => files.push({ name, data, ...opts });

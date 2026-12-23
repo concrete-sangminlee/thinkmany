@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { loadBookData, contentLog } from './lib/book-data.mjs';
+import { loadBookData, contentLog, lastContentCommit } from './lib/book-data.mjs';
 import { missingChars } from './lib/font-chars.mjs';
 import { expectedReadme } from './readme.mjs';
 import { createBook } from '../js/lib/book-model.js';
@@ -125,7 +125,7 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
     configureChapterRefs({ titles: book.titles, current: ch.id });
     return { id: ch.id, num: ch.num, title: ch.title, lead: ch.lead, part: ch.part, updated: ch.updated, html: finishProse(renderTokens(tokens)) };
   });
-  const epub = makeEpub({ book, chapters: epubChapters, site, base, root: ROOT });
+  const epub = makeEpub({ book, chapters: epubChapters, site, base, root: ROOT, edited: lastContentCommit(ROOT) });
   writeFile(out, EPUB_FILE, epub);
   const epubSize = `${(epub.length / 1048576).toFixed(1)}MB`;
 

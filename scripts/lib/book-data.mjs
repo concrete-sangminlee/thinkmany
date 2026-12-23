@@ -182,6 +182,15 @@ export function contentLog(root, limit = 30) {
   }
 }
 
+/** Commit time (ISO 8601) of the last commit to content/, whatever its message. '' outside a git checkout. */
+export function lastContentCommit(root) {
+  try {
+    return execFileSync('git', ['log', '-1', '--format=%cI', '--', 'content/'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Commit time (ISO 8601) of the last content commit ("docs: …") per file.
  * Formatting sweeps ("style:" commits, and anything listed in
