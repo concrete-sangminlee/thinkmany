@@ -9,6 +9,9 @@
  * heading, any depth, in document order. `chapterIds`, when given, are the
  * book's chapters, so a reference to one that does not exist is reported.
  */
+import katex from '../vendor/katex/katex.mjs';
+import { lexChapter, walkTokens, renderTokens, decodeEntities } from './markdown.js';
+
 const DASH = /[\u2013\u2014]/;
 
 /** The component classes the stylesheet knows (a typo such as "infoo" renders as a plain box). */
@@ -28,10 +31,16 @@ const LABEL_ONLY = /<div class="(?:tab-content|card|do-box|dont-box|timeline-ite
  * HTML a chapter must not carry: the build and the reader's sanitizer remove
  * it, so writing it is a mistake (or an attack through the admin page).
  */
-const UNSAFE = [
-  [/<(script|iframe|object|embed|meta|style|form|link|base|set|animate|animatemotion|animatetransform|handler|listener)\b/i, (m) => `<${m[1].toLowerCase()}> 태그는 쓸 수 없습니다`],
-  [/\son[a-z]+\s*=/i, () => 'onclick 같은 이벤트 속성은 쓸 수 없습니다'],
-];
+const UNSAFE_TAG = /<(script|iframe|object|embed|meta|style|form|link|base|set|animate|animatemotion|animatetransform|handler|listener)\b/i;
+
+/**
+ * A whole tag, over several lines if need be (not over a blank one). A ">" in
+ * a quoted value does not end it. Each character fits one branch only, so a
+ * "<" that opens no tag costs no backtracking.
+ */
+const TAG = /<[a-zA-Z](?:[^>=\n]|\n(?![ \t]*\n)|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["']))*>/g;
+/** An event handler, looked for inside tags only: a sentence may well say "online = true". */
+const EVENT_ATTR = /\son[a-z]+\s*=/i;
 
 /** Attributes a browser follows as a URL (SVG animation's to/values/from/by included). */
 export const URL_ATTRS = /\s((?:xlink:)?href|src|action|formaction|poster|background|to|values|from|by)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
@@ -55,8 +64,20 @@ export function urlForCheck(value) {
   return v.replace(/[\s\u0000-\u001f\u007f-\u00a0\u200b-\u200f\ufeff]/g, '');
 }
 
+/** `md` with its indented code blocks blanked, line numbers kept. Marked decides: the same indent under a list item or in a tag is live HTML. */
+function blankIndentedCode(md, tokens) {
+  let out = md;
+  let at = 0;
+  for (const t of tokens) {
+    const from = md.indexOf(t.raw, at);
+    if (from < 0) continue;
+    at = from + t.raw.length;
+    if (t.type === 'code' && t.codeBlockStyle === 'indented') out = out.slice(0, from) + t.raw.replace(/[^\n]/g, ' ') + out.slice(at);
+  }
+  return out;
+}
 
-/** The lines of `md` with what is not prose blanked: fenced and indented code, inline code spans. */
+/** The lines of `md` with what is not prose blanked: fenced code, inline code spans. */
 function proseLines(md) {
   let fence = null;
   return md.split('\n').map((l) => {
@@ -65,12 +86,17 @@ function proseLines(md) {
       if (f && closesFence(f, fence)) fence = null;
       return '';
     }
-    if (f) {
+    if (f && opensFence(f)) {
       fence = f[1];
       return '';
     }
     return l.replace(/(`+)[^`\n]*?\1/g, '');
   });
+}
+
+/** "```code``` 는" is inline code, not a fence: after backticks, an info string holds no backtick (CommonMark). */
+function opensFence(f) {
+  return f[1][0] === '~' || !f[2].includes('`');
 }
 
 /** A closing fence uses the opener's character, at least as many of it, and no info string (CommonMark). */
@@ -89,7 +115,7 @@ export function nestedFences(md) {
   let start = 0;
   md.split('\n').forEach((l, i) => {
     const f = /^\s{0,3}(```+|~~~+)(.*)$/.exec(l);
-    if (!f) return;
+    if (!f || !opensFence(f)) return; // a bare closing fence passes: it has no info string
     if (!fence) {
       fence = f[1];
       start = i + 1;
@@ -120,10 +146,48 @@ export function dashLines(text) {
   return out;
 }
 
-export function lintChapter(md, outline, { chapterIds } = {}) {
+/** Formulas KaTeX cannot draw: [{ line, message }]. The build only finds out after writing half the site. */
+function brokenMath(md, tokens) {
+  const out = [];
+  walkTokens(tokens, (t) => {
+    if (t.type !== 'mathBlock' && t.type !== 'mathInline') return;
+    try {
+      // throwOnError: an unknown command would otherwise be drawn in red and pass for a formula.
+      katex.renderToString(t.text, { displayMode: t.type === 'mathBlock' || t.display, throwOnError: true, strict: 'ignore' });
+    } catch (err) {
+      out.push({ line: lineOf(md, t.raw), message: `그려지지 않는 수식 ${t.raw.trim()} (${err.message})` });
+    }
+  });
+  return out;
+}
+
+/** Markdown a reader would see as typed: ** that closed nowhere, and ** or `code` inside an HTML block, where markdown is not read. */
+function leakedMarkdown(md, tokens) {
+  const text = renderTokens(tokens)
+    .replace(/<pre[\s\S]*?<\/pre>/g, '')
+    .replace(/<code[\s\S]*?<\/code>/g, '')
+    .replace(/<(span|div) class="math[^>]*>[^<]*<\/\1>/g, '')
+    .replace(/<[^>]+>/g, '');
+  const seen = new Set((text.match(/\*\*[^*\n]{0,40}(?:\*\*)?|`[^`\n]{1,60}`/g) ?? []).map((s) => decodeEntities(s).trim()));
+  return [...seen].map((s) => ({
+    line: s.length > 2 ? lineOf(md, s) : undefined,
+    message: `${s} 부분의 마크다운 기호가 글자 그대로 보입니다. HTML 블록 안에서는 <strong>, <code>를 쓰고, 본문에서는 **의 짝을 맞추세요`,
+  }));
+}
+
+/** The line `text` first appears on, if it is there as it is. */
+function lineOf(md, text) {
+  const at = md.indexOf(text);
+  return at < 0 ? undefined : md.slice(0, at).split('\n').length;
+}
+
+export function lintChapter(source, outline, { chapterIds } = {}) {
   const errors = [];
   const warnings = [];
-  if (!md.trim()) warnings.push({ message: '내용이 비어 있음' });
+  const original = source.replace(/\r\n?/g, '\n');
+  if (!original.trim()) warnings.push({ message: '내용이 비어 있음' });
+  const { tokens } = lexChapter(original);
+  const md = blankIndentedCode(original, tokens);
 
   const opens = countOutsideCode(md, /<div\b/gi);
   const closes = countOutsideCode(md, /<\/div>/gi);
@@ -148,9 +212,10 @@ export function lintChapter(md, outline, { chapterIds } = {}) {
         : `${outer}번째 줄에서 연 코드 블록 안에 또 코드 블록이 있어 앞 블록이 일찍 끝납니다. 감싸는 블록을 \`\`\`\`처럼 백틱 4개로 여닫으세요`,
     });
   }
-  for (const line of dashLines(md)) {
+  for (const line of dashLines(original)) {
     errors.push({ line, message: '긴 줄표(U+2014, U+2013) 사용 금지, 쉼표·콜론·괄호로 바꾸세요' });
   }
+  errors.push(...brokenMath(original, tokens), ...leakedMarkdown(original, tokens));
 
   const lines = proseLines(md);
   let depth = 0;
@@ -172,16 +237,8 @@ export function lintChapter(md, outline, { chapterIds } = {}) {
     if (/\[[ xX]\]/.test(l) && /<br\s*\/?>/i.test(l)) {
       errors.push({ line, message: '"[ ]"를 글자로 쓴 체크리스트는 체크할 수 없습니다. <div class="check-list"><label><input type="checkbox"> ...</label></div>를 쓰세요' });
     }
-    for (const [re, say] of UNSAFE) {
-      const m = re.exec(l);
-      if (m) errors.push({ line, message: say(m) });
-    }
-    for (const tag of l.matchAll(/<[a-zA-Z][^>]*>/g)) {
-      if ([...tag[0].matchAll(URL_ATTRS)].some((a) => UNSAFE_URL.test(urlForCheck(a[2])))) {
-        errors.push({ line, message: 'javascript:, data: 주소는 쓸 수 없습니다' });
-        break;
-      }
-    }
+    const unsafe = UNSAFE_TAG.exec(l);
+    if (unsafe) errors.push({ line, message: `<${unsafe[1].toLowerCase()}> 태그는 쓸 수 없습니다` });
     for (const m of l.matchAll(/<div class="([^"]+)"/g)) {
       const unknown = m[1].split(/\s+/).filter((c) => !COMPONENT_CLASSES.has(c));
       if (unknown.length) warnings.push({ line, message: `알 수 없는 구성 요소 class "${unknown.join(' ')}"` });
@@ -193,8 +250,14 @@ export function lintChapter(md, outline, { chapterIds } = {}) {
     }
   });
 
-  // Tabs: every button opens a panel and every panel has a button; one is active.
   const prose = lines.join('\n');
+  for (const { 0: tag, index } of prose.matchAll(TAG)) {
+    const refuse = (message) => errors.push({ line: prose.slice(0, index).split('\n').length, message });
+    if (EVENT_ATTR.test(tag.replace(/=\s*(?:"[^"]*"|'[^']*')/g, '= '))) refuse('onclick 같은 이벤트 속성은 쓸 수 없습니다');
+    if ([...tag.matchAll(URL_ATTRS)].some((a) => UNSAFE_URL.test(urlForCheck(a[2])))) refuse('javascript:, data: 주소는 쓸 수 없습니다');
+  }
+
+  // Tabs: every button opens a panel and every panel has a button; one is active.
   for (const box of prose.matchAll(/<div class="tab-container">([\s\S]*?)(?=<div class="tab-container">|$)/g)) {
     const line = prose.slice(0, box.index).split('\n').length;
     const targets = [...box[1].matchAll(/data-tab="([^"]+)"/g)].map((m) => m[1]);
