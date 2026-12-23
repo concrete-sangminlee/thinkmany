@@ -11,6 +11,51 @@ import { chapterHref } from './lib/paths.js';
 
 const mathDone = new WeakMap();
 
+/* Tables and code blocks scroll sideways when they are too wide. Only then are
+   they tab stops (to scroll by keyboard), and only then is a table a named
+   region: a book full of boxes with nothing to do in them is tiring to tab through. */
+const tableNames = new WeakMap(); // .table-wrap -> its aria-label
+let boxes = []; // the scroll boxes of the chapter shown
+
+function fitBox(box, scrolls) {
+  // Never take focus away from the reader: look again when it has left.
+  if (!scrolls && box === document.activeElement) {
+    box.addEventListener('blur', refit, { once: true });
+    return;
+  }
+  const name = tableNames.get(box);
+  if (scrolls) {
+    box.tabIndex = 0;
+    if (name) {
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', name);
+    }
+  } else {
+    for (const a of name ? ['tabindex', 'role', 'aria-label'] : ['tabindex']) box.removeAttribute(a);
+  }
+}
+
+/** Measure all first, then write, so the page is laid out once. */
+function fitBoxes(list) {
+  const wide = list.map((b) => b.scrollWidth > b.clientWidth + 1);
+  list.forEach((b, i) => fitBox(b, wide[i]));
+}
+
+const refit = (e) => fitBoxes([e.currentTarget]);
+
+function scrollBoxes(root) {
+  boxes = [...root.querySelectorAll('.table-wrap, .codeblock > pre')];
+  const ro = new ResizeObserver((entries) => fitBoxes([...new Set(entries.map((e) => e.target.closest('.table-wrap, pre')))]));
+  for (const b of boxes) {
+    ro.observe(b);
+    // A table can grow inside its wrapper (math drawn late).
+    if (b.firstElementChild?.tagName === 'TABLE') ro.observe(b.firstElementChild);
+  }
+}
+
+// A font that arrives late changes how wide the lines are, not the size of the boxes.
+globalThis.document?.fonts?.addEventListener('loadingdone', () => fitBoxes(boxes));
+
 /**
  * Upgrade rendered markdown inside `root` for chapter `chapterId`. When the
  * browser has math to render, returns a promise that settles once it is on
@@ -23,6 +68,7 @@ export function enhance(root, chapterId) {
   anchors(root, chapterId);
   tables(root);
   codeBlocks(root);
+  scrollBoxes(root);
   tabs(root);
   checklists(root, chapterId);
   links(root);
@@ -62,13 +108,11 @@ function tables(root) {
   for (const table of root.querySelectorAll('table')) {
     if (table.parentElement.classList.contains('table-wrap')) continue;
     n++;
-    // Each scrollable region needs its own name: use the column headers.
+    // Each scrollable region needs its own name (see fitBox): use the column headers.
     const cols = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim()).filter(Boolean).slice(0, 4);
     const wrap = document.createElement('div');
     wrap.className = 'table-wrap';
-    wrap.tabIndex = 0;
-    wrap.setAttribute('role', 'region');
-    wrap.setAttribute('aria-label', cols.length ? `표 ${n}: ${cols.join(', ')}` : `표 ${n}`);
+    tableNames.set(wrap, cols.length ? `표 ${n}: ${cols.join(', ')}` : `표 ${n}`);
     table.before(wrap);
     wrap.append(table);
   }
@@ -106,7 +150,6 @@ function codeBlocks(root) {
     bar.append(btn);
 
     pre.before(figure);
-    pre.tabIndex = 0; // long lines scroll sideways; keep that reachable by keyboard
     figure.append(bar, pre);
   }
 }
