@@ -107,8 +107,12 @@ export function initSync({ root, toast, onImported, isKnown }) {
           toast(`기록을 합쳤습니다. 이제 ${describe(after)}`);
           onImported();
           refresh();
-        } catch {
-          toast('읽기 기록을 합치지 못했습니다');
+        } catch (err) {
+          if (err.code === 'storage') {
+            toast('브라우저 저장 공간이 부족하거나 막혀 있어 기록을 다 저장하지 못했습니다. 원본 파일이나 링크를 지우지 마세요');
+            onImported(); // part of it may have been saved
+            refresh();
+          } else toast('읽기 기록을 합치지 못했습니다');
         }
         dialog.close();
       }

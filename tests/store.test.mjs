@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setMaxListeners } from 'node:events';
 
 /** A localStorage stand-in; `broken` makes every call throw, as in a locked-down browser. */
 function storage(entries = {}, { broken = false } = {}) {
@@ -22,6 +23,7 @@ function storage(entries = {}, { broken = false } = {}) {
 
 // store.js listens for 'storage' events on the global object, as in a browser.
 const events = new EventTarget();
+setMaxListeners(0, events); // every load() below adds a tab's listener
 globalThis.addEventListener = events.addEventListener.bind(events);
 
 let instance = 0;
@@ -167,4 +169,29 @@ test('a completion the reader cleared stays cleared through an import of the sam
   assert.equal(store.getProgress('ch01').done, false, 'scrolling to the end again does not mark it done');
   store.markDone('ch01', true);
   assert.equal(store.getProgress('ch01').done, true);
+});
+
+test('an import that does not fit saves what it can and says so', async () => {
+  const history = {
+    app: 'thinkmany',
+    v: 1,
+    bookmarks: ['ch02'],
+    progress: { ch05: { p: 0.4, at: 'x', done: false, t: 5 } },
+    marks: { ch05: [{ id: 'aaaa1111', q: '문장', note: '긴 메모', o: 1, t: 1 }] },
+    checks: { ch06: ['abc'] },
+  };
+  const ls = storage({ 'tm:migrated': '1' });
+  const setItem = ls.setItem;
+  ls.setItem = (k, v) => {
+    if (k === 'tm:progress') throw new Error('QuotaExceededError');
+    setItem(k, v);
+  };
+  const full = await load(ls);
+  assert.throws(() => full.importData(history), { code: 'storage' });
+  assert.deepEqual([...full.getChecks('ch06')], ['abc'], 'what comes after the failure is still saved');
+  assert.equal(full.getMarks('ch05').length, 1);
+  const blocked = await load(storage({}, { broken: true }));
+  assert.throws(() => blocked.importData(history), { code: 'storage' });
+  const fine = await load(storage({ 'tm:migrated': '1' }));
+  assert.equal(fine.importData(history).marks, 1);
 });
