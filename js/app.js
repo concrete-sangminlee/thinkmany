@@ -393,9 +393,11 @@ function onKey(e) {
 }
 
 // The section J or K last went to, and when. While the page still scrolls
-// there (up to 0.7 s), the next press goes on from it, not from what is passing by.
+// there (up to 1.5 s after a few quick presses), the next press goes on from
+// it, not from what is passing by. Scrolling in any other way forgets it.
 let jump = null;
 for (const e of ['wheel', 'touchstart', 'mousedown']) addEventListener(e, () => (jump = null), { passive: true });
+addEventListener('keydown', (e) => ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', ' ', 'Enter'].includes(e.key) && (jump = null));
 
 function jumpSection(dir) {
   const hs = [...document.querySelectorAll('#prose h2[id]')];
@@ -403,7 +405,7 @@ function jumpSection(dir) {
   // A heading scrolled to sits at y, give or take a fraction of a pixel.
   let i = hs.findIndex((h) => h.getBoundingClientRect().top > y + 2);
   if (i === -1) i = hs.length;
-  const going = jump && Date.now() - jump.t < 800 ? hs.indexOf(jump.el) : -1; // -1 too in another chapter
+  const going = jump && Date.now() - jump.t < 2000 ? hs.indexOf(jump.el) : -1; // -1 too in another chapter
   if (going !== -1) i = going + 1;
   const target = dir > 0 ? hs[i] : hs[Math.max(0, i - 2)];
   if (!target) return;
