@@ -14,7 +14,7 @@
 
 공학 연구의 핵심은 수학적 모델링이다. 지배 방정식을 세우고, 경계 조건을 설정하고, 해를 구한다. 학부에서는 이 과정을 손으로 풀었다. 간단한 보의 처짐, 단순한 회로의 전압, 이상 기체의 상태 변화. 하지만 대학원에서 다루는 문제는 해석해(analytical solution, 수학적 공식만으로 정확한 답을 구할 수 있는 풀이)가 존재하지 않는 경우가 대부분이다. 비선형 편미분방정식, 복잡한 경계 조건, 다물리 연성 문제(열, 유체, 구조 등 여러 물리 현상이 서로 영향을 주고받는 문제)는 손으로 풀 수 없다. 컴퓨터가 풀어야 한다. 그리고 컴퓨터에게 "이 방정식을 풀어라"고 말하는 방법이 바로 프로그래밍이다.
 
-수치해석 교과서에 나오는 Newton-Raphson 방법(비선형 방정식의 근을 반복 계산으로 찾아가는 대표적인 수치해석 기법)을 배웠다고 치자. 교과서에서는 2x3 정도의 문제를 손으로 풀어본다. 하지만 실제 연구에서는 수십만 개의 자유도를 가진 시스템에 이 방법을 적용해야 한다. 그 과정을 구현하는 것이 코딩이다.
+수치해석 교과서에 나오는 Newton-Raphson 방법(비선형 방정식의 근을 반복 계산으로 찾아가는 대표적인 수치해석 기법)을 배웠다고 치자. 교과서에서는 미지수 2-3개짜리 문제를 손으로 풀어본다. 하지만 실제 연구에서는 수십만 개의 자유도를 가진 시스템에 이 방법을 적용해야 한다. 그 과정을 구현하는 것이 코딩이다.
 
 ### 데이터 처리와 시각화
 
@@ -55,7 +55,7 @@
     <p><strong>적합 분야:</strong> 신호처리, 제어공학, 수치해석, 시스템 시뮬레이션.</p>
   </div>
   <div class="tab-content" id="tab-ch15-cpp">
-    <p><strong>C/C++</strong>은 성능이 생명인 연구에서 필수다. 대규모 유한요소 해석(FEA, 복잡한 구조물을 작은 요소로 나누어 힘과 변형을 계산하는 방법), 전산유체역학(CFD, 유체의 흐름을 컴퓨터로 시뮬레이션하는 분야), 분자동역학(MD, 원자 수준에서 물질의 움직임을 시뮬레이션하는 분야) 등에서 Python으로는 감당할 수 없는 연산량을 처리한다. 많은 상용 해석 소프트웨어(ANSYS, Abaqus 등)의 엔진도 C/C++로 작성되어 있다.</p>
+    <p><strong>C/C++</strong>은 성능이 생명인 연구에서 필수다. 대규모 유한요소 해석(FEA, 복잡한 구조물을 작은 요소로 나누어 힘과 변형을 계산하는 방법), 전산유체역학(CFD, 유체의 흐름을 컴퓨터로 시뮬레이션하는 분야), 분자동역학(MD, 원자 수준에서 물질의 움직임을 시뮬레이션하는 분야) 등에서 Python으로는 감당할 수 없는 연산량을 처리한다. 많은 상용 해석 소프트웨어(ANSYS, Abaqus 등)의 엔진도 Fortran과 C/C++로 작성되어 있다.</p>
     <p><strong>강점:</strong> 최고의 실행 속도, 메모리 제어, HPC 환경 호환, 기존 해석 코드 다수.</p>
     <p><strong>약점:</strong> 진입 장벽 높음, 디버깅 어려움, 개발 속도 느림, 메모리 관리 직접 해야 함.</p>
     <p><strong>적합 분야:</strong> 대규모 시뮬레이션, 고성능 컴퓨팅, 기존 코드 유지보수.</p>
@@ -84,7 +84,7 @@
 
 **졸업 후 산업계를 고려한다면 Python이 유리하다.** MATLAB은 학교 라이선스로 무료로 쓸 수 있지만, 졸업 후에는 연간 수백만 원의 라이선스 비용이 든다. 반면 Python은 영원히 무료다. 산업계에서도 Python의 수요가 MATLAB을 크게 앞서고 있다.
 
-**"둘 다 배워라"가 가장 솔직한 답이다.** 현실적으로 대학원 2-5년 동안 한 언어만 쓰는 경우는 드물다. 기존 코드가 MATLAB이어서 MATLAB로 시작하더라도, 어느 순간 Python이 필요해지는 때가 온다. 두 언어의 기본 문법을 익히는 데는 각각 2-3주면 충분하다. 하나를 깊이 파고, 다른 하나는 기본을 알아두는 전략이 가장 실용적이다.
+**"둘 다 배워라"가 가장 솔직한 답이다.** 현실적으로 대학원 2-7년 동안 한 언어만 쓰는 경우는 드물다. 기존 코드가 MATLAB이어서 MATLAB로 시작하더라도, 어느 순간 Python이 필요해지는 때가 온다. 두 언어의 기본 문법을 익히는 데는 각각 2-3주면 충분하다. 하나를 깊이 파고, 다른 하나는 기본을 알아두는 전략이 가장 실용적이다.
 
 ---
 
@@ -110,7 +110,7 @@ IDE(Integrated Development Environment)는 코드를 작성하고 실행하는 �
   <div class="card">
     <span class="card-icon">🐍</span>
     <div class="card-title">PyCharm</div>
-    <div class="card-desc">Python 전용 IDE. 리팩토링, 테스트, 디버깅 기능이 강력하다. Community Edition은 무료. 무겁지만 기능이 풍부해서 큰 프로젝트에 적합하다.</div>
+    <div class="card-desc">Python 전용 IDE. 리팩토링, 테스트, 디버깅 기능이 강력하다. 핵심 기능은 무료. 무겁지만 기능이 풍부해서 큰 프로젝트에 적합하다.</div>
   </div>
   <div class="card">
     <span class="card-icon">📊</span>
@@ -205,7 +205,7 @@ plot_result(result)
 
 프로젝트 폴더에 README 파일을 만들어라. 거창할 필요 없다. 이 프로젝트가 무엇인지(한 줄), 어떻게 실행하는지(명령어), 필요한 패키지가 무엇인지, 데이터 파일은 어디 있는지. 이 네 가지만 적어두면 된다.
 
-`requirements.txt`는 이 프로젝트에 필요한 Python 패키지 목록이다. `pip freeze > requirements.txt`로 자동 생성할 수 있다. 다른 사람(또는 미래의 내)이 `pip install -r requirements.txt` 한 줄로 동일한 환경을 구축할 수 있게 해준다. conda를 쓴다면 `environment.yml`도 같은 역할을 한다.
+`requirements.txt`는 이 프로젝트에 필요한 Python 패키지 목록이다. `pip freeze > requirements.txt`로 자동 생성할 수 있다. 다른 사람(또는 미래의 나)이 `pip install -r requirements.txt` 한 줄로 동일한 환경을 구축할 수 있게 해준다. conda를 쓴다면 `environment.yml`도 같은 역할을 한다.
 
 <div class="do-dont">
   <div class="do-box">
@@ -357,7 +357,7 @@ Python에서 랜덤 시드를 고정하려면 관련된 모든 라이브러리�
 
 ## 연구에서 자주 쓰는 Python 패턴
 
-마지막으로, 공학 연구에서 자주 반복되는 Python 코드 패턴 몇 가지를 소개한다. 이 코드들을 통째로 외울 필요는 없다. 이런 것이 가능하다는 것만 알아두고, 필요할 때 찾아서 쓰면 된다.
+공학 연구에서 자주 반복되는 Python 코드 패턴 몇 가지를 소개한다. 이 코드들을 통째로 외울 필요는 없다. 이런 것이 가능하다는 것만 알아두고, 필요할 때 찾아서 쓰면 된다.
 
 **여러 파일을 한 번에 읽기**: 실험 데이터가 `exp_01.csv`, `exp_02.csv`, ... 으로 저장되어 있을 때, 반복문으로 한 번에 읽어 합칠 수 있다. `glob` 모듈이나 `pathlib`을 활용한다.
 
@@ -366,10 +366,6 @@ Python에서 랜덤 시드를 고정하려면 관련된 모든 라이브러리�
 **결과 자동 플롯**: 실험 결과를 자동으로 그래프로 만드는 스크립트. 한 번 만들어 두면, 새 데이터가 추가될 때마다 스크립트만 돌리면 된다. 논문 리비전에서 특히 위력을 발휘한다.
 
 **설정 파일 분리**: 코드 안에 하드코딩된 파라미터를 JSON이나 YAML 파일로 분리하는 것. 코드를 수정하지 않고 설정 파일만 바꿔서 다른 실험을 실행할 수 있다.
-
-프로그래밍은 결국 도구다. 연구를 위한 도구. 도구 자체에 매몰되지 말고, 도구를 써서 무엇을 할 수 있는지에 집중해야 한다. 완벽한 코드를 쓰는 데 3개월을 쓰는 것보다, 돌아가는 코드를 빨리 만들고 연구 결과를 내는 것이 대학원생에게는 더 중요하다. 단, 최소한의 기록과 재현 가능성만은 지켜야 한다. 논문에 실린 결과를 재현할 수 없는 코드는, 아무리 좋은 결과를 냈더라도 의미가 없다.
-
-공학 연구자에게 프로그래밍이란, 펜과 종이에서 벗어나 자신의 아이디어를 실제로 구현하고 검증하는 힘이다. 처음에는 어색하고 답답하겠지만, 한 줄씩 쓰다 보면 어느 순간 코드가 손에 익고, 그때부터 연구의 속도가 완전히 달라진다. 시작이 반이다. 오늘 Miniconda를 설치하고, VS Code를 열고, `print("Hello, Research")`를 실행해 보자.
 
 ---
 
@@ -483,8 +479,8 @@ def my_function(x, y):
     return result
 ```
 
-장점: 즉시 사용 가능, 학습 곡선 없음.
-단점: 디버깅 후 print를 모두 제거해야 한다.
+- 장점: 즉시 사용 가능, 학습 곡선 없음.
+- 단점: 디버깅 후 print를 모두 제거해야 한다.
 
 **팁**: print 대신 logging 모듈을 사용하면 디버깅 후 로그 레벨만 변경하면 된다 (DEBUG → INFO).
 
@@ -521,8 +517,8 @@ def my_function(x, y):
 - `p variable` (print): 변수 출력
 - `q` (quit): 디버거 종료
 
-장점: print보다 강력, 모든 변수를 즉시 검사.
-단점: 약간의 학습 곡선.
+- 장점: print보다 강력, 모든 변수를 즉시 검사.
+- 단점: 약간의 학습 곡선.
 
 **도구 3: IDE 디버거.**
 VS Code, PyCharm 같은 IDE는 시각적 디버거를 제공한다. 라인 옆에 빨간 점(breakpoint)을 클릭으로 추가하고 디버거를 시작한다.
@@ -533,8 +529,8 @@ VS Code, PyCharm 같은 IDE는 시각적 디버거를 제공한다. 라인 옆�
 3. F5로 디버거 시작
 4. 변수를 사이드 패널에서 검사
 
-장점: 시각적이고 사용하기 쉽다.
-단점: IDE에 의존.
+- 장점: 시각적이고 사용하기 쉽다.
+- 단점: IDE에 의존.
 
 **도구 4: 로깅 (Logging).**
 큰 프로젝트나 장시간 실행되는 코드(시뮬레이션, 학습)에서는 로깅이 디버깅의 핵심이다. print는 콘솔이 사라지면 정보가 사라지지만, 로그는 파일에 저장된다.
@@ -594,7 +590,7 @@ Traceback (most recent call last):
   File "main.py", line 15, in <module>
     result = analyze(data)
   File "analyzer.py", line 42, in analyze
-    return data.mean() / data.std()
+    return statistics.mean(data) / statistics.stdev(data)
 ZeroDivisionError: float division by zero
 ```
 
@@ -659,7 +655,7 @@ ncalls  tottime  percall  cumtime  percall filename:lineno
 - **cumtime**: 이 함수와 그 하위 호출의 누적 시간.
 - **ncalls**: 호출 횟수.
 
-가장 먼저 봐야 할 것은 **cumtime이 큰 함수**다. 그 함수가 코드의 병목(bottleneck)이다.
+가장 먼저 봐야 할 것은 **cumtime이 큰 함수**다. 그 안에 코드의 병목(bottleneck)이 있다. 다만 `main()`처럼 맨 위에 있는 함수는 cumtime이 늘 크므로, **tottime이 큰 함수**를 함께 찾아 병목을 좁힌다.
 
 **3단계: 라인 수준 프로파일링.**
 병목 함수 안에서도 어느 **줄**이 느린지 알고 싶다. `line_profiler`를 쓴다.
@@ -686,12 +682,12 @@ kernprof -l -v my_script.py
 ```
 Line #   Hits  Time    Per Hit  % Time  Line Contents
     15   1000    45      0.05    0.5   result = np.zeros(len(data))
-    16   1000    23      0.02    0.3   for i in range(len(data)):
-    17 100000  8234      0.08   95.0   result[i] = expensive_computation(data[i])
+    16 101000    23      0.00    0.3   for i in range(len(data)):
+    17 100000  8234      0.08   99.0   result[i] = expensive_computation(data[i])
     18   1000    12      0.01    0.1   return result
 ```
 
-17번 줄이 95%를 차지한다. 최적화의 대상이 명확해진다.
+17번 줄이 99%를 차지한다. 최적화의 대상이 명확해진다.
 
 **메모리 프로파일링.**
 
@@ -774,7 +770,7 @@ NumPy 배열이나 큰 자료구조를 복사하는 것은 비싸다. 필요하�
 result = big_array.copy()
 result[0] = 1
 
-# 빠름: 뷰 사용 (가능한 경우)
+# 빠름: 원본을 직접 수정 (원본을 보존할 필요가 없는 경우)
 big_array[0] = 1
 ```
 
@@ -788,7 +784,7 @@ for i in range(1000):
     process(data)
 
 # 빠름: 한 번에 많은 데이터를 로드
-all_data = [np.load(f"file_{i}.npy") for i in range(1000)]
+all_data = np.load("all_files.npy")  # 1000개 파일을 미리 하나로 합쳐 저장해 둔 것
 for data in all_data:
     process(data)
 ```
@@ -810,7 +806,7 @@ if __name__ == '__main__':
 
 8개 코어로 돌리면 이론적으로 8배 빨라진다. 실제로는 프로세스 시작 비용과 통신 오버헤드 때문에 5-6배 정도가 일반적이다.
 
-NumPy 내부 연산은 이미 BLAS 라이브러리로 병렬화되어 있으므로, 수치 계산 코드에서는 명시적 병렬화가 필요 없을 수 있다. `np.dot()`, `np.linalg.solve()` 같은 함수는 내부적으로 여러 코어를 사용한다.
+NumPy의 선형대수 연산은 이미 BLAS 라이브러리로 병렬화되어 있으므로, 수치 계산 코드에서는 명시적 병렬화가 필요 없을 수 있다. `np.dot()`, `np.linalg.solve()` 같은 함수는 내부적으로 여러 코어를 사용한다.
 
 **GPU 가속의 판단.**
 
@@ -849,7 +845,7 @@ NumPy 내부 연산은 이미 BLAS 라이브러리로 병렬화되어 있으므�
 
 ## AI 페어 프로그래밍 시대의 박사 학생
 
-박사 과정의 프로그래밍이 2022년을 기점으로 근본적으로 바뀌었다. GitHub Copilot(2022), ChatGPT(2022), Cursor(2023), Claude Code(2024), Windsurf(2024) 같은 AI 페어 프로그래밍 도구가 박사의 일상을 재정의한다. 본인이 에디터에서 타이핑하는 모든 순간에 AI가 다음 줄을 제안하고, 함수를 완성하고, 버그를 디버깅하고, 주석을 쓴다. 이 섹션은 AI 페어 프로그래밍 도구를 박사 과정에 어떻게 통합할지, 어디까지 의존할지, 학습 손실을 어떻게 방지할지의 실전을 다룬다.
+박사 과정의 프로그래밍이 2022년을 기점으로 근본적으로 바뀌었다. GitHub Copilot(2022), ChatGPT(2022), Cursor(2023), Windsurf(2024), Claude Code(2025) 같은 AI 페어 프로그래밍 도구가 박사의 일상을 재정의한다. 본인이 에디터에서 타이핑하는 모든 순간에 AI가 다음 줄을 제안하고, 함수를 완성하고, 버그를 디버깅하고, 주석을 쓴다. 이 섹션은 AI 페어 프로그래밍 도구를 박사 과정에 어떻게 통합할지, 어디까지 의존할지, 학습 손실을 어떻게 방지할지의 실전을 다룬다.
 
 <div class="highlight-box info">
 <span class="highlight-box-icon">ℹ️</span>
@@ -861,18 +857,18 @@ NumPy 내부 연산은 이미 BLAS 라이브러리로 병렬화되어 있으므�
 </div>
 </div>
 
-### 주요 도구 비교 (2025 기준)
+### 주요 도구 비교 (2026 기준)
 
 | 도구 | 강점 | 비용 | 적합 |
 |---|---|---|---|
-| GitHub Copilot | VS Code 통합 가장 매끄러움, 빠른 제안 | $10/월 (학생 무료) | 일상 연구 코드, Python/R/Julia |
+| GitHub Copilot | VS Code 통합 가장 매끄러움, 빠른 제안 | $10/월 (학생 플랜 무료, 제한 있음) | 일상 연구 코드, Python/R/Julia |
 | Cursor | AI-first IDE, Composer agent 모드 | $20/월 | 큰 리팩토링, 새 프로젝트 빠른 시작 |
 | Claude Code | 깊은 이해, 긴 맥락, 에이전트 | $20/월 (Pro 포함) | 복잡한 연구 코드, 디버깅, 설계 |
-| Windsurf | Cursor 경쟁 IDE | $15/월 | Cursor의 대안 |
+| Windsurf (현 Devin Desktop) | Cursor 경쟁 IDE | $20/월 | Cursor의 대안 |
 | Continue.dev | 오픈 소스, 자체 호스팅 가능 | 무료 | 프라이버시 중시, 랩 내부 데이터 |
 | ChatGPT·Claude 웹 | 범용, 파일 업로드 | $20/월 | 독립적 작업, 한 번의 도움 |
 
-**학생 혜택**: GitHub 학생 계정이면 Copilot 무료. JetBrains 제품은 학생 라이선스 무료. 활용 필수.
+**학생 혜택**: GitHub에서 학생 인증을 받으면 Copilot 학생 플랜이 무료(고를 수 있는 모델과 사용량에 제한이 있고 조건이 자주 바뀌며, 2026년 4월에는 신규 가입이 일시 중단되기도 했으므로 신청 전 확인). JetBrains 제품은 학생 라이선스 무료. 활용 필수.
 
 ### 박사 단계별 활용 전략
 
@@ -887,7 +883,7 @@ NumPy 내부 연산은 이미 BLAS 라이브러리로 병렬화되어 있으므�
 - **페어 프로그래밍**: Cursor Composer 또는 Claude Code agent로 복잡한 리팩토링을 빠르게.
 
 **박사 5-7년차 (완성 단계)**:
-- **AI와 공동 저자**: 박사 논문의 코드에서 AI 기여를 명시 (ch40의 IP·ch54의 분야 기준 참조).
+- **AI 기여 공개**: 박사 논문의 코드에서 AI 기여를 명시 (ch40의 IP·ch54의 분야 기준 참조).
 - **검증과 테스트**: AI 생성 코드의 검증 능력이 핵심. 본인이 AI의 실수를 잡아낼 수 있어야 함.
 - **후배 지도**: AI 페어 프로그래밍을 후배에게 가르침 (ch41 참조).
 
@@ -938,7 +934,7 @@ AI가 생성한 코드의 주석을 본인의 언어로 다시 쓰기. 본인의
 
 ### AI 페어 프로그래밍의 미래 전망
 
-2024-2025에 "에이전트 모드" (AI가 여러 파일을 자동으로 편집·실행)가 빠르게 성장. Cursor Composer, Claude Code agent, GitHub Copilot Workspace. 박사 과정의 코딩이 "타이핑"에서 "지시와 검증"으로 점진적 전환 중.
+2024-2025에 "에이전트 모드" (AI가 여러 파일을 자동으로 편집·실행)가 빠르게 성장. Cursor Composer, Claude Code agent, GitHub Copilot coding agent. 박사 과정의 코딩이 "타이핑"에서 "지시와 검증"으로 점진적 전환 중.
 
 박사 5-7년 동안 도구가 2-3번 크게 바뀔 것. 특정 도구에 갇히지 않고 **핵심 능력(문제 정의·알고리즘 이해·검증)**을 키우는 것이 가장 중요.
 
@@ -1032,7 +1028,7 @@ Dead code를 방치하면 박사 5년차에 리포지토리 크기의 70%가 쓸
 
 ## GPU 프로그래밍의 박사 실전: CUDA·메모리·multi-GPU 관리
 
-2020년 이후 박사 연구의 상당수가 GPU에 의존한다. AI·물리·화학·생물·의학·공학 등에서 GPU 코드가 필수. 하지만 많은 박사가 "GPU는 PyTorch가 알아서"라고 생각하고 깊이 들어가지 않는다. 결과: GPU 메모리 부족(OOM)에 당황, multi-GPU 실패, 성능 병목 진단 불가. 이 섹션은 박사가 GPU 프로그래밍을 체계적으로 다루는 실전을 다룬다. ch15의 다른 섹션이 **일반 프로그래밍**이었다면, 이 섹션은 **GPU 특화**다.
+2020년 이후 박사 연구의 상당수가 GPU에 의존한다. AI·물리·화학·생물·의학·공학 등에서 GPU 코드가 필수. 하지만 많은 박사가 "GPU는 PyTorch가 알아서"라고 생각하고 깊이 들어가지 않는다. 결과: GPU 메모리 부족(OOM)에 당황, multi-GPU 실패, 성능 병목 진단 불가. 이 섹션은 박사가 GPU 프로그래밍을 체계적으로 다루는 실전을 다룬다. 이 장의 다른 섹션이 **일반 프로그래밍**이었다면, 이 섹션은 **GPU 특화**다.
 
 **GPU 프로그래밍의 3가지 계층.**
 
@@ -1040,9 +1036,9 @@ Dead code를 방치하면 박사 5년차에 리포지토리 크기의 70%가 쓸
 
 **계층 1, 프레임워크 수준 (PyTorch/JAX)**: `model.cuda()`, `tensor.to("cuda")`. 대부분 박사의 90%의 작업. 블랙박스적.
 
-**계층 2, 저수준 연산 (CUDA 내장 함수)**: `torch.cuda.synchronize()`, custom CUDA kernels via `torch.compile`. 성능 최적화 필요 시.
+**계층 2, 저수준 연산 (CUDA 내장 함수)**: `torch.cuda.synchronize()`, `torch.compile`을 통한 연산 융합과 커널 최적화. 성능 최적화 필요 시.
 
-**계층 3, 네이티브 CUDA (C++/CUDA)**: 완전 커스텀 커널. 박사 후 5%만 필요. 극한 성능·특수 연산.
+**계층 3, 네이티브 CUDA (C++/CUDA)**: 완전 커스텀 커널. 박사 중 5%만 필요. 극한 성능·특수 연산.
 
 **박사의 권장**: 계층 1이 기본, 필요 시 계층 2까지. 계층 3은 대부분 박사에게 불필요.
 
@@ -1054,7 +1050,7 @@ OOM (Out of Memory) 에러는 박사의 일상. 해결 기법:
 
 **기법 2, Gradient Accumulation**: 작은 배치를 여러 번, 그라디언트 누적. 큰 배치 효과 + 적은 메모리.
 
-**기법 3, Mixed Precision (FP16/BF16)**: float32 → float16. 메모리 반, 성능 비슷. `torch.cuda.amp`, `accelerate`.
+**기법 3, Mixed Precision (FP16/BF16)**: float32 → float16. 메모리 반, 성능 비슷. `torch.amp`, `accelerate`.
 
 **기법 4, Gradient Checkpointing**: 중간 activation을 저장 안 하고 재계산. 메모리 감소 + 계산 증가. PyTorch의 `checkpoint`.
 
@@ -1097,10 +1093,12 @@ OOM (Out of Memory) 에러는 박사의 일상. 해결 기법:
 단일 → multi-GPU 전환의 가장 흔한 경로:
 
 ```python
+import os
 import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel as DDP
 
 # 초기화
+local_rank = int(os.environ["LOCAL_RANK"])  # torchrun이 설정
 dist.init_process_group(backend="nccl")
 
 # 모델을 DDP로 wrap
@@ -1116,7 +1114,7 @@ sampler = DistributedSampler(dataset)
 - `torchrun` 또는 `accelerate launch`로 실행.
 - Random seed 일관성.
 - Checkpoint 저장은 rank 0만.
-- `ddp_sync_batchnorm` 고려.
+- BatchNorm이 있으면 `torch.nn.SyncBatchNorm.convert_sync_batchnorm()` 고려.
 
 **박사의 DDP 학습 곡선**: 처음에는 복잡하지만 1주일 투자로 평생의 기술.
 
@@ -1146,7 +1144,7 @@ GPU 코드는 CPU보다 디버깅 어려움:
 - 관리자 (지도교수·선배) 규칙.
 
 **학교 공용 GPU**:
-- 서울대 SCC, KAIST KSC 등.
+- 서울대, KAIST 등 각 대학의 공용 GPU 클러스터.
 - SLURM 스케줄러.
 - 대기열 시스템.
 
@@ -1157,7 +1155,7 @@ GPU 코드는 CPU보다 디버깅 어려움:
 
 **국가 시설**:
 - KISTI 슈퍼컴퓨터 (학생 무료 일부).
-- KREONET.
+- KREONET (계산 자원이 아니라 대용량 데이터 전송용 국가 연구망).
 
 **전략**: 일상은 연구실 GPU, 대규모는 학교/클라우드, 초대형은 국가 시설.
 
@@ -1171,7 +1169,7 @@ AI 분야 박사의 주요 비용:
 - **RTX 4090** (온프렘): 장비 300-500만원.
 
 **예산 관리**:
-- 실험 전 **메모리 요구량 추정**: 모델 크기 × 4 (FP32) × 배치 × 안전 배수.
+- 실험 전 **메모리 요구량 추정**: 파라미터 수 × 4바이트 (FP32) × 약 4 (가중치·그래디언트·Adam 상태) + 배치에 비례하는 활성값 + 여유분.
 - **실험 기간 추정**: "X 시간 / GPU × Y GPU = Z GPU-시간".
 - **클라우드 알림 설정**: 예산 초과 알림.
 - **Spot instance 활용**: 최대 70% 할인.
@@ -1190,7 +1188,7 @@ GPU 결과의 재현성은 CPU보다 어려움:
   - `torch.use_deterministic_algorithms(True)`: 전체 결정성.
   - 단, 성능 20-50% 저하.
 
-- **하드웨어 의존성**: A100 vs H100의 부동소수 차이. 재현 위치 정보 기록.
+- **하드웨어 의존성**: A100 vs H100의 부동소수 차이. 실험에 쓴 GPU 기종 기록.
 - **드라이버 버전**: CUDA·cuDNN 버전 차이. 논문에 명시.
 
 박사 논문에 **실험 환경 상세** 기록 (하드웨어·소프트웨어 버전).
@@ -1239,7 +1237,7 @@ AI 시대 박사의 상당수가 GPU에 의존. 하지만 대부분 박사가 "�
 
 ## Docker·Container: 박사 연구 환경의 재현성
 
-박사 논문의 결과는 **특정 환경**에서만 재현된다. Python 3.9, PyTorch 2.0, CUDA 11.8, Ubuntu 20.04. 다른 버전에서는 오류 또는 다른 결과. 6개월 후 본인이 돌아왔을 때, 또는 다른 사람이 재현할 때, 이 환경이 **재현 불가**. Docker와 컨테이너 기술이 이 문제의 표준 해법. 이 섹션은 박사가 Docker를 연구 재현성에 활용하는 실전을 다룬다. ch15의 다른 섹션(AI 페어 프로그래밍·GPU·5년 코드 진화)이 **코딩**이었다면, 이 섹션은 **환경**이다.
+박사 논문의 결과는 **특정 환경**에서만 재현된다. Python 3.9, PyTorch 2.0, CUDA 11.8, Ubuntu 20.04. 다른 버전에서는 오류 또는 다른 결과. 6개월 후 본인이 돌아왔을 때, 또는 다른 사람이 재현할 때, 이 환경이 **재현 불가**. Docker와 컨테이너 기술이 이 문제의 표준 해법. 이 섹션은 박사가 Docker를 연구 재현성에 활용하는 실전을 다룬다. 이 장의 다른 섹션(AI 페어 프로그래밍·GPU·5년 코드 진화)이 **코딩**이었다면, 이 섹션은 **환경**이다.
 
 **Docker가 박사에게 주는 5가지 가치.**
 
@@ -1247,7 +1245,7 @@ AI 시대 박사의 상당수가 GPU에 의존. 하지만 대부분 박사가 "�
 
 **가치 2, 의존성 격리**: 프로젝트 A와 B의 Python 버전 충돌 없음.
 
-**가치 3, 공동 저자와의 환경 공유**: "저는 이 컨테이너에서 돌아가요" 말로 끝.
+**가치 3, 공동 저자와의 환경 공유**: "제 코드는 이 컨테이너에서 돌아가요" 말로 끝.
 
 **가치 4, 논문 재현의 표준**: 2020년대 많은 논문이 Docker 이미지 공개.
 
@@ -1261,7 +1259,7 @@ AI 시대 박사의 상당수가 GPU에 의존. 하지만 대부분 박사가 "�
 - 소프트웨어의 "설계도".
 - Dockerfile로 정의.
 - 읽기 전용.
-- 예: `pytorch/pytorch:2.0.0-cuda11.8-cudnn8-runtime`.
+- 예: `pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime`.
 
 **개념 2, 컨테이너 (Container)**:
 - 이미지의 "실행 인스턴스".
@@ -1345,10 +1343,10 @@ docker run -d --name my-exp \
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
 services:
   jupyter:
     image: my-research:v1
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --allow-root --no-browser
     ports:
       - "8888:8888"
     volumes:
@@ -1372,8 +1370,10 @@ services:
 
 **실행**:
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
+
+`requirements.txt`에 `jupyterlab`과 `tensorboard`가 들어 있어야 두 서비스가 뜬다. Jupyter 접속 토큰은 `docker compose logs jupyter`로 확인한다.
 
 **박사의 전형적 사용**: Jupyter + Tensorboard + 훈련 스크립트 동시.
 
@@ -1480,7 +1480,7 @@ docker-compose up -d
 
 **마지막: Container는 박사 연구 재현성의 시멘트다.**
 
-박사 5-7년의 실험을 Docker로 감싸면 재현성이 극적으로 향상. 5가지 가치·3가지 기본 개념·Dockerfile 템플릿·빌드·실행·Compose·5가지 시나리오·5가지 실수·대안·학습 곡선·한국 환경·2024+ AI 시대·체크리스트, 이 모든 것을 박사 1-2년차부터 도입하면 졸업 후 10-20년의 연구 재현성이 기반된다. Docker 없는 박사 연구는 **모래 위의 성**.
+박사 5-7년의 실험을 Docker로 감싸면 재현성이 극적으로 향상. 5가지 가치·3가지 기본 개념·Dockerfile 템플릿·빌드·실행·Compose·5가지 시나리오·5가지 실수·대안·학습 곡선·한국 환경·2024+ AI 시대·체크리스트, 이 모든 것을 박사 1-2년차부터 도입하면 졸업 후 10-20년의 연구 재현성이 확보된다. Docker 없는 박사 연구는 **모래 위의 성**.
 
 > Docker는 박사 연구 재현성의 핵심 도구. 5가지 가치 (재현성·격리·공유·표준·10년 재현). 3가지 개념 (이미지·컨테이너·레지스트리). Dockerfile 템플릿 + 빌드/실행 명령. Docker Compose로 복잡한 환경. 5가지 시나리오 (개인·연구실·클라우드·논문·학위논문). 5가지 실수 (비대·비밀·cache·root·latest) 회피. Podman·Singularity·Nix·conda·uv의 대안. 박사 1-2년차 Docker 기본기. 한국 연구실·HPC·KISTI 환경. 2024+ NVIDIA NGC·HuggingFace·vLLM 컨테이너. 논문 공개 10가지 체크리스트. Docker 없는 연구는 모래 위의 성.
 
@@ -1488,7 +1488,7 @@ docker-compose up -d
 
 ## 박사의 Linux·Shell 숙련: 터미널이 연구의 손이 되는 법
 
-박사 연구의 상당 부분은 **Linux 서버**에서 일어난다. 연구실 GPU 서버·학교 클러스터·클라우드 VM·HPC 슈퍼컴퓨터. 본인 노트북의 Mac·Windows로만은 부족. Linux·Shell 숙련이 **박사의 생산성을 2-5배** 바꾼다. 하지만 대부분 박사가 기초 명령만 쓰고 진전 없음. 이 섹션은 박사가 Linux·Shell을 체계적으로 숙련하는 실전을 다룬다. ch15의 다른 섹션(코드 진화·AI 페어·GPU·Docker)이 **프로그래밍**이었다면, 이 섹션은 **연구 환경**이다.
+박사 연구의 상당 부분은 **Linux 서버**에서 일어난다. 연구실 GPU 서버·학교 클러스터·클라우드 VM·HPC 슈퍼컴퓨터. 본인 노트북의 Mac·Windows로만은 부족. Linux·Shell 숙련이 **박사의 생산성을 2-5배** 바꾼다. 하지만 대부분 박사가 기초 명령만 쓰고 진전 없음. 이 섹션은 박사가 Linux·Shell을 체계적으로 숙련하는 실전을 다룬다. 이 장의 다른 섹션(코드 진화·AI 페어·GPU·Docker)이 **프로그래밍**이었다면, 이 섹션은 **연구 환경**이다.
 
 **Linux·Shell이 박사에게 중요한 5가지 이유.**
 
@@ -1863,8 +1863,6 @@ iftop
 strace -p PID
 ```
 
-**박사의 실험 프로파일링**.
-
 **한국 박사의 Linux 환경.**
 
 - **연구실 서버**: 대부분 Linux.
@@ -1924,3 +1922,11 @@ strace -p PID
 GUI에만 머물면 박사 생산성 제한. 5가지 이유·3단계 명령·20가지 필수·Shell 스크립트·tmux·SSH·rsync·Vim·cron·alias·best practices·Python vs Shell·디버깅·성능·한국 맥락·AI 시대·5가지 함정·5년 계획·장기 가치, 이 모든 것을 의식적으로 다루면 박사가 **터미널에서 물 흐르듯** 작업. Shell 숙련이 **연구 속도의 2-5배 차이**.
 
 > Linux·Shell이 박사 생산성의 2-5배 차이. 5가지 이유 (서버 표준·자동화·조합·원격·오픈소스). 3단계 명령 (기본·중급·고급). 20가지 필수 명령. Shell 스크립트로 반복 자동화. tmux로 SSH 끊김 방지. SSH Key·Config·Port Forward. rsync의 동기화. Vim 최소 숙련. cron·at의 스케줄링. Alias·환경 변수. Shell Best Practices (set -euo·함수·따옴표). Python vs Shell (50줄 기준). shellcheck 린터. 한국 박사의 SLURM·KISTI. 2024+ AI Shell 도구. 5가지 함정. 박사 5년 Shell 숙련 계획. Shell은 평생 도구.
+
+---
+
+## 마지막: 시작이 반이다
+
+프로그래밍은 결국 도구다. 연구를 위한 도구. 도구 자체에 매몰되지 말고, 도구를 써서 무엇을 할 수 있는지에 집중해야 한다. 완벽한 코드를 쓰는 데 3개월을 쓰는 것보다, 돌아가는 코드를 빨리 만들고 연구 결과를 내는 것이 대학원생에게는 더 중요하다. 단, 최소한의 기록과 재현 가능성만은 지켜야 한다. 논문에 실린 결과를 재현할 수 없는 코드는, 아무리 좋은 결과를 냈더라도 의미가 없다.
+
+공학 연구자에게 프로그래밍이란, 펜과 종이에서 벗어나 자신의 아이디어를 실제로 구현하고 검증하는 힘이다. 처음에는 어색하고 답답하겠지만, 한 줄씩 쓰다 보면 어느 순간 코드가 손에 익고, 그때부터 연구의 속도가 완전히 달라진다. 시작이 반이다. 오늘 Miniconda를 설치하고, VS Code를 열고, `print("Hello, Research")`를 실행해 보자.

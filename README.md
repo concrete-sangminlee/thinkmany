@@ -5,7 +5,7 @@
 **읽기 →** https://concrete-sangminlee.github.io/thinkmany/
 
 <!-- generated:stats -->
-8개 파트 · 60개 장 · 1,207개 섹션 · 약 235만 자 (읽는 데 약 78시간)
+8개 파트 · 60개 장 · 1,192개 섹션 · 약 236만 자 (읽는 데 약 79시간)
 <!-- /generated:stats -->
 
 ---
@@ -45,10 +45,10 @@
 | 01 | [왜 대학원에 왔는가](https://concrete-sangminlee.github.io/thinkmany/ch01/) | 95분 |
 | 02 | [대학원생의 역할과 의무](https://concrete-sangminlee.github.io/thinkmany/ch02/) | 96분 |
 | 03 | [첫 학기 생존 가이드](https://concrete-sangminlee.github.io/thinkmany/ch03/) | 90분 |
-| 04 | [하루를 설계하라](https://concrete-sangminlee.github.io/thinkmany/ch04/) | 99분 |
-| 47 | [박사 과정의 재정 관리](https://concrete-sangminlee.github.io/thinkmany/ch47/) | 65분 |
-| 49 | [한국 공학 대학원에서만 마주치는 것들](https://concrete-sangminlee.github.io/thinkmany/ch49/) | 59분 |
-| 57 | [박사 과정의 연간 자기 점검과 회고](https://concrete-sangminlee.github.io/thinkmany/ch57/) | 61분 |
+| 04 | [하루를 설계하라](https://concrete-sangminlee.github.io/thinkmany/ch04/) | 100분 |
+| 47 | [박사 과정의 재정 관리](https://concrete-sangminlee.github.io/thinkmany/ch47/) | 63분 |
+| 49 | [한국 공학 대학원에서만 마주치는 것들](https://concrete-sangminlee.github.io/thinkmany/ch49/) | 60분 |
+| 57 | [박사 과정의 연간 자기 점검과 회고](https://concrete-sangminlee.github.io/thinkmany/ch57/) | 60분 |
 | 58 | [박사 학생의 단계별 정체성 발달](https://concrete-sangminlee.github.io/thinkmany/ch58/) | 61분 |
 
 </details>
@@ -60,11 +60,11 @@
 
 | 장 | 제목 | 분량 |
 |---:|---|---:|
-| 05 | [논문 읽기의 기술](https://concrete-sangminlee.github.io/thinkmany/ch05/) | 84분 |
-| 06 | [연구 문제 찾기](https://concrete-sangminlee.github.io/thinkmany/ch06/) | 103분 |
-| 07 | [논문의 종류와 출판 전략](https://concrete-sangminlee.github.io/thinkmany/ch07/) | 109분 |
-| 08 | [논문 작성법: 구조에서 완성까지](https://concrete-sangminlee.github.io/thinkmany/ch08/) | 79분 |
-| 09 | [영어 학술 글쓰기](https://concrete-sangminlee.github.io/thinkmany/ch09/) | 120분 |
+| 05 | [논문 읽기의 기술](https://concrete-sangminlee.github.io/thinkmany/ch05/) | 85분 |
+| 06 | [연구 문제 찾기](https://concrete-sangminlee.github.io/thinkmany/ch06/) | 102분 |
+| 07 | [논문의 종류와 출판 전략](https://concrete-sangminlee.github.io/thinkmany/ch07/) | 105분 |
+| 08 | [논문 작성법: 구조에서 완성까지](https://concrete-sangminlee.github.io/thinkmany/ch08/) | 80분 |
+| 09 | [영어 학술 글쓰기](https://concrete-sangminlee.github.io/thinkmany/ch09/) | 121분 |
 | 10 | [논문 그림과 표 만들기](https://concrete-sangminlee.github.io/thinkmany/ch10/) | 92분 |
 | 59 | [한국어 학술 글쓰기](https://concrete-sangminlee.github.io/thinkmany/ch59/) | 62분 |
 
@@ -77,8 +77,8 @@
 
 | 장 | 제목 | 분량 |
 |---:|---|---:|
-| 11 | [투고에서 게재까지](https://concrete-sangminlee.github.io/thinkmany/ch11/) | 101분 |
-| 12 | [리뷰어 대응 전략](https://concrete-sangminlee.github.io/thinkmany/ch12/) | 99분 |
+| 11 | [투고에서 게재까지](https://concrete-sangminlee.github.io/thinkmany/ch11/) | 102분 |
+| 12 | [리뷰어 대응 전략](https://concrete-sangminlee.github.io/thinkmany/ch12/) | 100분 |
 | 13 | [학회 발표와 네트워킹](https://concrete-sangminlee.github.io/thinkmany/ch13/) | 82분 |
 | 36 | [학위논문 작성법](https://concrete-sangminlee.github.io/thinkmany/ch36/) | 62분 |
 | 14 | [종합시험과 학위심사](https://concrete-sangminlee.github.io/thinkmany/ch14/) | 91분 |
@@ -93,7 +93,7 @@
 
 | 장 | 제목 | 분량 |
 |---:|---|---:|
-| 15 | [프로그래밍: 연구의 기본 언어](https://concrete-sangminlee.github.io/thinkmany/ch15/) | 68분 |
+| 15 | [프로그래밍: 연구의 기본 언어](https://concrete-sangminlee.github.io/thinkmany/ch15/) | 69분 |
 | 16 | [버전 관리와 데이터 관리](https://concrete-sangminlee.github.io/thinkmany/ch16/) | 71분 |
 | 17 | [시뮬레이션과 해석 도구](https://concrete-sangminlee.github.io/thinkmany/ch17/) | 85분 |
 | 18 | [논문 작성과 생산성 도구](https://concrete-sangminlee.github.io/thinkmany/ch18/) | 79분 |
@@ -101,7 +101,7 @@
 | 35 | [통계와 실험 설계](https://concrete-sangminlee.github.io/thinkmany/ch35/) | 70분 |
 | 50 | [정보 과부하 관리](https://concrete-sangminlee.github.io/thinkmany/ch50/) | 65분 |
 | 52 | [연구 노트와 실험 노트북](https://concrete-sangminlee.github.io/thinkmany/ch52/) | 74분 |
-| 53 | [박사 과정에서 사고 능력 키우기](https://concrete-sangminlee.github.io/thinkmany/ch53/) | 67분 |
+| 53 | [박사 과정에서 사고 능력 키우기](https://concrete-sangminlee.github.io/thinkmany/ch53/) | 68분 |
 
 </details>
 
@@ -115,12 +115,12 @@
 | 20 | [AI 입문: 제로에서 시작하기](https://concrete-sangminlee.github.io/thinkmany/ch20/) | 94분 |
 | 21 | [머신러닝 기초](https://concrete-sangminlee.github.io/thinkmany/ch21/) | 87분 |
 | 22 | [딥러닝 핵심 아키텍처](https://concrete-sangminlee.github.io/thinkmany/ch22/) | 96분 |
-| 23 | [ML 프로젝트 파이프라인](https://concrete-sangminlee.github.io/thinkmany/ch23/) | 80분 |
-| 24 | [물리 기반 AI와 대리 모델](https://concrete-sangminlee.github.io/thinkmany/ch24/) | 97분 |
+| 23 | [ML 프로젝트 파이프라인](https://concrete-sangminlee.github.io/thinkmany/ch23/) | 81분 |
+| 24 | [물리 기반 AI와 대리 모델](https://concrete-sangminlee.github.io/thinkmany/ch24/) | 98분 |
 | 25 | [컴퓨터 비전과 공학 응용](https://concrete-sangminlee.github.io/thinkmany/ch25/) | 94분 |
-| 26 | [생성형 AI 활용법](https://concrete-sangminlee.github.io/thinkmany/ch26/) | 84분 |
-| 37 | [시계열과 신호 데이터 분석](https://concrete-sangminlee.github.io/thinkmany/ch37/) | 70분 |
-| 54 | [AI 시대의 박사 과정 일상](https://concrete-sangminlee.github.io/thinkmany/ch54/) | 61분 |
+| 26 | [생성형 AI 활용법](https://concrete-sangminlee.github.io/thinkmany/ch26/) | 81분 |
+| 37 | [시계열과 신호 데이터 분석](https://concrete-sangminlee.github.io/thinkmany/ch37/) | 71분 |
+| 54 | [AI 시대의 박사 과정 일상](https://concrete-sangminlee.github.io/thinkmany/ch54/) | 62분 |
 
 </details>
 
@@ -145,16 +145,16 @@
 | 장 | 제목 | 분량 |
 |---:|---|---:|
 | 29 | [연구 윤리](https://concrete-sangminlee.github.io/thinkmany/ch29/) | 75분 |
-| 30 | [협업과 공동연구](https://concrete-sangminlee.github.io/thinkmany/ch30/) | 75분 |
-| 38 | [오픈 사이언스와 재현성](https://concrete-sangminlee.github.io/thinkmany/ch38/) | 67분 |
-| 40 | [지식재산과 기술이전](https://concrete-sangminlee.github.io/thinkmany/ch40/) | 68분 |
-| 42 | [피어 리뷰와 학술 봉사](https://concrete-sangminlee.github.io/thinkmany/ch42/) | 65분 |
+| 30 | [협업과 공동연구](https://concrete-sangminlee.github.io/thinkmany/ch30/) | 76분 |
+| 38 | [오픈 사이언스와 재현성](https://concrete-sangminlee.github.io/thinkmany/ch38/) | 68분 |
+| 40 | [지식재산과 기술이전](https://concrete-sangminlee.github.io/thinkmany/ch40/) | 69분 |
+| 42 | [피어 리뷰와 학술 봉사](https://concrete-sangminlee.github.io/thinkmany/ch42/) | 66분 |
 | 44 | [과학 커뮤니케이션과 연구 outreach](https://concrete-sangminlee.github.io/thinkmany/ch44/) | 61분 |
 
 </details>
 
 <details>
-<summary><b>8부. 성장과 졸업 이후</b> (12장 · 약 14시간)</summary>
+<summary><b>8부. 성장과 졸업 이후</b> (12장 · 약 15시간)</summary>
 
 대학원 생활을 버텨내고, 성장하고, 졸업 이후를 준비하는 길.
 
@@ -162,12 +162,12 @@
 |---:|---|---:|
 | 31 | [지도교수와 소통하는 법](https://concrete-sangminlee.github.io/thinkmany/ch31/) | 89분 |
 | 32 | [멘탈 관리와 건강](https://concrete-sangminlee.github.io/thinkmany/ch32/) | 78분 |
-| 48 | [박사 과정의 신체 건강 관리](https://concrete-sangminlee.github.io/thinkmany/ch48/) | 71분 |
+| 48 | [박사 과정의 신체 건강 관리](https://concrete-sangminlee.github.io/thinkmany/ch48/) | 72분 |
 | 51 | [박사 과정 중 결혼과 가족](https://concrete-sangminlee.github.io/thinkmany/ch51/) | 61분 |
-| 55 | [박사 과정 중 갑작스런 변화 대응](https://concrete-sangminlee.github.io/thinkmany/ch55/) | 70분 |
+| 55 | [박사 과정 중 갑작스런 변화 대응](https://concrete-sangminlee.github.io/thinkmany/ch55/) | 71분 |
 | 33 | [네트워킹과 개인 브랜딩](https://concrete-sangminlee.github.io/thinkmany/ch33/) | 96분 |
 | 34 | [졸업 후 커리어](https://concrete-sangminlee.github.io/thinkmany/ch34/) | 87분 |
-| 39 | [연구비와 제안서 작성](https://concrete-sangminlee.github.io/thinkmany/ch39/) | 69분 |
+| 39 | [연구비와 제안서 작성](https://concrete-sangminlee.github.io/thinkmany/ch39/) | 71분 |
 | 41 | [후배 멘토링과 연구실 리더십](https://concrete-sangminlee.github.io/thinkmany/ch41/) | 57분 |
 | 43 | [박사 학위 후 첫 1년](https://concrete-sangminlee.github.io/thinkmany/ch43/) | 55분 |
 | 46 | [학계 임용 시장](https://concrete-sangminlee.github.io/thinkmany/ch46/) | 70분 |

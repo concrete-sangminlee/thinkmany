@@ -188,7 +188,7 @@
 
 논문 그림에서 가장 흔한 실수 중 하나가 폰트 크기이다. 그림을 만들 때 모니터에서 보기에는 적당해 보이지만, 논문에 삽입하면 축 라벨이 개미만 한 글씨가 되는 경우가 비일비재하다.
 
-원칙은 이렇다. 그림 안의 텍스트 크기가 논문 본문의 텍스트 크기와 비슷해야 한다. 두 컬럼 저널에서 한 컬럼 너비(약 8.5cm)의 그림이라면, matplotlib 기준으로 fontsize를 10-12로 설정하고, figsize를 (3.5, 2.5) 인치 정도로 설정하면 적절하다. 전체 너비(약 17cm) 그림이라면 figsize를 (7, 4) 인치 정도로 한다.
+원칙은 이렇다. 그림 안의 텍스트 크기가 논문 본문의 텍스트 크기와 비슷해야 한다. 두 컬럼 저널에서 한 컬럼 너비(약 8.5cm)의 그림이라면, matplotlib 기준으로 fontsize를 9-10으로 설정하고, figsize를 (3.5, 2.5) 인치 정도로 설정하면 적절하다. 전체 너비(약 17cm) 그림이라면 figsize를 (7, 4) 인치 정도로 한다.
 
 최종 확인법은 간단하다. 논문을 A4에 인쇄해서 그림의 텍스트가 편하게 읽히는지 확인하는 것이다. 돋보기가 필요하면 폰트가 너무 작은 것이다.
 
@@ -196,7 +196,7 @@
 
 한 논문 안에서 색상 팔레트가 통일되어야 한다. Figure 3에서 제안 방법을 파란색으로 표시했으면, Figure 5에서도 파란색이어야 한다. 그림마다 색상이 바뀌면 독자가 혼란을 느낀다.
 
-미리 색상 팔레트를 정해두는 것이 좋다. 예를 들어, "제안 방법 = 파란색, Baseline A = 주황색, Baseline B = 녹색, Baseline C = 빨간색"으로 정하면, 모든 그림에서 이 규칙을 따른다.
+미리 색상 팔레트를 정해두는 것이 좋다. 예를 들어, "제안 방법 = 파란색, Baseline A = 주황색, Baseline B = 검은색, Baseline C = 회색"으로 정하면, 모든 그림에서 이 규칙을 따른다.
 
 ---
 
@@ -208,9 +208,9 @@
 
 전 세계 남성의 약 8%, 여성의 약 0.5%가 색각 이상(색맹/색약)을 가지고 있다. 리뷰어가 색맹일 확률은 결코 무시할 수 없다. 가장 흔한 유형이 적록 색맹이므로, 빨간색과 초록색을 구분 수단으로 사용하지 않는 것이 기본이다.
 
-색맹 친화적인 색상 맵으로는 viridis, cividis, inferno가 있다. matplotlib에서 `cmap='viridis'`로 설정하면 된다. 기본 색상 맵인 jet는 색맹에게 불친화적이고, 데이터 해석도 왜곡할 수 있으므로 사용하지 않는 것이 좋다.
+색맹 친화적인 색상 맵으로는 viridis, cividis, inferno가 있다. matplotlib에서 `cmap='viridis'`로 설정하면 된다. 예전에 기본 색상 맵으로 쓰이던 jet는 색맹에게 불친화적이고, 데이터 해석도 왜곡할 수 있으므로 사용하지 않는 것이 좋다.
 
-범주형 데이터의 경우, 파란색-주황색-보라색-갈색 같은 조합이 색맹에게도 구분 가능하다. Colorbrewer(colorbrewer2.org)에서 색맹 안전 팔레트를 확인할 수 있다.
+범주형 데이터의 경우, 파란색-주황색-하늘색-검은색 같은 조합이 색맹에게도 구분 가능하다. Colorbrewer(colorbrewer2.org)에서 색맹 안전 팔레트를 확인할 수 있다.
 
 ### 흑백 인쇄 대비
 
@@ -287,7 +287,7 @@ LaTeX에서는 `booktabs` 패키지(논문용 표를 깔끔하게 만들어주�
 나쁜 캡션의 예: "Figure 3. Results."
 이것은 캡션이 아니다. 어떤 결과인지, 어떤 조건인지, 무엇이 비교되는지 아무 정보가 없다.
 
-좋은 캡션의 예: "Figure 3. Comparison of crack detection accuracy under different noise levels. (a) Clean images (SNR = 30 dB). (b) Moderate noise (SNR = 15 dB). (c) Severe noise (SNR = 5 dB). The proposed method (blue) maintains accuracy above 90% across all conditions, while Baseline A (orange) and Baseline B (green) show significant degradation below SNR = 15 dB."
+좋은 캡션의 예: "Figure 3. Comparison of crack detection accuracy under different noise levels. (a) Clean images (SNR = 30 dB). (b) Moderate noise (SNR = 15 dB). (c) Severe noise (SNR = 5 dB). The proposed method (blue) maintains accuracy above 90% across all conditions, while Baseline A (orange) and Baseline B (black) show significant degradation below SNR = 15 dB."
 
 차이가 명확하다. 좋은 캡션은 그림을 보지 않아도 핵심 메시지를 전달한다.
 
@@ -420,21 +420,9 @@ LaTeX에서는 `\includegraphics`로, Word에서는 그림 삽입 기능으로 �
 
 ---
 
-## 좋은 그림은 시간이 걸린다
-
-논문 한 편에 들어가는 그림을 만드는 데 일주일 이상이 걸리는 것은 정상이다. "그래프 하나 그리는 데 왜 이렇게 오래 걸리지?"라는 좌절감이 들 수 있지만, 좋은 그림은 원래 시간이 걸린다.
-
-처음에는 matplotlib의 기본 문법도 모르고, Inkscape의 인터페이스도 낯설고, 색상 선택도 막막할 것이다. 하지만 논문 한 편을 쓰면서 그림 10개를 만들고 나면, 두 번째 논문에서는 절반의 시간에 더 좋은 그림을 만들 수 있다. 세 번째 논문에서는 나만의 템플릿과 스타일이 완성되어 있어서, 새로운 데이터만 넣으면 바로 출판 수준의 그림이 나온다.
-
-그림 만들기에 투자한 시간은 절대 낭비가 아니다. 좋은 그림은 논문의 인용을 높이고, 발표에서 청중의 주의를 끌고, 리뷰어의 호의를 산다. 연구 결과가 아무리 훌륭해도, 그것을 제대로 보여주지 못하면 인정받기 어렵다. 그림은 연구와 세상 사이의 다리이다. 그 다리를 튼튼하고 아름답게 만드는 것은 연구자의 중요한 역량이다.
-
-그림과 표가 완성되었다면, 이제 논문 투고를 준비할 차례다. 저널마다 그림 해상도, 파일 형식, 배치 방식에 대한 요구 사항이 다르므로, 투고 전에 반드시 확인해야 한다 (이 주제는 ch11 '투고에서 게재까지'에서 자세히 다룬다.).
-
----
-
 ## Graphical Abstract: 한 장으로 논문을 보여주다
 
-최근 많은 저널이 논문 투고 시 **Graphical Abstract**(그래픽 초록)를 함께 요구한다. Elsevier, Wiley, ACS, Springer 산하 저널 다수가 이를 의무화했다. Graphical Abstract는 논문의 핵심 메시지를 한 장의 시각적 이미지로 압축한 것으로, 저널 웹사이트의 논문 목록, SNS 공유, 논문 검색 결과에서 노출된다. 텍스트로 된 abstract보다 먼저 사람의 눈에 들어오기 때문에, 잘 만들면 논문 클릭률을 크게 높인다.
+최근 많은 저널이 논문 투고 시 **Graphical Abstract**(그래픽 초록)를 함께 요구한다. Elsevier, Wiley, ACS, Springer 산하 저널 다수가 이를 요구하거나 권장한다. Graphical Abstract는 논문의 핵심 메시지를 한 장의 시각적 이미지로 압축한 것으로, 저널 웹사이트의 논문 목록, SNS 공유, 논문 검색 결과에서 노출된다. 텍스트로 된 abstract보다 먼저 사람의 눈에 들어오기 때문에, 잘 만들면 논문 클릭률을 크게 높인다.
 
 <div class="highlight-box info">
   <span class="highlight-box-icon">ℹ️</span>
@@ -444,7 +432,7 @@ LaTeX에서는 `\includegraphics`로, Word에서는 그림 삽입 기능으로 �
   </div>
 </div>
 
-**좋은 Graphical Abstract의 조건.** 첫째, **하나의 메시지**만 전달한다. 논문의 모든 결과를 담으려 하면 산만해진다. "이 연구는 X라는 입력에서 Y라는 출력을 얻는 방법을 보여준다"는 한 문장에 해당하는 시각화를 만든다. 둘째, **글자보다 그림 위주**다. 라벨과 짧은 키워드만 사용한다. 긴 문장은 넣지 않는다. 셋째, **방향이 있다**. 왼쪽에서 오른쪽으로 또는 위에서 아래로 자연스럽게 흐르는 구조를 만든다. 화살표가 핵심 역할을 한다. 넷째, **저널의 사양을 준수**한다. 보통 가로 1600px 이하, 세로 800px 이하, JPG/TIFF/PNG, 5-10MB 이하의 제약이 있다. 저널 가이드라인을 미리 확인한다.
+**좋은 Graphical Abstract의 조건.** 첫째, **하나의 메시지**만 전달한다. 논문의 모든 결과를 담으려 하면 산만해진다. "이 연구는 X라는 입력에서 Y라는 출력을 얻는 방법을 보여준다"는 한 문장에 해당하는 시각화를 만든다. 둘째, **글자보다 그림 위주**다. 라벨과 짧은 키워드만 사용한다. 긴 문장은 넣지 않는다. 셋째, **방향이 있다**. 왼쪽에서 오른쪽으로 또는 위에서 아래로 자연스럽게 흐르는 구조를 만든다. 화살표가 핵심 역할을 한다. 넷째, **저널의 사양을 준수**한다. 픽셀 크기, 가로세로 비율, 파일 형식(JPG/TIFF/PNG 등), 용량 제한이 저널마다 다르므로 저널 가이드라인을 미리 확인한다.
 
 **Graphical Abstract 작성 도구.** PowerPoint나 Keynote로도 만들 수 있지만, 결과물의 일관성과 디테일이 떨어진다. Inkscape(무료)나 Illustrator(유료)가 표준이다. Biorender(biorender.com)는 생물학/의학 분야 일러스트에 특화된 도구지만, 공학 분야 일러스트에도 활용도가 높다(유료지만 학생 할인이 크다). 최근에는 ChatGPT/Claude의 코드 인터프리터로 SVG를 생성한 후 Inkscape에서 다듬는 방법도 점점 인기가 높다.
 
@@ -529,7 +517,7 @@ project/
 └── README.md
 ```
 
-이 구조라면, README에 "각 그림을 재현하려면 `python scripts/plot_figureN.py`를 실행하라"고 적기만 하면 된다. 본인 미래에게 주는 가장 큰 선물이다.
+이 구조라면, README에 "각 그림을 재현하려면 `python scripts/plot_figureN.py`를 실행하라"고 적기만 하면 된다. 미래의 본인에게 주는 가장 큰 선물이다.
 
 **Jupyter Notebook의 함정.** 그림을 Jupyter Notebook 안에 만드는 것은 탐색 단계에서는 편리하지만, 최종 그림 생성에는 적합하지 않다. Notebook은 셀 실행 순서에 의존적이라 6개월 후 같은 결과를 재현하기 어렵다. 최종 그림은 독립적인 `.py` 스크립트로 옮긴다.
 
@@ -545,7 +533,7 @@ project/
 <div class="do-box">
 <p class="do-dont-title">📄 논문 그림 원칙</p>
 <ul>
-<li>정보 밀도 높음 (한 그림에 여러 메시지 OK)</li>
+<li>정보 밀도 높음 (한 그림에 여러 패널 OK)</li>
 <li>작은 폰트(8-10pt)도 허용</li>
 <li>독자가 천천히 읽을 시간이 있음</li>
 <li>흑백 인쇄 고려</li>
@@ -588,11 +576,11 @@ project/
 
 학생들이 가장 많이 헷갈리는 부분이다. 같은 데이터에서 세 가지 모두 다른 길이의 오차막대를 만든다.
 
-1. **표준편차(Standard Deviation, SD)**: 개별 측정값의 퍼짐 정도. 분포 자체의 폭을 보여준다. 예: "이 재료의 강도는 평균 45 MPa ± 5 MPa SD 다"는 대부분의 샘플이 40-50 MPa 범위에 있다는 뜻이다. 데이터의 본질적 변동성을 보여줄 때 사용.
+1. **표준편차(Standard Deviation, SD)**: 개별 측정값의 퍼짐 정도. 분포 자체의 폭을 보여준다. 예: "이 재료의 강도는 평균 45 MPa ± 5 MPa(SD)다"는 대부분의 샘플이 40-50 MPa 범위에 있다는 뜻이다. 데이터의 본질적 변동성을 보여줄 때 사용.
 
 2. **표준오차(Standard Error of the Mean, SEM)**: 평균값 자체의 불확실성. SD를 √n으로 나눈 값. 샘플 수가 많을수록 작아진다. 예: 같은 재료를 100번 측정하면 평균값의 SEM은 0.5 MPa가 된다. 평균이 정확한지를 보여줄 때 사용.
 
-3. **신뢰구간(Confidence Interval, CI)**: 평균의 통계적 구간. 보통 95% CI를 사용. SEM을 t-분포 임계값(약 1.96)으로 곱한 값이다. "95% CI"는 이 구간이 진짜 평균을 포함할 확률이 95%라는 뜻이다. 그룹 간 비교를 시각적으로 할 때 가장 유용.
+3. **신뢰구간(Confidence Interval, CI)**: 평균의 통계적 구간. 보통 95% CI를 사용. 평균 ± (t-분포 임계값 × SEM)으로 구하며, 임계값은 표본이 크면 약 1.96이고 작으면 더 크다. "95% CI"는 같은 실험을 반복해 매번 구간을 만들면 그중 약 95%가 진짜 평균을 포함한다는 뜻이다. 그룹 간 비교를 시각적으로 할 때 가장 유용.
 
 **어느 것을 써야 하는가?** 일반적 지침:
 - 개별 샘플의 변동성을 보여주고 싶다 → SD
@@ -603,7 +591,7 @@ project/
 
 **오차막대의 시각적 함정.**
 
-첫째, **오차막대가 겹치면 반드시 "차이 없음"을 의미하지 않는다.** 특히 SD 오차막대가 겹치는데 t-test는 p<0.05로 나오는 경우가 흔하다. 시각적 겹침과 통계적 유의성은 다른 개념이다. 시각적 비교만으로 결론을 내리지 말고 통계 검정을 수행한다.
+첫째, **오차막대가 겹친다고 해서 반드시 "차이 없음"을 의미하지는 않는다.** 특히 SD 오차막대가 겹치는데 t-test는 p<0.05로 나오는 경우가 흔하다. 시각적 겹침과 통계적 유의성은 다른 개념이다. 시각적 비교만으로 결론을 내리지 말고 통계 검정을 수행한다.
 
 둘째, **오차막대가 없다는 것은 "N=1"을 의미할 수 있다.** 한 번 측정한 데이터에 오차막대를 그릴 수 없다. 이 경우 데이터 포인트만 보여주고, 캡션에 "Single measurement" 또는 "n=1"을 명시한다. 억지로 오차막대를 만들지 않는다.
 
@@ -682,7 +670,7 @@ seaborn의 `stripplot`, `swarmplot`과 matplotlib의 `scatter` + jitter 조합�
 
 - **R²만으로는 부족하다.** 데이터가 많으면 작은 R²(예: 0.1)도 p<0.001이 나올 수 있다. 두 수치를 함께 해석해야 한다.
 - **R² 0.9가 항상 좋은 것이 아니다.** 과적합이거나, 숨겨진 이상치 때문에 높아졌을 수 있다. 잔차(residuals)도 함께 확인한다.
-- **Pearson vs Spearman.** 관계가 단조로우나 비선형이면 Spearman 상관을 보고한다. Pearson만 쓰면 비선형 관계를 놓친다.
+- **Pearson vs Spearman.** 관계가 단조적(monotonic)이지만 비선형이면 Spearman 상관을 보고한다. Pearson만 쓰면 비선형 관계를 놓친다.
 
 **통계 시각화의 코드 재현성.**
 
@@ -712,11 +700,11 @@ seaborn의 `stripplot`, `swarmplot`과 matplotlib의 `scatter` + jitter 조합�
 
 ## 접근성 있는 그림: 모두가 읽을 수 있는 시각화
 
-만든 논문 그림을 누가 보는가? 생각하는 것보다 훨씬 다양한 사람들이 본다. 그 중 상당수가 시각적으로 "표준"이 아닌 사람들이다. **전 세계 남성의 약 8%, 여성의 0.5%가 색맹**이다. 시각 장애가 있는 독자도 있다. 흑백으로 인쇄하는 독자도 있다. 작은 화면(모바일, 태블릿)으로 읽는 독자도 있다. 그림이 이들 모두에게 접근 가능한가? 많은 경우 아니다. 최근 많은 저널이 접근성을 **필수 요건**으로 도입하고 있다. 이것을 모르면 리젝의 이유가 될 수 있다.
+본인이 만든 논문 그림을 누가 보는가? 생각하는 것보다 훨씬 다양한 사람들이 본다. 그 중 상당수가 시각적으로 "표준"이 아닌 사람들이다. **전 세계 남성의 약 8%, 여성의 0.5%가 색맹**이다. 시각 장애가 있는 독자도 있다. 흑백으로 인쇄하는 독자도 있다. 작은 화면(모바일, 태블릿)으로 읽는 독자도 있다. 그림이 이들 모두에게 접근 가능한가? 많은 경우 아니다. 최근 많은 저널이 접근성을 **필수 요건**으로 도입하고 있다. 이것을 모르면 리젝의 이유가 될 수 있다.
 
 <div class="highlight-box highlight-important">
 
-**"나는 색맹이 아니니까 괜찮다"는 생각의 함정.** 시각적으로 정상이라는 사실이 그림이 접근 가능하다는 뜻이 아니다. 제작한 그림을 **색맹 시뮬레이터**로 한 번만 돌려보면 놀란다. 빨간색과 초록색으로 구분한 두 그룹이 색맹에게는 같은 색으로 보일 수 있다. 이것은 단순한 불편이 아니라, 연구 결과를 8%의 독자가 읽을 수 없다는 뜻이다.
+**"나는 색맹이 아니니까 괜찮다"는 생각의 함정.** 시각적으로 정상이라는 사실이 그림이 접근 가능하다는 뜻이 아니다. 제작한 그림을 **색맹 시뮬레이터**로 한 번만 돌려보면 놀란다. 빨간색과 초록색으로 구분한 두 그룹이 색맹에게는 같은 색으로 보일 수 있다. 이것은 단순한 불편이 아니라, 연구 결과를 남성 독자의 약 8%가 읽을 수 없다는 뜻이다.
 
 </div>
 
@@ -727,7 +715,7 @@ seaborn의 `stripplot`, `swarmplot`과 matplotlib의 `scatter` + jitter 조합�
 **1. 색각 이상 (Color Vision Deficiency).**
 가장 흔한 시각적 차이. 주로 남성에게 나타난다.
 - **적록색맹 (Deuteranopia, Protanopia)**: 빨강과 초록 구분 어려움. 전체 색맹의 99%.
-- **청황색맹 (Tritanopia)**: 파랑과 노랑 구분 어려움. 매우 드물다.
+- **청황색맹 (Tritanopia)**: 파랑과 초록, 노랑과 분홍 구분 어려움. 매우 드물다.
 - **전색맹 (Achromatopsia)**: 모든 색 구분 어려움. 극히 드물다.
 
 **대응**: "적록 조합"을 피하고, 색맹 친화적 팔레트 사용.
@@ -779,7 +767,7 @@ seaborn의 `stripplot`, `swarmplot`과 matplotlib의 `scatter` + jitter 조합�
 - 7-12가지 색의 다양한 팔레트
 - 색맹 친화적
 - 출판 품질
-- 사이트: personal.sron.nl/~pault/
+- 사이트: sronpersonalpages.nl/~pault/
 
 **Python 예시**:
 ```python
@@ -797,7 +785,7 @@ plt.plot(x, y2, color=okabe_ito[2])
 
 **피해야 할 조합**:
 - 빨강 + 초록 (적록색맹)
-- 파랑 + 보라 (청황색맹)
+- 파랑 + 보라 (적록색맹)
 - 비슷한 명도의 색들 (흑백 인쇄 시 구분 안 됨)
 
 **색에 의존하지 않는 그림.**
@@ -815,9 +803,9 @@ plt.scatter(x3, y3, marker='^', label='Group C')
 **기법 2: 선 스타일(Line Style)의 변화.**
 ```python
 plt.plot(x, y1, linestyle='-', label='Method 1')    # 실선
-plt.plot(x, y2, linestyle='--', label='Method 2')   # 점선
-plt.plot(x, y3, linestyle=':', label='Method 3')    # 점
-plt.plot(x, y4, linestyle='-.', label='Method 4')   # 점선과 점
+plt.plot(x, y2, linestyle='--', label='Method 2')   # 파선
+plt.plot(x, y3, linestyle=':', label='Method 3')    # 점선
+plt.plot(x, y4, linestyle='-.', label='Method 4')   # 일점쇄선
 ```
 
 **기법 3: 패턴(Hatch)의 변화.**
@@ -853,7 +841,7 @@ legend를 멀리 두지 말고, 각 요소 바로 옆에 라벨을 붙인다. �
 - 데스크톱 앱, 무료
 - 전체 화면을 색맹 시각으로 표시
 
-**4. ColorDex (웹 확장)**.
+**4. Colorblindly (웹 확장)**.
 - Chrome 확장
 - 웹페이지 전체를 색맹 시각으로
 
@@ -891,7 +879,7 @@ img.save('figure_bw.png')
 
 **원칙**:
 - 최소 8pt (최종 출판 크기 기준)
-- 축 라벨과 캡션은 10-12pt 권장
+- 축 라벨은 단일 컬럼 그림이면 9-10pt, 전체 너비 그림이면 10-12pt 권장
 - 제목은 12-14pt
 
 **주의**: Python/MATLAB에서 그림을 만들 때 화면에서는 크게 보여도, 최종 논문 크기로 축소하면 작아진다. **최종 크기로 확인**해야 한다.
@@ -900,7 +888,7 @@ img.save('figure_bw.png')
 ```python
 import matplotlib.pyplot as plt
 plt.rcParams['font.size'] = 10
-plt.rcParams['axes.labelsize'] = 12
+plt.rcParams['axes.labelsize'] = 12  # 단일 컬럼 그림이면 9-10
 plt.rcParams['xtick.labelsize'] = 10
 plt.rcParams['ytick.labelsize'] = 10
 plt.rcParams['legend.fontsize'] = 10
@@ -940,7 +928,7 @@ plt.rcParams['figure.titlesize'] = 14
 
 **나쁜 예**: "A graph showing results"
 
-**좋은 예**: "Line graph comparing accuracy of three methods over 100 epochs. Method A (blue) reaches 92%, Method B (orange) reaches 85%, Method C (green) reaches 78%. Method A shows the fastest convergence, stabilizing around epoch 40."
+**좋은 예**: "Line graph comparing accuracy of three methods over 100 epochs. Method A (blue) reaches 92%, Method B (orange) reaches 85%, Method C (black) reaches 78%. Method A shows the fastest convergence, stabilizing around epoch 40."
 
 **LaTeX에서 alt text**:
 ```latex
@@ -962,7 +950,7 @@ plt.rcParams['figure.titlesize'] = 14
 - **Nature 계열**: 색맹 친화 팔레트 권장, alt text 권장
 - **PLOS 계열**: 접근성을 적극 권장, 오픈 액세스와 결합
 - **IEEE**: 최근 접근성 가이드라인 도입
-- **Science**: 색맹 친화 필수, 고품질 그림 요구
+- **Science**: 색맹을 고려한 배색 권장, 고품질 그림 요구
 - **ACM**: "CHI" 같은 HCI 학회는 접근성을 엄격히 요구
 
 투고할 저널의 최신 가이드라인을 확인한다.
@@ -979,7 +967,7 @@ plt.rcParams['figure.titlesize'] = 14
 - [ ] 흑백 인쇄 시 구분되는가?
 - [ ] 색 외에 모양/선스타일/패턴으로도 구분되는가?
 - [ ] 폰트가 최종 크기에서 최소 8pt인가?
-- [ ] 축 라벨과 제목이 10-12pt인가?
+- [ ] 축 라벨이 그림 너비에 맞게 9-12pt인가?
 - [ ] 텍스트-배경 대비비가 4.5:1 이상인가?
 - [ ] Alt text가 준비되어 있는가?
 - [ ] 작은 화면(모바일)에서도 핵심이 보이는가?
@@ -1000,13 +988,13 @@ plt.rcParams['figure.titlesize'] = 14
 - 모양 + 색의 이중 구분 = 더 명확한 그룹 분리
 - Alt text = 독자가 그림을 "검색"할 수 있음
 
-잘 접근성 있는 그림이 잘 디자인된 그림이다. 이 두 가지는 같다.
+접근성 있는 그림이 잘 디자인된 그림이다. 이 두 가지는 같다.
 
 **접근성의 윤리적 측면.**
 
-접근성은 단순한 기술적 요건이 아니라 **윤리적 문제**다. 연구 결과를 특정 집단이 읽을 수 없게 만드는 것은 의도치 않게 차별을 만드는 것이다. 색맹이 아닐지라도, 연구가 색맹 연구자들에게도 접근 가능해야 한다는 것이 과학의 기본 원칙이다.
+접근성은 단순한 기술적 요건이 아니라 **윤리적 문제**다. 연구 결과를 특정 집단이 읽을 수 없게 만드는 것은 의도치 않게 차별을 만드는 것이다. 본인이 색맹이 아닐지라도, 연구가 색맹 연구자들에게도 접근 가능해야 한다는 것이 과학의 기본 원칙이다.
 
-**"나는 8%의 독자를 배제하지 않는다"는 자세가 연구의 도달 범위와 윤리적 수준을 높인다.**
+**"나는 색각 이상 독자를 배제하지 않는다"는 자세가 연구의 도달 범위와 윤리적 수준을 높인다.**
 
 **실수로 접근성을 무시한 경우.**
 
@@ -1023,18 +1011,18 @@ plt.rcParams['figure.titlesize'] = 14
 **학습 자원.**
 
 - **"Data Visualization: A Practical Introduction"** (Kieran Healy): 무료 온라인 책
-- **Paul Tol's Notes on Colour Schemes**: personal.sron.nl/~pault/
+- **Paul Tol's Notes on Colour Schemes**: sronpersonalpages.nl/~pault/
 - **WebAIM**: 웹 접근성의 권위 있는 자료
 - **A11y Project**: 접근성 커뮤니티 리소스
-- **"Color Blindness and the Design of Scientific Figures"** (Wong 2011, Nature Methods)
+- **"Points of view: Color blindness"** (Wong 2011, Nature Methods)
 
-> 접근성 있는 그림을 만드는 데 드는 추가 시간은 10-15분이다. 색맹 시뮬레이터 확인, 흑백 변환 확인, 폰트 크기 점검, alt text 작성. 이 짧은 시간이 논문을 8% 더 많은 독자에게 도달시키고, 연구를 더 윤리적으로 만든다. 박사 과정 초기부터 접근성을 기본 습관으로 만들면, 평생 동안 더 나은 그림을 만드는 연구자가 된다. 접근성은 선택이 아니라 기본이다.
+> 접근성 있는 그림을 만드는 데 드는 추가 시간은 10-15분이다. 색맹 시뮬레이터 확인, 흑백 변환 확인, 폰트 크기 점검, alt text 작성. 이 짧은 시간이 논문을 색각 이상이 있는 독자에게도 도달시키고, 연구를 더 윤리적으로 만든다. 박사 과정 초기부터 접근성을 기본 습관으로 만들면, 평생 동안 더 나은 그림을 만드는 연구자가 된다. 접근성은 선택이 아니라 기본이다.
 
 ---
 
 ## 개념도(Schematic)와 Overview Figure: 한 장으로 아이디어 전달하기
 
-논문의 **가장 중요한 그림**이 무엇인지 아는가? 데이터 플롯이 아니다. 많은 경우 그것은 **Overview Figure** 또는 **Schematic**이다. 이 그림은 연구의 핵심 아이디어를 한 장에 시각적으로 요약한다. Figure 1이 보통 이 역할을 한다. 리뷰어와 독자가 논문을 이해하는 방식의 50% 이상이 이 한 장의 그림에 달려 있다. 그런데 많은 학생이 이 그림을 마지막에 급하게 만들거나, 아예 넣지 않는다. 이 섹션은 효과적인 개념도를 만드는 기술을 다룬다.
+논문의 **가장 중요한 그림**이 무엇인지 아는가? 데이터 플롯이 아니다. 많은 경우 그것은 **Overview Figure** 또는 **Schematic**이다. 이 그림은 연구의 핵심 아이디어를 한 장에 시각적으로 요약한다. Figure 1이 보통 이 역할을 한다. 리뷰어와 독자가 논문을 이해하는 방식의 상당 부분이 이 한 장의 그림에 달려 있다. 그런데 많은 학생이 이 그림을 마지막에 급하게 만들거나, 아예 넣지 않는다. 이 섹션은 효과적인 개념도를 만드는 기술을 다룬다.
 
 <div class="highlight-box highlight-important">
 
@@ -1159,7 +1147,7 @@ Figure 1은 리뷰어가 논문을 판단할 때 가장 먼저 보는 시각 자
 모든 구성 요소에 이름. 텍스트는 그림 위에 직접, 범례(legend)는 최소화.
 
 **원칙 5: 색의 기능적 사용.**
-색을 장식이 아니라 의미 전달에 사용. 예: 빨강=입력, 파랑=출력, 초록=모델.
+색을 장식이 아니라 의미 전달에 사용. 예: 주황=입력, 파랑=출력, 회색=모델.
 
 **원칙 6: 계층의 시각적 표현.**
 중요한 것은 크게, 덜 중요한 것은 작게. 눈에 띄는 요소가 먼저 보이게.
@@ -1199,7 +1187,7 @@ Overview Figure를 그리는 도구들.
 
 **도구 1: Adobe Illustrator.**
 - **장점**: 가장 강력, 프로페셔널 결과
-- **단점**: 유료 ($20/월), 학습 곡선
+- **단점**: 유료(구독제), 학습 곡선
 - **적합**: 진지한 사용자, 반복 사용
 
 **도구 2: Inkscape.**
@@ -1343,7 +1331,7 @@ sans-serif (Arial, Helvetica) 권장. Serif는 작은 크기에서 읽기 어려
    - 어떤 유형의 그림인가?
    - 어떻게 구성되어 있는가?
    - 왜 효과적인가?
-3. **그림과 비교**: 어떤 차이가 있는가?
+3. **본인의 그림과 비교**: 어떤 차이가 있는가?
 4. **배운 것을 메모**
 
 이 분석이 안목을 기른다.
@@ -1419,8 +1407,11 @@ sans-serif (Arial, Helvetica) 권장. Serif는 작은 크기에서 읽기 어려
 **Figure 1과 나머지 그림의 역할 분담.**
 
 **Figure 1 (Overview)**: 전체 그림. 개념적.
+
 **Figure 2**: 핵심 방법의 세부사항.
+
 **Figure 3-5**: 주요 결과.
+
 **Figure 6+**: 추가 분석.
 
 이 역할 분담이 명확하면 독자가 각 그림의 목적을 이해한다.
@@ -1447,12 +1438,12 @@ Figure 1에 다른 논문의 그림을 포함하는 경우 저작권 주의.
 - 새로 그릴 것 (스타일은 참고)
 - 꼭 필요하면 인용과 허락
 
-아이콘이나 일러스트는 Creative Commons 라이선스의 것 사용:
+아이콘이나 일러스트는 논문 게재를 허용하는 라이선스의 것만 사용(출처 표기, 유료 조건 확인):
 - The Noun Project
 - Flaticon
 - BioRender (일부 무료)
 
-**발표 슬라이드와의 재사용.**
+**발표 슬라이드에서의 재사용.**
 
 Overview Figure는 발표에서도 매우 유용.
 
@@ -1470,7 +1461,7 @@ Overview Figure는 발표에서도 매우 유용.
 
 **사용법**:
 - 프로젝트 초기에 overview 스케치 만들기
-- 팀원들이 같은 페이지에 있는지 확인
+- 팀원들의 이해가 서로 일치하는지 확인
 - 진행하면서 업데이트
 - 논문 작성 시 최종 버전
 
@@ -1521,7 +1512,7 @@ Overview Figure는 발표에서도 매우 유용.
 - **BioRender Academy**: 과학 일러스트 학습
 - **Twitter/X의 #AcademicTwitter**: 좋은 Figure 1 사례 공유
 
-> Overview Figure는 논문의 "표지"다. 논문 쓰기에 두 달을 썼다면, Figure 1에 최소 2-3일을 써야 한다. 이 한 장이 논문의 성공의 절반을 결정한다. 분야의 top 논문들의 Figure 1을 분석하고, 그림을 반복해서 개선한다. 좋은 Overview Figure를 만드는 능력은 박사급 연구자의 차별화된 기술이다. 이 기술이 다음 논문, 그리고 다음 논문에서도 계속 활용된다.
+> Overview Figure는 논문의 "표지"다. 논문 쓰기에 두 달을 썼다면, Figure 1에 최소 1-2일은 써야 한다. 이 한 장이 논문의 첫인상을 결정한다. 분야의 top 논문들의 Figure 1을 분석하고, 그림을 반복해서 개선한다. 좋은 Overview Figure를 만드는 능력은 박사급 연구자의 차별화된 기술이다. 이 기술이 다음 논문, 그리고 다음 논문에서도 계속 활용된다.
 
 ## 그림의 시각적 왜곡과 방지: 의도치 않은 거짓말을 피하는 법
 
@@ -1590,7 +1581,7 @@ Overview Figure는 발표에서도 매우 유용.
 
 **방지법**:
 - 모든 데이터 포인트를 동등하게 시각화 (같은 크기, 색, 투명도)
-- 특정 점을 강조해야 한다면 강조 이유를 캡션에 명시 ("Red points: outliers identified by Z-test")
+- 특정 점을 강조해야 한다면 강조 이유를 캡션에 명시 ("Red points: outliers identified by Z-score")
 - 원본 데이터를 투명하게 보여주는 "overlay" 버전을 보조자료로 제공
 
 **유형 7: 오차막대 없는 평균값.**
@@ -1600,7 +1591,7 @@ Overview Figure는 발표에서도 매우 유용.
 **방지법**:
 - 모든 평균값에 불확실성 정보 포함 (오차막대, 신뢰구간, 표준오차, 분위수)
 - 오차막대의 의미를 캡션에 명시 ("Error bars represent 95% confidence intervals")
-- 가능하면 raw data points도 함께 보여준다 (strip plot, violin plot)
+- 가능하면 raw data points도 함께 보여준다 (strip plot, swarm plot)
 - 이 섹션은 ch10 앞부분 "통계적 표현"과 연결된다
 
 **유형 8: 이상치(Outlier)의 은폐 또는 과장.**
@@ -1624,10 +1615,10 @@ Overview Figure는 발표에서도 매우 유용.
 
 **유형 10: 시간 축의 비균등 간격.**
 
-시간 축(x축)에 간격이 일정하지 않은 데이터 포인트를 균등하게 그리면 시간의 흐름이 왜곡된다. 예를 들어 1시간, 2시간, 24시간 간격의 측정을 x축에 균등하게 배치하면 24시간의 변화가 실제보다 작아 보인다.
+시간 축(x축)에 간격이 일정하지 않은 데이터 포인트를 균등하게 그리면 시간의 흐름이 왜곡된다. 예를 들어 1시간, 2시간, 24시간 간격의 측정을 x축에 균등하게 배치하면 2시간에서 24시간까지의 긴 간격이 짧아 보여 그 구간의 변화가 실제보다 급격해 보인다.
 
 **방지법**:
-- 시간 축은 실제 시간 비율에 맞춰 그린다 (가능하면 시간 단위 로그 스케일 사용 시 명시)
+- 시간 축은 실제 시간 비율에 맞춰 그린다 (로그 시간 축을 쓴다면 축 라벨에 명시)
 - 간격이 비균등함을 명시하거나 측정 시점을 작은 눈금으로 표시
 - 캡션에 측정 시간을 명시
 
@@ -1804,7 +1795,7 @@ Overview Figure는 발표에서도 매우 유용.
 복합 그림의 레이아웃은 임의가 아니다.
 
 **원칙 1: Grid 기반**.
-패널을 격자에 배치. 1x2, 2x2, 2x3, 3x3, 3x4 등 규칙적.
+패널을 격자에 배치. 1x2, 2x2, 2x3, 3x2 등 규칙적.
 
 **피할 것**: 불규칙한 배치. 독자의 눈이 혼란.
 
@@ -1824,7 +1815,7 @@ Overview Figure는 발표에서도 매우 유용.
 **원칙 5: 여백의 활용**.
 패널 사이에 충분한 여백. 너무 붙어 있으면 하나로 보임. 너무 멀면 관계가 약함.
 
-**도구**: matplotlib의 `gridspec`, `subplots`, `subplot2grid`; LaTeX의 `subfigure` 패키지.
+**도구**: matplotlib의 `gridspec`, `subplots`, `subplot2grid`; LaTeX의 `subcaption` 패키지.
 
 **패널 라벨의 관행**.
 
@@ -1927,6 +1918,7 @@ fig.legend(handles, labels, loc='lower center', ncol=4)
 ```
 
 **이점**: 공간 절약, 시각적 단순.
+
 **주의**: 모든 패널이 같은 항목을 가질 때만 사용.
 
 **패널 간 관계의 시각화**.
@@ -1994,31 +1986,38 @@ fig.add_artist(con)
 박사생이 자주 하는 실수.
 
 **실수 1: 너무 많은 패널**.
-6개 이상의 패널을 한 그림에 몰아넣음. 독자가 길을 잃음.
+7개 이상의 패널을 한 그림에 몰아넣음. 독자가 길을 잃음.
+
 **해결**: 복합 그림을 둘로 쪼갬. 또는 보조 자료로 이동.
 
 **실수 2: 축 범위 불일치**.
 비교가 필요한 패널들이 다른 축 범위. 비교 불가.
+
 **해결**: `sharex`, `sharey` 사용.
 
 **실수 3: 컬러 스케일 불일치**.
 각 패널이 자동 스케일. 같은 색이 다른 값.
+
 **해결**: 명시적 `vmin`, `vmax` 설정.
 
 **실수 4: 라벨 빠짐**.
 (a), (b) 라벨 없이 패널만 있음. 본문 참조 불가.
+
 **해결**: 모든 패널에 라벨.
 
 **실수 5: 패널 간격 부적절**.
 너무 붙어 있거나 너무 떨어짐.
+
 **해결**: `plt.tight_layout()` 또는 수동 조정. `wspace`, `hspace`.
 
 **실수 6: 일관되지 않은 스타일**.
 각 패널이 다른 폰트, 색, 선 스타일.
+
 **해결**: Preamble에서 rcParams 설정.
 
 **실수 7: 읽기 순서 혼란**.
 독자가 어느 패널을 먼저 봐야 할지 모름.
+
 **해결**: 명확한 왼→오, 위→아래 배치. 또는 번호로 안내.
 
 **matplotlib의 고급 기법**.
@@ -2095,7 +2094,7 @@ plt.rcParams.update({
 7. **세부**: 폰트, 간격, 선 두께
 8. **최종**: 최종 크기에서 검토
 
-**시간 투자**: 중요한 Figure (특히 Figure 1)는 5-10시간. 단순 부가 Figure는 1-2시간.
+**시간 투자**: 중요한 Figure (특히 Figure 1)는 8-16시간. 단순 부가 Figure는 1-3시간.
 
 **피드백 활용**:
 - 동료에게 보여주고 "이해되는가" 질문
@@ -2131,7 +2130,7 @@ plt.rcParams.update({
 
 LaTeX에서 복합 그림을 구현하는 방법.
 
-**방법 1: subfigure 패키지**.
+**방법 1: subcaption 패키지**.
 ```latex
 \usepackage{subcaption}
 
@@ -2159,6 +2158,7 @@ LaTeX에서 복합 그림을 구현하는 방법.
 Matplotlib이나 다른 도구에서 전체 복합 그림을 하나의 PDF로 저장. LaTeX은 단순히 include.
 
 **이점**: 더 많은 제어. 세밀한 배치.
+
 **단점**: 개별 패널 참조 어려움.
 
 **권장**: 단순 비교는 subfigure, 복잡한 복합은 하나의 이미지.
@@ -2192,14 +2192,17 @@ Matplotlib이나 다른 도구에서 전체 복합 그림을 하나의 PDF로 �
 
 **안티 패턴 1: "모두 다 쑤셔 넣기"**.
 가진 모든 데이터를 하나의 Figure에 밀어 넣음. 패널이 8-12개. 독자 포기.
+
 **교훈**: 각 Figure는 하나의 메시지. 여러 메시지는 여러 Figure로.
 
 **안티 패턴 2: "같은 그래프의 반복"**.
 6개 패널이 모두 거의 똑같은 그래프. 차이가 미묘.
+
 **교훈**: 차이가 명확해야 의미가 있음. 미묘한 차이는 overlay로.
 
 **안티 패턴 3: "관련 없는 것의 조합"**.
 하나의 복합 그림에 관련 없는 정보를 묶음. "그림이 많으면 논문이 풍부해 보인다"는 환상.
+
 **교훈**: 관련성이 없으면 분리. 복합은 명확한 이유가 있어야.
 
 **실전 예시: 좋은 복합 그림의 해부**.
@@ -2226,13 +2229,16 @@ Matplotlib이나 다른 도구에서 전체 복합 그림을 하나의 PDF로 �
 복합 그림의 시간 예산.
 
 **Figure 1 (Overview)**: 8-16시간 (논문의 얼굴)
+
 **Main Result Figure**: 6-12시간
+
 **Supporting Figure**: 3-6시간
+
 **Supplementary Figure**: 1-3시간
 
 **박사 논문의 주요 Figure**: 3-5일 (섹션별)
 
-**이것이 많아 보이지만**: 논문 전체에 며 쓰는 시간의 10% 정도가 Figure에 투입되는 것이 정상. 좋은 Figure가 논문 수용의 30-50%를 좌우한다.
+**이것이 많아 보이지만**: 논문 전체에 쓰는 시간의 10% 정도가 Figure에 투입되는 것이 정상. 좋은 Figure는 심사자가 논문에서 받는 인상을 크게 좌우한다.
 
 > 복합 그림은 박사 논문의 "조각가의 작품"이다. 여러 조각을 하나의 통일된 메시지로 묶는 것이 기술이다. 단일 플롯을 잘 만드는 것과 복합 그림을 잘 만드는 것은 다른 능력이다. 박사 과정에서 이 기술을 의식적으로 연마하라. 논문의 Figure 품질이 점점 올라가면서 논문의 수용률도 올라간다. 좋은 복합 그림 하나가 연구를 기억에 남게 만든다.
 
@@ -2383,16 +2389,16 @@ FIGURES = output/figures/fig1.pdf output/figures/fig2.pdf \
 
 figures: $(FIGURES)
 
-output/figures/fig1.pdf: output/data/results.pkl src/figures/fig1_overview.py
+output/figures/fig1.pdf: output/data/results.pkl src/figures/fig1_overview.py src/figures/style.py
 	python src/figures/fig1_overview.py
 
-output/figures/fig2.pdf: output/data/results.pkl src/figures/fig2_results.py
+output/figures/fig2.pdf: output/data/results.pkl src/figures/fig2_results.py src/figures/style.py
 	python src/figures/fig2_results.py
 
 # ...
 
 clean:
-	rm -rf data/processed output
+	rm -f data/processed/* output/data/* output/figures/*
 
 rebuild: clean all
 ```
@@ -2477,8 +2483,8 @@ def set_style():
 COLORS = {
     'ours': '#1f77b4',
     'baseline1': '#ff7f0e',
-    'baseline2': '#2ca02c',
-    'baseline3': '#d62728',
+    'baseline2': '#000000',
+    'baseline3': '#7f7f7f',
 }
 
 # 공통 크기
@@ -2489,12 +2495,15 @@ DOUBLE_COL = 7.0
 **각 Figure 스크립트**:
 ```python
 # src/figures/fig1_overview.py
+import matplotlib.pyplot as plt
+import pandas as pd
 from style import set_style, COLORS, SINGLE_COL
 
 set_style()
+df = pd.read_pickle('output/data/results.pkl')
 
 fig, ax = plt.subplots(figsize=(SINGLE_COL, SINGLE_COL * 0.75))
-ax.plot(x, y, color=COLORS['ours'], label='Ours')
+ax.plot(df['x'], df['ours'], color=COLORS['ours'], label='Ours')
 # ...
 fig.savefig('output/figures/fig1.pdf')
 ```
@@ -2505,25 +2514,25 @@ fig.savefig('output/figures/fig1.pdf')
 
 다른 저널에 투고 시 스타일 요구 다름.
 
-**문제**: 저널 A는 column 폭 3.5인치, 저널 B는 3.3인치. Figure 다시 생성.
+**문제**: 저널마다 column 폭과 폰트가 다르다. 투고처를 바꾸면 Figure를 다시 생성해야 한다.
 
 **해결**: 설정 파일로 관리.
 
 ```python
 # config.py
-JOURNAL = 'NATURE'  # 또는 'IEEE', 'APS'
+JOURNAL = 'NATURE'  # 또는 'IEEE'
 
 if JOURNAL == 'NATURE':
     SINGLE_COL = 3.5
     DOUBLE_COL = 7.2
     FONT = 'Arial'
 elif JOURNAL == 'IEEE':
-    SINGLE_COL = 3.3
-    DOUBLE_COL = 7.0
+    SINGLE_COL = 3.5
+    DOUBLE_COL = 7.16
     FONT = 'Times'
 ```
 
-**전환**: `JOURNAL` 변수 바꾸고 `make figures` 실행. 모든 Figure가 새 저널 스타일로.
+**전환**: `style.py`가 폭과 폰트를 `config.py`에서 가져오게 하고, `config.py`도 각 Figure의 의존성에 넣어 둔다. 그다음 `JOURNAL` 변수만 바꾸고 `make figures` 실행. 모든 Figure가 새 저널 스타일로.
 
 **이 유연성**이 리젝 후 재투고 시 큰 시간 절약.
 
@@ -2622,6 +2631,10 @@ else:
 
 ```python
 # src/figures/fig_comparison.py
+import sys
+import matplotlib.pyplot as plt
+from style import set_style
+
 def generate_comparison(condition, output_path):
     set_style()
     fig, ax = plt.subplots()
@@ -2629,17 +2642,15 @@ def generate_comparison(condition, output_path):
     fig.savefig(output_path)
 
 if __name__ == '__main__':
-    conditions = ['temp_20', 'temp_40', 'temp_60']
-    for cond in conditions:
-        generate_comparison(cond, f'output/figures/fig_{cond}.pdf')
+    cond = sys.argv[1]  # 예: temp_20
+    generate_comparison(cond, f'output/figures/fig_{cond}.pdf')
 ```
 
 **Makefile**:
 ```makefile
-output/figures/fig_temp_20.pdf: src/figures/fig_comparison.py
-	python src/figures/fig_comparison.py temp_20
-
-# ...
+# fig_temp_20.pdf, fig_temp_40.pdf, fig_temp_60.pdf를 규칙 하나로 처리
+output/figures/fig_temp_%.pdf: src/figures/fig_comparison.py src/figures/style.py
+	python src/figures/fig_comparison.py temp_$*
 ```
 
 **이점**: 코드 중복 제거. 변경이 한 곳에서.
@@ -2663,6 +2674,7 @@ output/data/*.pkl
 ```
 
 **이점**: Git이 가벼움. 재현 가능.
+
 **단점**: 매번 생성.
 
 **해결 3: 리뷰용과 최종 버전 분리**.
@@ -2699,6 +2711,7 @@ images = convert_from_path('output/figures/fig1.pdf')
 이전 버전과 비교.
 
 ```python
+# 비교용으로 Figure를 PNG로도 저장해 둔다
 from PIL import Image
 import hashlib
 
@@ -2729,7 +2742,7 @@ assert old_hash == new_hash, "Figure changed!"
 
 **파이프라인 흐름**:
 1. Git으로 파이프라인 공유
-2. 공저자가 컴퓨터에서 실행
+2. 공저자가 본인 컴퓨터에서 실행
 3. 직접 수정해서 push
 4. 확인
 
@@ -2760,7 +2773,7 @@ Figure 파이프라인과 LaTeX의 연결.
 **자동화**:
 ```makefile
 # Makefile에 LaTeX 추가
-paper/main.pdf: figures paper/main.tex
+paper/main.pdf: $(FIGURES) paper/main.tex
 	cd paper && pdflatex main.tex
 	cd paper && bibtex main
 	cd paper && pdflatex main.tex
@@ -2809,7 +2822,7 @@ src/
 **Makefile**:
 ```makefile
 # 의존성 정의
-output/figures/fig2_exp1_results.pdf: output/data/exp1.pkl src/figures/fig2_exp1_results.py
+output/figures/fig2_exp1_results.pdf: output/data/exp1.pkl src/figures/fig2_exp1_results.py src/figures/style.py
 	python src/figures/fig2_exp1_results.py
 
 # ...
@@ -2912,6 +2925,7 @@ Figure 생성 시 로그.
 
 ```python
 import logging
+logging.basicConfig(level=logging.INFO)
 logging.info(f"Generated {output_path}")
 ```
 
@@ -2919,6 +2933,7 @@ logging.info(f"Generated {output_path}")
 재현성을 위해 랜덤 시드.
 
 ```python
+import numpy as np
 np.random.seed(42)
 ```
 
@@ -2968,17 +2983,17 @@ Figure 자동화의 장기 이점.
 
 ## 박사의 Figure 색상 설계: "Colorblind-safe·접근성의 과학"
 
-논문 그림의 **색상**은 흔히 취향의 문제로 여겨지지만 실제로는 **과학과 윤리의 문제**. 색상이 잘못 선택되면 독자의 **5-10%가 그림을 제대로 해석 못하고** (색맹 인구), 흑백 인쇄에서 정보가 소실되고, 학술지 리뷰어로부터 "figures are hard to read"라는 지적을 받는다. 색상은 **접근성·재현성·미학**이 교차하는 영역이며, 박사는 이것을 **의식적으로 설계**해야 한다.
+논문 그림의 **색상**은 흔히 취향의 문제로 여겨지지만 실제로는 **과학과 윤리의 문제**. 색상이 잘못 선택되면 **남성 독자의 약 8%가 그림을 제대로 해석 못하고** (색맹 인구), 흑백 인쇄에서 정보가 소실되고, 학술지 리뷰어로부터 "figures are hard to read"라는 지적을 받는다. 색상은 **접근성·재현성·미학**이 교차하는 영역이며, 박사는 이것을 **의식적으로 설계**해야 한다.
 
 **색맹의 실태: 왜 Colorblind-safe인가.**
 
 - **남성 8%, 여성 0.5%**: 색맹 (Color Vision Deficiency, CVD).
-- **가장 흔한 유형**: Deuteranopia (녹색 약) 6%, Protanopia (적색 약) 1-2%.
+- **가장 흔한 유형**: Deutan 계열 (녹색약·녹색맹) 남성의 약 6%, Protan 계열 (적색약·적색맹) 남성의 약 2%.
 - **완전 색맹**: 매우 드물 (0.003%).
 - **리뷰어·독자 중 상당수**: 본인도 모르게 색맹일 수 있음.
 - **학회 청중**: 100명 중 4-5명이 일부 색 구분 어려움.
 
-**Red-Green 조합이 가장 큰 문제**: 전통적 매트랩·엑셀 기본값.
+**Red-Green 조합이 가장 큰 문제**: 좋음·나쁨의 대비색으로 흔히 쓰인다.
 
 **피해야 할 5가지 색상 조합.**
 
@@ -2998,7 +3013,7 @@ Figure 자동화의 장기 이점.
 - **Viridis**: Python matplotlib 2.0 기본. 지각 균일·색맹 안전.
 - **Cividis**: Viridis의 color-blind 최적화 버전.
 - **Magma·Inferno·Plasma**: Viridis 패밀리.
-- **Okabe-Ito**: 7색 categorical. 색맹 구별 가능.
+- **Okabe-Ito**: 8색 categorical. 색맹 구별 가능.
 - **Paul Tol palettes**: 학술용 표준.
 
 **Viridis를 default로 사용**: 거의 언제나 안전.
@@ -3009,13 +3024,13 @@ Figure 자동화의 장기 이점.
 
 - **Sequential**: 작은→큰 값 (인구·온도·확률). Viridis·Blues·Greens.
 - **Diverging**: 음·양 값 (편차·상관). RdBu·PRGn·BrBG.
-- **Qualitative**: 카테고리 (분류). Set1·Set2·Okabe-Ito.
+- **Qualitative**: 카테고리 (분류). Okabe-Ito·Paul Tol. Set1은 빨강과 초록이 함께 있어 피한다.
 
 **데이터 성격에 맞는 팔레트**가 해석력 결정.
 
 **흑백 인쇄 호환.**
 
-- **현실**: 학술지는 흑백 인쇄 증가 (비용).
+- **현실**: 컬러 인쇄에 추가 비용을 받는 학술지가 있고, 흑백으로 인쇄해 읽는 독자도 있다.
 - **테스트**: 그림을 흑백 복사기로 인쇄해보기.
 - **방어**: 색상 + 패턴·점선·마커 조합.
 - **Luminance 차이**: 색상이 밝기 달라야.
@@ -3045,13 +3060,13 @@ Figure 자동화의 장기 이점.
 - **RGB**: 화면용. 빨·초·파.
 - **CMYK**: 인쇄용. 시안·마젠타·노랑·검정.
 - **HSL**: 색상·채도·명도, 조정 용이.
-- **논문 Figure**: 일반적으로 RGB (PDF는 CMYK 변환).
+- **논문 Figure**: 일반적으로 RGB (인쇄본은 CMYK 변환).
 
 **인쇄 시 색 차이** 주의.
 
 **박사의 색상 함정 7가지.**
 
-- **Jet colormap 사용**: Matlab/Python 기본.
+- **Jet colormap 사용**: Matlab/Python의 옛 기본값.
 - **Red-Green 조합**: 구분·강조 용도.
 - **Random 색 선택**: 매번 다른 팔레트.
 - **Legend 의존**: 직접 라벨링 없음.
@@ -3067,7 +3082,7 @@ Figure 자동화의 장기 이점.
 - **Color Oracle**: 크로스 플랫폼.
 - **Coblis**: 웹 기반.
 - **Photoshop·Figma**: Proof 기능.
-- **matplotlib의 grayscale 확인**: `plt.savefig('test.png', cmap='gray')`.
+- **matplotlib의 grayscale 확인**: 저장한 PNG를 PIL로 변환, `Image.open('test.png').convert('L')`.
 
 **그림 완성 후 시뮬레이션**이 필수.
 
@@ -3077,7 +3092,7 @@ Figure 자동화의 장기 이점.
 import matplotlib.pyplot as plt
 plt.rcParams.update({
     'axes.prop_cycle': plt.cycler(
-        color=['#0173b2', '#de8f05', '#029e73', '#d55e00']),  # Okabe-Ito
+        color=['#0072B2', '#E69F00', '#009E73', '#D55E00']),  # Okabe-Ito
 })
 plt.imshow(data, cmap='viridis')
 ```
@@ -3086,7 +3101,7 @@ plt.imshow(data, cmap='viridis')
 
 **논문 Figure 색상 표준화.**
 
-박사 5년 동안 **본인의 팔레트**를 정립:
+박사 5-7년 동안 **본인의 팔레트**를 정립:
 
 - **카테고리 색**: Okabe-Ito 8색.
 - **Heatmap**: Viridis.
@@ -3126,17 +3141,17 @@ plt.imshow(data, cmap='viridis')
 - **Axis 조작**: 시작점을 0이 아니게 하여 차이 과장.
 - **3D 효과**: 비교 왜곡.
 - **색의 감정 조작**: Red = 위험.
-- **데이터 삭제**: Outlier 제거 없이 표시.
+- **데이터 삭제**: Outlier를 제거하고 그 사실을 밝히지 않음.
 - **Significance 표시 오남용**: p < 0.05 강조.
 
 **Figure도 논문의 주장**: 정직해야 한다.
 
 **Colormap 학습 자료.**
 
-- **Matplotlib Colormaps**: https://matplotlib.org/stable/gallery/color/
+- **Matplotlib Colormaps**: https://matplotlib.org/stable/users/explain/colors/colormaps.html
 - **ColorBrewer**: https://colorbrewer2.org/
-- **Paul Tol's Palettes**: https://personal.sron.nl/~pault/
-- **Viridis Paper**: "A Better Default Colormap" 논문.
+- **Paul Tol's Palettes**: https://sronpersonalpages.nl/~pault/
+- **Viridis Paper**: "A Better Default Colormap for Matplotlib" (Smith, van der Walt, SciPy 2015 발표 영상. 정식 논문은 아님).
 
 **정식 자료 공부**가 기초.
 
@@ -3151,7 +3166,7 @@ plt.imshow(data, cmap='viridis')
 
 **2024+ AI 시대의 색상.**
 
-- **AI 생성 Figure**: DALL-E·Stable Diffusion.
+- **AI 생성 Figure**: 데이터나 실험 결과 이미지로 쓰면 부정행위. 개념 일러스트도 저널의 AI 정책을 확인하고, 허용되면 명시적으로 표기.
 - **자동 팔레트 생성**: AI 기반 추천.
 - **색상 접근성 검사**: 자동 도구.
 - **Adaptive UI**: 다크 모드에 적응.
@@ -3195,4 +3210,16 @@ plt.imshow(data, cmap='viridis')
 
 박사의 Figure는 색상의 과학. 색맹 실태·피할 조합·Colorblind-safe 팔레트 (Viridis·Okabe-Ito)·Sequential·Diverging·Qualitative·흑백 호환·직접 라벨링·Contrast·색 공간·7가지 함정·시뮬레이션 도구·LaTeX·Matplotlib·12-factor·과학 vs 대중·정직성·학습 자료·한국 특수·AI 시대·Dark Mode·체크리스트·5년 진화, 이 모든 것을 의식적으로 다루면 박사의 Figure가 **모든 독자에게 접근 가능**한 과학 이미지가 된다. 색상은 미학이 아니라 윤리.
 
-> 박사의 Figure 색상은 과학·접근성·윤리. 남성 8% 색맹. Red-Green·Jet colormap 회피. Colorblind-safe (Viridis·Okabe-Ito·ColorBrewer·Paul Tol). Sequential (Viridis)·Diverging (RdBu)·Qualitative (Set2) 용도별. 흑백 인쇄 호환 (패턴 추가). Direct Labeling. WCAG Contrast 4.5:1. RGB·CMYK·HSL 색 공간. 7가지 함정 (Jet·Red-Green·Random·Legend 의존·색만 구분·Low contrast·색맹 무시). Sim Daltonism·Color Oracle 시뮬레이션. matplotlib rcParams 프로젝트 설정. Figure 디자인 12-factor. 과학 vs 대중 Figure. Axis 조작·3D 왜곡 정직성. ColorBrewer·Paul Tol 자료. 한국 매트랩 관성. 2024+ AI 색상 도구. Dark Mode 호환. 10가지 체크리스트. 5년 진화. 색상은 미학이 아니라 윤리.
+> 박사의 Figure 색상은 과학·접근성·윤리. 남성 8% 색맹. Red-Green·Jet colormap 회피. Colorblind-safe (Viridis·Okabe-Ito·ColorBrewer·Paul Tol). Sequential (Viridis)·Diverging (RdBu)·Qualitative (Okabe-Ito) 용도별. 흑백 인쇄 호환 (패턴 추가). Direct Labeling. WCAG Contrast 4.5:1. RGB·CMYK·HSL 색 공간. 7가지 함정 (Jet·Red-Green·Random·Legend 의존·색만 구분·Low contrast·색맹 무시). Sim Daltonism·Color Oracle 시뮬레이션. matplotlib rcParams 프로젝트 설정. Figure 디자인 12-factor. 과학 vs 대중 Figure. Axis 조작·3D 왜곡 정직성. ColorBrewer·Paul Tol 자료. 한국 매트랩 관성. 2024+ AI 색상 도구. Dark Mode 호환. 10가지 체크리스트. 5년 진화. 색상은 미학이 아니라 윤리.
+
+---
+
+## 좋은 그림은 시간이 걸린다
+
+논문 한 편에 들어가는 그림을 만드는 데 일주일 이상이 걸리는 것은 정상이다. "그래프 하나 그리는 데 왜 이렇게 오래 걸리지?"라는 좌절감이 들 수 있지만, 좋은 그림은 원래 시간이 걸린다.
+
+처음에는 matplotlib의 기본 문법도 모르고, Inkscape의 인터페이스도 낯설고, 색상 선택도 막막할 것이다. 하지만 논문 한 편을 쓰면서 그림 10개를 만들고 나면, 두 번째 논문에서는 절반의 시간에 더 좋은 그림을 만들 수 있다. 세 번째 논문에서는 나만의 템플릿과 스타일이 완성되어 있어서, 새로운 데이터만 넣으면 바로 출판 수준의 그림이 나온다.
+
+그림 만들기에 투자한 시간은 절대 낭비가 아니다. 좋은 그림은 논문의 인용을 높이고, 발표에서 청중의 주의를 끌고, 리뷰어의 호의를 산다. 연구 결과가 아무리 훌륭해도, 그것을 제대로 보여주지 못하면 인정받기 어렵다. 그림은 연구와 세상 사이의 다리이다. 그 다리를 튼튼하고 아름답게 만드는 것은 연구자의 중요한 역량이다.
+
+그림과 표가 완성되었다면, 이제 논문 투고를 준비할 차례다. 저널마다 그림 해상도, 파일 형식, 배치 방식에 대한 요구 사항이 다르므로, 투고 전에 반드시 확인해야 한다 (이 주제는 ch11 '투고에서 게재까지'에서 자세히 다룬다).
