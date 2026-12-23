@@ -4,49 +4,36 @@
  * half-typed "논ㅁ" a reader sees while the IME is still composing. The IME
  * then shows "논무" before "논문": with `open`, a final syllable typed without
  * its last consonant matches any syllable it can still become.
+ *
+ * Compound nouns are typed with or without spaces: "연구노트" finds 연구 노트 too.
  */
 const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const isConsonant = (c) => c >= 'ㄱ' && c <= 'ㅎ';
 
 export const hasConsonant = (s) => /[ㄱ-ㅎ]/.test(s);
 
-/** Initial consonant of a Hangul syllable ("논" -> "ㄴ"); other characters unchanged. */
-export function initialOf(ch) {
-  const code = ch.charCodeAt(0) - 0xac00;
-  return code >= 0 && code < 11172 ? INITIALS[Math.floor(code / 588)] : ch;
-}
-
-const SYLLABLE = (c) => {
-  const code = c.charCodeAt(0) - 0xac00;
-  return code >= 0 && code < 11172 ? code : -1;
-};
-
-/** "무" can still become 묵, 문, 물...: same initial and vowel, any final consonant. */
-const grows = (a, b) => {
-  const x = SYLLABLE(a);
-  const y = SYLLABLE(b);
-  return y >= 0 && y % 28 === 0 && x >= 0 && Math.floor(x / 28) === Math.floor(y / 28);
-};
+/** Characters `from` to `to` syllables after 가, as a regular expression class. */
+const syllables = (from, to) => `[${String.fromCharCode(0xac00 + from)}-${String.fromCharCode(0xac00 + to)}]`;
 
 /**
- * Index of `term` in `text` from `from`, both already lowercased; -1 if absent.
- * With `open`, the term's last syllable may still be missing its final consonant.
+ * What a term matches, as regular expression source: the one place that says
+ * so, for titles, body text, snippets and the hits lit on the page. Three or
+ * more whole syllables may have a space between any two of them. With `open`,
+ * the term's last syllable may still be missing its final consonant.
  */
-export function findKo(text, term, from = 0, { open = false } = {}) {
+export function termPattern(term, { open = false } = {}) {
   const last = term.length - 1;
-  const tail = SYLLABLE(term[last] ?? '');
-  const growing = open && term.length >= 2 && tail >= 0 && tail % 28 === 0; // ends in a syllable with no final consonant
-  if (!hasConsonant(term) && !growing) return text.indexOf(term, from);
-  outer: for (let i = from; i + term.length <= text.length; i++) {
-    for (let j = 0; j < term.length; j++) {
-      const a = text[i + j];
-      const b = term[j];
-      if (a === b || (isConsonant(b) && initialOf(a) === b) || (growing && j === last && grows(a, b))) continue;
-      continue outer;
-    }
-    return i;
-  }
-  return -1;
+  const spaced = /^[\uac00-\ud7a3]{3,}$/.test(term);
+  return term
+    .split('')
+    .map((c, j) => {
+      const code = c.charCodeAt(0) - 0xac00;
+      // "무" can still become 묵, 문, 물...: same initial and vowel, any final consonant.
+      if (open && j === last && j > 0 && code >= 0 && code < 11172 && code % 28 === 0) return syllables(code, code + 27);
+      const i = INITIALS.indexOf(c);
+      if (i >= 0) return `(?:${c}|${syllables(i * 588, i * 588 + 587)})`;
+      return c.replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&');
+    })
+    .join(spaced ? ' ?' : '');
 }
 
 /**
@@ -56,16 +43,12 @@ export function findKo(text, term, from = 0, { open = false } = {}) {
 export function matchRanges(text, terms, { all = true } = {}) {
   const lower = text.toLowerCase();
   const ranges = [];
-  terms.forEach((t, k) => {
-    const opts = { open: k === terms.length - 1 }; // the term still being typed
-    let i = findKo(lower, t, 0, opts);
-    if (i === -1) {
-      if (all) ranges.missing = true;
-      return;
-    }
-    for (; i !== -1; i = findKo(lower, t, i + t.length, opts)) ranges.push([i, i + t.length]);
-  });
-  if (ranges.missing) return null;
+  for (const [k, t] of terms.entries()) {
+    const re = new RegExp(termPattern(t, { open: k === terms.length - 1 }), 'g'); // the last one is still being typed
+    const before = ranges.length;
+    for (const m of lower.matchAll(re)) ranges.push([m.index, m.index + m[0].length]);
+    if (all && ranges.length === before) return null;
+  }
   ranges.sort((a, b) => a[0] - b[0]);
   const merged = [];
   for (const r of ranges) {

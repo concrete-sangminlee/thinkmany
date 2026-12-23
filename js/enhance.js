@@ -7,6 +7,7 @@
 import { getChecks, setChecks } from './lib/store.js';
 import { icon } from './lib/html.js';
 import { chapterHref } from './lib/paths.js';
+import { termPattern } from './lib/hangul.js';
 
 
 const mathDone = new WeakMap();
@@ -328,7 +329,7 @@ async function math(root) {
  */
 export function highlightTerms(root, heading, terms) {
   if (!terms.length) return null;
-  const re = new RegExp(terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
+  const re = new RegExp(terms.map((t) => termPattern(t)).join('|'), 'gi');
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) =>
       n.parentElement.closest('.anchor, mark.search-hit, .katex, svg, figcaption')

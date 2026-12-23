@@ -35,7 +35,10 @@ export function initSearch(book, { onOpenResult }) {
   let worker = null;
   let indexState = { done: 0, total: book.chapters.length, ready: false };
   let seq = 0;
-  let body = { total: 0, results: [] };
+  let asked = ''; // the query of the body search under way
+  let body = { q: '', total: 0, results: [] }; // q: the query these answer
+  let renderedFor = '';
+  let enterWaits = false; // Enter came before there was anything to open
   let active = -1;
   let timer = 0;
 
@@ -57,15 +60,16 @@ export function initSearch(book, { onOpenResult }) {
       const m = e.data;
       if (m.type === 'progress') {
         indexState = { ...indexState, done: m.done };
-        if (input.value.trim()) refreshSoon();
+        if (value()) refreshSoon();
         else renderStatus();
       } else if (m.type === 'ready') {
         indexState = { ...indexState, ready: true, failed: m.failed ?? 0 };
-        if (input.value.trim()) query();
+        if (value()) query();
         else renderStatus();
       } else if (m.type === 'results' && m.seq === seq) {
-        body = m;
+        body = { ...m, q: asked };
         render();
+        if (indexState.ready) enterWaits = false; // nothing found: a later redraw must not open anything
       }
     };
     worker.postMessage({
@@ -75,22 +79,29 @@ export function initSearch(book, { onOpenResult }) {
     });
   }
 
+  /** The query, composed: a word copied from a macOS file name has its letters in pieces. */
+  const value = () => input.value.normalize('NFC').trim();
+
   function terms() {
-    return input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    return value().toLowerCase().split(/\s+/).filter(Boolean);
   }
 
   function instantMatches(ts) {
     const hit = (s) => matchRanges(s, ts) !== null; // "ㄴㅁ" and "논ㅁ" find 논문 too
-    const chapters = book.chapters.filter((c) => hit(`${c.id} ${c.title} ${c.lead} ${c.part.title}`)).slice(0, MAX_CHAPTERS);
-    const headings = [];
-    for (const c of book.chapters) {
-      for (const h of c.toc) {
-        if (hit(h.text)) headings.push({ c, h });
-        if (headings.length >= MAX_HEADINGS) break;
-      }
-      if (headings.length >= MAX_HEADINGS) break;
-    }
-    return { chapters, headings };
+    // Titles with the words exactly as typed come before "연구 노트" for 연구노트.
+    const best = (all, textOf, max) => {
+      const hits = all.filter((x) => hit(textOf(x)));
+      const exact = (x) => ts.every((t) => textOf(x).toLowerCase().includes(t));
+      return [...hits.filter(exact), ...hits.filter((x) => !exact(x))].slice(0, max);
+    };
+    // "31장", "제31장", "31": that chapter first. Line breaks keep a term from matching across two fields.
+    const n = Number(/^(?:제\s*)?(\d{1,2})\s*장?$/.exec(value())?.[1]);
+    const numbered = book.chapters.filter((c) => c.num && Number(c.num) === n);
+    const titled = best(book.chapters, (c) => `${c.id}\n${c.title}\n${c.lead}\n${c.part.title}`, MAX_CHAPTERS);
+    return {
+      chapters: [...new Set([...numbered, ...titled])].slice(0, MAX_CHAPTERS),
+      headings: best(book.chapters.flatMap((c) => c.toc.map((h) => ({ c, h }))), ({ h }) => h.text, MAX_HEADINGS),
+    };
   }
 
   function schedule(ms = 120) {
@@ -114,11 +125,12 @@ export function initSearch(book, { onOpenResult }) {
   let moreAt = -1;
 
   function query() {
-    const q = input.value.trim();
+    const q = value();
     seq++;
+    asked = q;
     // Body text is matched literally; a bare consonant would match nearly every line.
     if (q.length < 2 || !worker || hasConsonant(q)) {
-      body = { total: 0, results: [] };
+      body = { q, total: 0, results: [] };
       render();
       return;
     }
@@ -142,7 +154,7 @@ export function initSearch(book, { onOpenResult }) {
 
   function renderStatus(extra = '') {
     const { done, total, ready } = indexState;
-    if (hasConsonant(input.value)) extra = extra || '초성은 장·섹션 제목에서 찾습니다';
+    if (hasConsonant(value())) extra = extra || '초성은 장·섹션 제목에서 찾습니다';
     const indexing = worker && !ready ? `본문 색인 중… ${done}/${total}` : '';
     // Say so when part of the book could not be searched (offline and not saved, say).
     const missing = ready && indexState.failed ? `${indexState.failed}개 장은 불러오지 못해 본문 검색에서 빠졌습니다` : '';
@@ -159,7 +171,8 @@ export function initSearch(book, { onOpenResult }) {
 
   function render() {
     const ts = terms();
-    const q = input.value.trim();
+    const q = value();
+    renderedFor = q;
     // Results re-render while the body index fills in; keep the reader's selection.
     const keep = options()[active]?.getAttribute('href');
     active = -1;
@@ -209,6 +222,7 @@ export function initSearch(book, { onOpenResult }) {
       announce(`결과 ${options().length}개${waiting ? ', 본문 색인 중' : ''}`);
     }
     renderStatus();
+    if (enterWaits) openChosen();
   }
 
   function group(label, count, items) {
@@ -242,13 +256,25 @@ export function initSearch(book, { onOpenResult }) {
     if (reveal) el.scrollIntoView({ block: 'nearest' });
   }
 
+  /**
+   * Enter: open the selected result, or the first. Body results still shown
+   * from the previous query do not count: then wait for this query's.
+   */
+  function openChosen() {
+    const current = options().filter((o) => body.q === value() || !(o.dataset.body || o.dataset.more));
+    const a = current.find((o) => o === options()[active]) ?? current[0];
+    enterWaits = !a;
+    choose(a);
+  }
+
   function choose(a) {
     if (!a) return;
     if (a.dataset.more) {
       limit += 40;
       moreAt = options().indexOf(a); // the first of the new results takes the selection
       seq++;
-      worker.postMessage({ type: 'query', q: input.value.trim(), seq, limit });
+      asked = value();
+      worker.postMessage({ type: 'query', q: asked, seq, limit });
       return;
     }
     const ts = a.dataset.body ? terms() : [];
@@ -256,7 +282,10 @@ export function initSearch(book, { onOpenResult }) {
     onOpenResult(a.getAttribute('href'), ts);
   }
 
-  input.addEventListener('input', () => schedule());
+  input.addEventListener('input', () => {
+    enterWaits = false;
+    schedule();
+  });
   input.addEventListener('keydown', (e) => {
     if (e.isComposing) return;
     if (e.key === 'ArrowDown') {
@@ -267,7 +296,12 @@ export function initSearch(book, { onOpenResult }) {
       setActive(active < 0 ? -1 : active - 1); // from the input, Up goes to the last result
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      choose(options()[active] ?? options()[0]);
+      if (value() !== renderedFor) {
+        // Typed and entered at once: the list is still the one of the query before.
+        clearTimeout(timer);
+        query();
+      }
+      openChosen();
     } else if (e.key === 'Escape') {
       // A search field clears itself on the first Escape; close in one press, as the footer says.
       e.preventDefault();
@@ -283,6 +317,7 @@ export function initSearch(book, { onOpenResult }) {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) close();
   });
+  dialog.addEventListener('close', () => (enterWaits = false));
   dialog.querySelector('[data-close]').addEventListener('click', close);
   dialog.querySelector('[data-close]').innerHTML = String(icon('x'));
 
@@ -296,11 +331,11 @@ export function initSearch(book, { onOpenResult }) {
       worker.terminate();
       worker = null;
       indexState = { done: 0, total: book.chapters.length, ready: false };
-      body = { total: 0, results: [] };
+      body = { q: '', total: 0, results: [] };
     }
     startIndexing();
     render();
-    book.ensureToc?.().then(() => input.value.trim() && render());
+    book.ensureToc?.().then(() => value() && render());
   }
 
   function close() {
