@@ -427,6 +427,7 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
     after();
     toast(m.note ? '밑줄과 메모를 지웠습니다' : '밑줄을 지웠습니다', {
       returnTo,
+      takeFocus: true,
       action: {
         label: '되돌리기',
         run: () => {

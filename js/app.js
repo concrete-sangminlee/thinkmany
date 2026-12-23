@@ -23,6 +23,8 @@ setBase(ROOT.pathname);
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const view = $('#view');
+// Kept here, not looked up each time: it moves into open dialogs, and one drawn again takes it off the page.
+const toastEl = $('#toast');
 
 // Make a prerendered chapter interactive right away (tabs, code copy, math,
 // checklists) instead of waiting for the book index to arrive.
@@ -93,8 +95,11 @@ function applySize(size) {
 }
 
 function setSize(size) {
+  // The text reflows: keep the paragraph being read where it is on the screen.
+  const at = readingAnchor();
   store.setSize(size);
   applySize(size);
+  if (at) pin(restorePoint({ y: scrollY, at }));
   toast(`글자 크기: ${{ sm: '작게', md: '보통', lg: '크게', xl: '아주 크게' }[size]}`);
 }
 
@@ -131,8 +136,9 @@ function initDisplayMenu() {
   $('.popover-anchor').addEventListener('focusout', (e) => {
     if (!menu.hidden && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) open(false);
   });
-  menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+  // On the wrapper: focus may be back on the button while the menu is open.
+  $('.popover-anchor').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
       open(false);
       btn.focus();
     }
@@ -160,7 +166,10 @@ function initChrome() {
     toggleSidebar(false);
     $('#menu-btn').focus();
   });
-  $('#to-top').addEventListener('click', () => scrollTo({ top: 0, behavior: smooth() }));
+  $('#to-top').addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: smooth() });
+    $('#main').focus({ preventScroll: true }); // the button hides itself at the top
+  });
   desktop.addEventListener('change', resetSidebar);
   resetSidebar();
 
@@ -216,11 +225,13 @@ function smooth() {
   return reduceMotion.matches ? 'auto' : 'smooth';
 }
 
+/** What the phone drawer covers: out of the tab order while it is open (the bars exist once the book has loaded). */
+const covered = () => ['#main', '.topbar', '.skip-link', '#to-top', '.listen-bar', '.mark-bar'].map((sel) => $(sel)).filter(Boolean);
+
 function resetSidebar() {
   document.body.classList.remove('nav-open');
   $('#scrim').hidden = true;
-  $('#main').inert = false;
-  $('.topbar').inert = false;
+  for (const el of covered()) el.inert = false;
   $('#menu-btn').setAttribute('aria-expanded', String(desktop.matches && !document.body.classList.contains('sidebar-collapsed')));
 }
 
@@ -228,6 +239,7 @@ function toggleSidebar(force) {
   const body = document.body;
   if (desktop.matches) {
     const collapsed = typeof force === 'boolean' ? !force : !body.classList.contains('sidebar-collapsed');
+    if (collapsed && $('#sidebar').contains(document.activeElement)) $('#menu-btn').focus();
     body.classList.toggle('sidebar-collapsed', collapsed);
     $('#menu-btn').setAttribute('aria-expanded', String(!collapsed));
     return;
@@ -236,8 +248,7 @@ function toggleSidebar(force) {
   body.classList.toggle('nav-open', open);
   $('#menu-btn').setAttribute('aria-expanded', String(open));
   $('#scrim').hidden = !open;
-  // Everything the drawer covers leaves the tab order (the top bar, the skip link and "to top" included).
-  for (const el of [$('#main'), $('.topbar'), $('.skip-link'), $('#to-top')]) if (el) el.inert = open;
+  for (const el of covered()) el.inert = open;
   if (open) {
     ($('#sidebar .toc-link[aria-current="page"]') ?? $('#sidebar a'))?.focus({ preventScroll: true });
     revealInSidebar();
@@ -385,7 +396,15 @@ function jumpSection(dir) {
   let i = hs.findIndex((h) => h.getBoundingClientRect().top > y + 2);
   if (i === -1) i = hs.length;
   const target = dir > 0 ? hs[i] : hs[Math.max(0, i - 2)];
-  target?.scrollIntoView({ behavior: smooth(), block: 'start' });
+  if (!target) return;
+  target.scrollIntoView({ behavior: smooth(), block: 'start' });
+  focusHere(target);
+}
+
+/** Move focus to something that was scrolled to, so Tab and a screen reader go on from there. */
+function focusHere(el) {
+  if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+  el.focus({ preventScroll: true });
 }
 
 /**
@@ -427,10 +446,19 @@ function topOffset() {
  * stops while the pointer or focus is on it, Ctrl+Z (Cmd+Z) presses it, and a
  * hidden message takes its button with it so nothing invisible stays in the
  * tab order.
+ *
+ * `takeFocus` is for a message about something the reader just removed: if
+ * focus went with it, the button gets it. Never for a message that comes on
+ * its own (완독 while scrolling): the next Space would press the button.
  */
-function toast(msg, { action, returnTo } = {}) {
-  const el = $('#toast');
-  el.replaceChildren(msg);
+function toast(msg, { action, returnTo, takeFocus = false } = {}) {
+  const el = toastEl;
+  const moved = placeToast();
+  cancelAnimationFrame(toast.frame);
+  el.replaceChildren();
+  // A live region that was just moved announces only what changes in it afterwards.
+  if (moved) toast.frame = requestAnimationFrame(() => el.prepend(msg));
+  else el.append(msg);
   el.classList.toggle('has-action', Boolean(action));
   toast.action = null;
   toast.returnTo = returnTo;
@@ -449,35 +477,47 @@ function toast(msg, { action, returnTo } = {}) {
     el.append(' ', b);
     // Focus fell to the page itself (the thing it was on is gone): give it the button.
     const was = document.activeElement;
-    if (!was || was === document.body || was.closest('[hidden], [inert]') || (was.checkVisibility && !was.checkVisibility())) b.focus({ preventScroll: true });
+    if (takeFocus && (!was || was === document.body || was.closest('[hidden], [inert]') || (was.checkVisibility && !was.checkVisibility()))) b.focus({ preventScroll: true });
   }
   el.classList.add('is-visible');
   toast.ms = action ? 8000 : Math.min(6000, Math.max(2000, String(msg).length * 70));
   armToast();
 }
 
+/**
+ * Put the toast where it can be read: in the topmost open dialog (all behind a
+ * modal one is blurred and inert), or else on the page. Says whether it moved.
+ */
+function placeToast() {
+  const host = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body;
+  if (toastEl.parentElement === host) return false;
+  host.append(toastEl);
+  return true;
+}
+
 function armToast() {
   clearTimeout(toast.t);
-  const el = $('#toast');
-  if (el.matches(':hover, :focus-within')) return;
+  if (toastEl.matches(':hover, :focus-within')) return;
   toast.t = setTimeout(hideToast, toast.ms);
 }
 
 function hideToast() {
   clearTimeout(toast.t);
-  const el = $('#toast');
+  const el = toastEl;
   const had = el.contains(document.activeElement);
   el.classList.remove('is-visible');
   el.querySelector('.toast-action')?.remove();
   toast.action = null;
   if (!had) return;
-  const back = toast.returnTo?.isConnected ? toast.returnTo : $('#main');
+  const back = toast.returnTo?.isConnected ? toast.returnTo : el.closest('dialog') ?? $('#main');
   if (back && !back.hasAttribute('tabindex') && !back.matches('a, button, input, textarea, select')) back.tabIndex = -1;
   back?.focus({ preventScroll: true });
 }
 
 function initToast() {
-  const el = $('#toast');
+  const el = toastEl;
+  // Out of a closing dialog, before one that removes itself takes the toast along (close does not bubble: capture).
+  document.addEventListener('close', placeToast, true);
   el.addEventListener('pointerleave', armToast);
   el.addEventListener('focusout', () => setTimeout(armToast));
   el.addEventListener('pointerenter', () => clearTimeout(toast.t));
@@ -510,6 +550,8 @@ function initSidebar() {
     if (f) {
       sidebarFilter = f.dataset.filter;
       renderSidebar();
+      // Drawn again: focus goes to the same button, now pressed.
+      nav.querySelector(`[data-filter="${sidebarFilter}"]`)?.focus({ preventScroll: true });
     } else if (e.target.closest('a') && !desktop.matches) {
       toggleSidebar(false);
     }
@@ -965,10 +1007,7 @@ function scrollToAnchor(anchor, animate, terms = [], { focus = true } = {}) {
   const block = target === heading && !isMark ? 'start' : 'center';
   if (animate) target.scrollIntoView({ block, behavior: smooth() });
   else pin(target, block);
-  if (focus) {
-    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
-    target.focus({ preventScroll: true });
-  }
+  if (focus) focusHere(target);
   return target;
 }
 
@@ -991,8 +1030,12 @@ function showResume(ch) {
   box.querySelector('[data-go]').addEventListener('click', () => {
     box.hidden = true;
     pin(h);
+    focusHere(h);
   });
-  box.querySelector('[data-dismiss]').addEventListener('click', () => (box.hidden = true));
+  box.querySelector('[data-dismiss]').addEventListener('click', () => {
+    box.hidden = true;
+    $('.chapter-title')?.focus({ preventScroll: true });
+  });
 }
 
 /* ---------- scroll-driven state ---------- */

@@ -9,7 +9,8 @@
  *   npm i --no-save playwright axe-core && npx playwright install --with-deps chromium
  *
  * Covers what unit tests cannot: hydration of a prerendered page, moving
- * between chapters in the app, search, marks, the skip link, the page's
+ * between chapters in the app, search, marks, the skip link, where focus and
+ * the page go after a key or button, text size (screen and paper), the page's
  * Content-Security-Policy (nothing blocked), and axe (WCAG A/AA) on the main
  * page types.
  */
@@ -56,8 +57,8 @@ const server = await serve();
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 
-async function page({ viewport = { width: 1280, height: 900 }, bypassCSP = false } = {}) {
-  const ctx = await browser.newContext({ viewport, bypassCSP });
+async function page({ viewport = { width: 1280, height: 900 }, ...options } = {}) {
+  const ctx = await browser.newContext({ viewport, ...options });
   const p = await ctx.newPage();
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
@@ -123,7 +124,191 @@ try {
     check(!toast, 'the skip link shows no error', toast);
   }
 
-  // 5. axe on the main page types, light and dark.
+  // 5. J and K step through the sections, stop them under the top bar and take focus along.
+  const quiet = { reducedMotion: 'reduce' }; // scrolling is done at once
+  const focused = (p) => p.evaluate(() => document.activeElement.id || document.activeElement.className || document.activeElement.tagName);
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch33/`, { waitUntil: 'networkidle' });
+    const at = () => p.evaluate(() => [...document.querySelectorAll('#prose h2[id]')].indexOf(document.activeElement));
+    const steps = [];
+    for (const key of ['j', 'j', 'j', 'k']) {
+      await p.keyboard.press(key);
+      await p.waitForTimeout(150);
+      steps.push(await at());
+    }
+    check(steps.join() === '0,1,2,1', 'J and K step through the sections, focus with them', steps.join());
+    const top = await p.evaluate(() => Math.round(document.activeElement.getBoundingClientRect().top));
+    check(Math.abs(top - 72) <= 2, 'a section stops right under the top bar', `${top}px`);
+  }
+
+  // 6. Another text size keeps the paragraph being read in place; code follows it; paper does not.
+  {
+    const p = await page({ ...quiet, viewport: { width: 390, height: 844 } });
+    await p.goto(`${origin}${BASE}ch22/`, { waitUntil: 'networkidle' });
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2));
+    await p.waitForTimeout(400);
+    await p.evaluate(() => {
+      window.block = [...document.querySelector('#prose').children].find((el) => el.getBoundingClientRect().bottom > 72);
+    });
+    const top = () => p.evaluate(() => window.block.getBoundingClientRect().top);
+    const size = (sel) => p.$eval(sel, (el) => parseFloat(getComputedStyle(el).fontSize));
+    const before = await top();
+    const code = await size('.prose pre');
+    await p.keyboard.press('=');
+    await p.keyboard.press('=');
+    await p.waitForTimeout(400);
+    const after = await top();
+    check(Math.abs(after - before) < 5, 'a larger text size keeps the reading place', `${before} -> ${after}`);
+    check((await size('.prose pre')) > code * 1.15, 'code grows with the text size');
+    await p.emulateMedia({ media: 'print' });
+    check(Math.abs((await size('.prose')) - 14) < 0.1, 'paper has one text size', `${await size('.prose')}px`);
+  }
+
+  // 7. Finishing a chapter with Space never puts focus on the message's button.
+  {
+    const p = await page(quiet);
+    await p.addInitScript(() => localStorage.setItem('tm:progress', JSON.stringify({ ch48: { p: 0.9, done: false, s: 900, at: '', t: 1 } })));
+    await p.goto(`${origin}${BASE}ch48/`, { waitUntil: 'networkidle' });
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await p.waitForSelector('#toast.is-visible .toast-action');
+    for (let i = 0; i < 3; i++) await p.keyboard.press('Space');
+    await p.waitForTimeout(300);
+    const done = await p.evaluate(() => JSON.parse(localStorage.getItem('tm:progress')).ch48.done);
+    check(done === true && (await focused(p)) !== 'toast-action', 'Space at the end of a chapter does not undo 완독');
+  }
+
+  // 8. A message from inside a dialog is shown in it, also after the dialog was drawn again.
+  {
+    const p = await page({ ...quiet, permissions: ['clipboard-read', 'clipboard-write'] });
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    for (const n of [0, 1]) {
+      await p.evaluate((k) => {
+        const t = [...document.querySelectorAll('#prose > p')].map((x) => x.firstChild).filter((x) => x?.nodeType === 3 && x.data.length > 40)[k * 2];
+        const r = document.createRange();
+        r.setStart(t, 2);
+        r.setEnd(t, 20);
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+      }, n);
+      await p.waitForSelector('.mark-bar:not([hidden]) [data-act="mark"]');
+      await p.keyboard.press('h');
+    }
+    await p.click('#display-btn');
+    await p.click('[data-open-library]');
+    await p.click('[data-marks="open"]');
+    const shown = () =>
+      p.evaluate(() => {
+        const t = document.querySelector('#toast');
+        const r = t?.getBoundingClientRect();
+        // The toast lets clicks through: look at what holds it, not at the point.
+        return Boolean(t?.closest('dialog.marks-dialog') && t.classList.contains('is-visible') && t.textContent.includes('복사') && r.height > 20);
+      });
+    await p.click('[data-md="copy"]');
+    await p.waitForTimeout(200);
+    const first = await shown();
+    await p.click('.marks-dialog [data-remove]'); // draws the dialog again
+    await p.click('[data-md="copy"]');
+    await p.waitForTimeout(200);
+    check(first && (await shown()), 'a message from a dialog shows in the dialog', `${first}`);
+    await p.click('.marks-dialog [data-close]');
+    await p.waitForTimeout(100);
+    // Closed with the library still open: the toast goes there, then back to the page.
+    check(await p.evaluate(() => document.querySelector('#toast')?.parentElement.id === 'library-dialog'), 'the message moves on when its dialog closes');
+    await p.click('#library-dialog [data-close]');
+    await p.waitForTimeout(100);
+    check(await p.evaluate(() => document.querySelector('#toast')?.parentElement === document.body), 'and back to the page');
+    check(p.errors.length === 0, 'no page errors around dialogs', p.errors.join(' | '));
+  }
+
+  // 9. Controls that hide or redraw themselves hand focus on; Esc closes the settings from their button.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.focus('[data-filter="bookmarks"]');
+    await p.keyboard.press('Enter');
+    check(await p.evaluate(() => document.activeElement.matches('[data-filter="bookmarks"][aria-pressed="true"]')), 'the sidebar filter keeps focus');
+    await p.focus('[data-filter="all"]');
+    await p.keyboard.press('t');
+    check((await focused(p)) === 'menu-btn', 'folding the sidebar hands focus to its button', await focused(p));
+    await p.evaluate(() => scrollTo(0, 4000));
+    await p.waitForTimeout(100);
+    await p.evaluate(() => scrollTo(0, 3500));
+    await p.waitForSelector('#to-top.is-visible');
+    await p.focus('#to-top');
+    await p.keyboard.press('Enter');
+    check((await focused(p)) === 'main', '"to top" hands focus to the content', await focused(p));
+    await p.focus('#display-btn');
+    await p.keyboard.press('Enter');
+    await p.focus('#display-btn'); // Shift+Tab back to it
+    const open = await p.$eval('#display-menu', (m) => !m.hidden);
+    await p.keyboard.press('Escape');
+    check(open && (await p.$eval('#display-menu', (m) => m.hidden)), 'Esc closes the settings from their button');
+  }
+
+  // 10. The resume box: both ways out leave focus in the text.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    const id = await p.$$eval('#prose h2[id]', (hs) => hs[4].id);
+    const resume = async () => {
+      await p.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' });
+      await p.evaluate((at) => localStorage.setItem('tm:progress', JSON.stringify({ ch05: { p: 0.4, done: false, s: 60, at, t: 1 } })), id);
+      await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    };
+    await resume();
+    await p.focus('#resume [data-go]');
+    await p.keyboard.press('Enter');
+    check((await focused(p)) === id, '이어 읽기 moves focus to the section', await focused(p));
+    await resume();
+    await p.focus('#resume [data-dismiss]');
+    await p.keyboard.press('Enter');
+    check((await focused(p)) === 'chapter-title', 'closing the resume box leaves focus on the title', await focused(p));
+  }
+
+  // 11. Phones: the open drawer takes all it covers out of the tab order; its links are a finger tall.
+  {
+    const p = await page({ ...quiet, viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.click('#menu-btn');
+    const inert = () => p.evaluate(() => ['#main', '.topbar', '.skip-link', '#to-top', '.listen-bar', '.mark-bar'].filter((s) => document.querySelector(s)?.inert).length);
+    const covered = await p.evaluate(() => (document.querySelector('.listen-bar') ? 6 : 5)); // no bar where the browser cannot speak
+    check((await inert()) === covered, 'the open drawer makes what it covers inert', `${await inert()} of ${covered}`);
+    const small = await p.$$eval('.toc-link, .sidebar .segmented button', (els) => els.filter((el) => el.getBoundingClientRect().height < 39.5).length);
+    check(!small, 'drawer links are 40 px tall on touch screens', `${small} smaller`);
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await p.waitForTimeout(100);
+    check((await inert()) === 0, 'a window grown to desktop width leaves nothing inert', `${await inert()}`);
+  }
+
+  // 12. Tables and code are tab stops only where they scroll.
+  for (const width of [1366, 390]) {
+    const p = await page({ ...quiet, viewport: { width, height: 844 } });
+    await p.goto(`${origin}${BASE}ch16/`, { waitUntil: 'networkidle' });
+    await p.addStyleTag({ content: '#prose, #prose * { content-visibility: visible !important; }' }); // lay out all of it
+    await p.waitForTimeout(300);
+    const r = await p.$$eval('.table-wrap, .codeblock > pre', (els) => {
+      const seen = els.filter((el) => el.clientWidth);
+      const scrolls = (el) => el.scrollWidth > el.clientWidth + 1;
+      return { n: seen.filter(scrolls).length, wrong: seen.filter((el) => scrolls(el) !== (el.tabIndex === 0 && el.hasAttribute('tabindex'))).length };
+    });
+    check(!r.wrong && (width > 1000 || r.n > 0), `boxes that scroll, and only those, are tab stops (${width}px)`, JSON.stringify(r));
+  }
+
+  // 13. Forced colours, dark: marks have an opaque system background, the passage read aloud an outline.
+  {
+    const p = await page({ ...quiet, forcedColors: 'active', colorScheme: 'dark' });
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    const r = await p.evaluate(() => {
+      const el = document.querySelector('#prose p');
+      el.innerHTML = '<mark class="reader-mark">a</mark><mark class="search-hit">b</mark>';
+      el.classList.add('is-speaking');
+      return { marks: [...el.children].map((m) => getComputedStyle(m).backgroundColor), outline: getComputedStyle(el).outlineStyle };
+    });
+    check(r.marks.every((c) => /^rgb\(/.test(c)) && r.outline === 'solid', 'forced colours keep marks readable', JSON.stringify(r));
+  }
+
+  // 14. axe on the main page types, light and dark.
   for (const [where, dark] of [['', false], ['ch03/', false], ['ch19/', true], ['nope/', false]]) {
     const p = await page({ bypassCSP: true });
     if (dark) await p.emulateMedia({ colorScheme: 'dark' });
