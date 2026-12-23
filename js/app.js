@@ -10,7 +10,7 @@
  *   /thinkmany/#ch05, #ch05/섹션 old links, redirected to the paths above
  */
 import { ROOT, loadBook, fetchChapter } from './book.js';
-import { enhance, highlightTerms, clearHighlights } from './enhance.js';
+import { enhance, refreshChecks, highlightTerms, clearHighlights } from './enhance.js';
 import { initSearch } from './search.js';
 import { initMarks, reveal, flash } from './marks.js';
 import { initListen } from './listen.js';
@@ -918,6 +918,7 @@ function refreshReaderState() {
     refreshChapterHead(current.ch);
     wireChapter(current.ch);
     showResume(current.ch);
+    refreshChecks($('#prose'), current.ch.id);
     marks?.paint();
   }
 }
@@ -931,6 +932,10 @@ function onOtherTab() {
     const on = store.isBookmarked(current.ch.id);
     bm?.classList.toggle('is-on', on);
     bm?.setAttribute('aria-pressed', String(on));
+    refreshChecks($('#prose'), current.ch.id);
+    // Progress is saved often: draw the finish box again only when it says something else.
+    const shown = view.querySelector('[data-done]')?.dataset.done === 'false';
+    if (shown !== Boolean(store.getProgress(current.ch.id)?.done)) showFinish(current.ch);
   }
 }
 

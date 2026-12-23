@@ -204,35 +204,49 @@ function tabs(root) {
 }
 
 /* Checklists keep their state per chapter. */
+const boxKeys = new WeakMap(); // checkbox -> its key, kept from before math in its label is drawn (that changes the words)
+const checkboxes = (root) => [...root.querySelectorAll('.check-list input[type="checkbox"], li input[type="checkbox"]')];
+
+/** The chapter's ticks as keys. Ticks saved by position (before keys) are converted once, by today's order. */
+function readChecks(boxes, chapterId) {
+  const checked = getChecks(chapterId);
+  if (![...checked].some((v) => typeof v === 'number')) return checked;
+  const now = new Set([...checked].map((v) => (typeof v === 'number' ? boxKeys.get(boxes[v]) : v)).filter(Boolean));
+  setChecks(chapterId, now);
+  return now;
+}
+
+/** Tick the boxes on the page as they are stored now (after an import, or a change in another tab). */
+export function refreshChecks(root, chapterId) {
+  const boxes = checkboxes(root).filter((box) => boxKeys.has(box));
+  if (!boxes.length) return; // none, or the chapter is still loading
+  const checked = readChecks(boxes, chapterId);
+  for (const box of boxes) box.checked = checked.has(boxKeys.get(box));
+}
+
 function checklists(root, chapterId) {
-  const boxes = [...root.querySelectorAll('.check-list input[type="checkbox"], li input[type="checkbox"]')];
+  const boxes = checkboxes(root);
   if (!boxes.length) return;
   boxes.forEach(labelTaskItem);
   // Each box's key: a hash of its label's words (a second box with the same words gets ".2").
   const seen = new Map();
-  const keys = boxes.map((box) => {
+  for (const box of boxes) {
     const h = checkKey(box.closest('label')?.textContent ?? box.parentElement?.textContent ?? '');
     const n = (seen.get(h) ?? 0) + 1;
     seen.set(h, n);
-    return n === 1 ? h : `${h}.${n}`;
-  });
-  let checked = getChecks(chapterId);
-  // Ticks saved by position (before keys): convert once, by today's order.
-  if ([...checked].some((v) => typeof v === 'number')) {
-    checked = new Set([...checked].map((v) => (typeof v === 'number' ? keys[v] : v)).filter(Boolean));
-    setChecks(chapterId, checked);
+    boxKeys.set(box, n === 1 ? h : `${h}.${n}`);
   }
-  boxes.forEach((box, i) => {
+  for (const box of boxes) {
     box.disabled = false;
-    box.checked = checked.has(keys[i]);
     box.addEventListener('change', () => {
       // Read again first: another tab may have ticked other boxes of this chapter.
       const now = getChecks(chapterId);
-      if (box.checked) now.add(keys[i]);
-      else now.delete(keys[i]);
+      if (box.checked) now.add(boxKeys.get(box));
+      else now.delete(boxKeys.get(box));
       setChecks(chapterId, now);
     });
-  });
+  }
+  refreshChecks(root, chapterId);
 }
 
 /** A short, stable key for a checklist item's words (FNV-1a, base 36). */

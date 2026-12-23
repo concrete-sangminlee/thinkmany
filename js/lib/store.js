@@ -310,14 +310,17 @@ function markCounts(entries) {
  * Bookmarks, checklist ticks and marks are united (a note keeps its later
  * edit), progress keeps the furthest point
  * read, and the "where I was" heading comes from whichever side read last.
+ * When storage is full or blocked, saves what fits and then throws an error
+ * with code 'storage'.
  */
 export function importData(data, { isKnown = validId } = {}) {
   if (!isHistory(data)) throw new Error('읽기 기록이 아닙니다');
   const known = (id) => validId(id) && isKnown(id);
+  const saved = []; // whether each write succeeded
 
   freshBookmarks();
   for (const id of Array.isArray(data.bookmarks) ? data.bookmarks : []) if (known(id)) bookmarks.add(id);
-  write('bookmarks', [...bookmarks]);
+  saved.push(write('bookmarks', [...bookmarks]));
 
   const merged = { ...freshProgress() };
   for (const [id, q] of Object.entries(isObject(data.progress) ? data.progress : {})) {
@@ -337,17 +340,18 @@ export function importData(data, { isKnown = validId } = {}) {
     };
   }
   progress = merged;
-  write('progress', progress);
+  saved.push(write('progress', progress));
 
   for (const [id, list] of Object.entries(isObject(data.checks) ? data.checks : {})) {
     if (!known(id) || !Array.isArray(list)) continue;
     const set = getChecks(id);
     for (const i of list) if (isCheck(i)) set.add(i);
-    setChecks(id, set);
+    saved.push(setChecks(id, set));
   }
   for (const [id, list] of Object.entries(isObject(data.marks) ? data.marks : {})) {
-    if (known(id) && Array.isArray(list)) setMarks(id, mergeMarks(getMarks(id), list));
+    if (known(id) && Array.isArray(list)) saved.push(setMarks(id, mergeMarks(getMarks(id), list)));
   }
-  if (!read('last', null) && known(data.last)) write('last', data.last);
+  if (!read('last', null) && known(data.last)) saved.push(write('last', data.last));
+  if (saved.includes(false)) throw Object.assign(new Error('기록을 다 저장하지 못했습니다'), { code: 'storage' });
   return summarize(exportData(), { isKnown });
 }
