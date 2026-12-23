@@ -149,6 +149,8 @@ test('assets and links use the configured base path', () => {
   assert.ok(home.includes('href="/book/css/styles.css?v='));
   assert.ok(home.includes('href="/book/ch01/"'));
   assert.ok(read('404.html').includes("var base = '/book/'"));
+  const fonts = new Set(read('404.html').match(/[^"']+\.woff2[^"']*/g));
+  assert.equal(fonts.size, 1, 'the 404 page preloads the font it uses: one address, one download');
 });
 
 test('sitemap, robots and service worker are generated', () => {

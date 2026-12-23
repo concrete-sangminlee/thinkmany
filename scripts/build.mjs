@@ -196,7 +196,7 @@ export async function build({ out = OUT, check = CHECK_ONLY, siteUrl = process.e
   configureMath();
 
   /* ---------- 404, sitemap, robots, service worker ---------- */
-  writeFile(out, '404.html', fill(fs.readFileSync(path.join(ROOT, 'templates/404.html'), 'utf8'), { base, fonts }));
+  writeFile(out, '404.html', fill(fs.readFileSync(path.join(ROOT, 'templates/404.html'), 'utf8'), { base, fonts, fontQuery: fontV ? `?v=${fontV}` : '' }));
   writeFile(out, 'sitemap.xml', sitemap(book, site));
   writeFile(out, 'feed.xml', atomFeed(book, site, contentLog(ROOT)));
   writeFile(out, 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
