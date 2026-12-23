@@ -39,3 +39,15 @@ test('the result limit caps the list but not the count', () => {
   assert.equal(r.total, 60);
   assert.equal(r.results.length, 40);
 });
+
+test('a compound typed without a space finds the spaced form, after exact matches', () => {
+  const list = [
+    makeSection('ch01', 0, { id: 'a', title: '연구 노트', text: '연구 노트를 매일 쓴다. 연구 노트에 날짜를 적는다.' }),
+    makeSection('ch02', 1, { id: 'b', title: '기록', text: '연구노트 앱을 고른다.' }),
+    makeSection('ch03', 2, { id: 'c', title: '연구', text: '노트와 펜.' }),
+  ];
+  const r = search(list, '연구노트');
+  assert.deepEqual(r.results.map((x) => x.ch), ['ch02', 'ch01'], 'and not from a title into its text');
+  const long = `${'가'.repeat(100)} 연구 노트 ${'나'.repeat(200)}`;
+  assert.ok(snippet(long, ['연구노트']).includes('연구 노트'));
+});

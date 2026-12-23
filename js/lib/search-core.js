@@ -4,8 +4,12 @@
  *
  * A section matches when it contains every term. Its score counts how often
  * the terms appear (at most 20 times each) and adds a bonus for a term in
- * the section title; ties keep book order.
+ * the section title; ties keep book order. A term also matches with spaces
+ * inside it (연구노트, 연구 노트), but sections that have every term exactly as
+ * typed come first.
  */
+import { termPattern } from './hangul.js';
+
 const TITLE_BONUS = 15;
 const MAX_COUNT = 20;
 
@@ -19,12 +23,7 @@ export function makeSection(ch, order, s) {
 
 /** Up to about 140 characters of `text` around the first term found. */
 export function snippet(text, terms) {
-  const lower = text.toLowerCase();
-  let at = -1;
-  for (const t of terms) {
-    const i = lower.indexOf(t);
-    if (i !== -1 && (at === -1 || i < at)) at = i;
-  }
+  const at = terms.length ? text.toLowerCase().search(new RegExp(terms.map((t) => termPattern(t)).join('|'))) : -1;
   if (at === -1) return text.slice(0, 120).replace(/\s+/g, ' ');
   const start = Math.max(0, at - 50);
   const end = Math.min(text.length, at + 90);
@@ -34,23 +33,23 @@ export function snippet(text, terms) {
 export function search(sections, q, limit = 40) {
   const terms = queryTerms(q);
   if (!terms.length) return { total: 0, results: [] };
+  const patterns = terms.map((t) => new RegExp(termPattern(t), 'g'));
   const hits = [];
   for (const s of sections) {
     let score = 0;
-    let ok = true;
-    for (const t of terms) {
-      const first = s.lower.indexOf(t);
-      if (first === -1) {
-        ok = false;
+    for (const re of patterns) {
+      re.lastIndex = 0;
+      let count = 0;
+      while (count < MAX_COUNT && re.test(s.lower)) count++;
+      if (!count) {
+        score = 0;
         break;
       }
-      let count = 0;
-      for (let i = first; i !== -1 && count < MAX_COUNT; i = s.lower.indexOf(t, i + t.length)) count++;
-      score += count + (s.titleLower.includes(t) ? TITLE_BONUS : 0);
+      score += count + (s.titleLower.search(re) !== -1 ? TITLE_BONUS : 0);
     }
-    if (ok) hits.push({ s, score });
+    if (score) hits.push({ s, score, exact: terms.every((t) => s.lower.includes(t)) });
   }
-  hits.sort((a, b) => b.score - a.score || a.s.order - b.s.order);
+  hits.sort((a, b) => b.exact - a.exact || b.score - a.score || a.s.order - b.s.order);
   return {
     total: hits.length,
     results: hits.slice(0, limit).map(({ s }) => ({ ch: s.ch, id: s.id, title: s.title, snippet: snippet(s.text, terms) })),
