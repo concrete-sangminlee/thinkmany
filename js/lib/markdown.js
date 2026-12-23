@@ -291,6 +291,9 @@ export function lexChapter(md) {
   return { tokens, lead, headings, outline };
 }
 
+/** Call fn with every token, nested ones included. */
+export const walkTokens = (tokens, fn) => marked.walkTokens(tokens, fn);
+
 /** Render lexed tokens to (unsanitized) HTML. */
 export function renderTokens(tokens) {
   return markEnglish(marked.parser(tokens));

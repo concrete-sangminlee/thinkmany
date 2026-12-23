@@ -31,7 +31,7 @@ npm run dev -- --host 0.0.0.0
 | `npm run check` | 원고와 목차 검사만 (빌드 출력 없음) |
 | `npm test` | 단위·빌드 테스트 (`node --test`) |
 | `npm run build` | `_site/`에 사이트 전체와 전자책을 만든다 |
-| `npm run e2e` | 빌드한 사이트를 Chromium에서 점검 (Playwright, axe-core 필요) |
+| `npm run e2e` | 빌드한 사이트를 Chromium에서 점검 (Playwright, axe-core, EasyMDE 필요) |
 | `npm run readme` | README의 숫자, 읽기 경로, 차례를 원고에서 다시 쓴다 |
 | `npm run images` | 공유 카드, 표지, 아이콘을 다시 그린다 (Playwright 필요) |
 | `npm run fonts` | 본문 글꼴을 다시 추린다 (fonttools, brotli 필요) |
@@ -64,6 +64,7 @@ npm run dev -- --host 0.0.0.0
 - 탭 버튼과 탭 내용이 짝이 맞지 않음
 - 코드 블록 안의 코드 블록(예: README 예시 속 `` ```bash ``). 바깥 블록이 일찍 닫혀 나머지가 본문으로 새므로, 바깥 블록을 백틱 4개(`` ```` ``)로 여닫는다. 닫히지 않은 코드 블록도 오류다.
 - 그려지지 않는 수식(KaTeX 오류)
+- 글자 그대로 보이는 마크다운: HTML 블록 안의 `**굵게**`와 `` `코드` ``(`<strong>`, `<code>`를 쓴다), 짝이 맞지 않는 `**`
 
 **경고: 빌드는 되지만 확인한다**
 
@@ -84,7 +85,7 @@ npm run dev -- --host 0.0.0.0
 ## 테스트와 배포
 
 - `tests/*.test.mjs`: 마크다운 파이프라인, 검사 규칙, 저장소, 검색, 밑줄, 전자책, 빌드 결과, 저장소 위생(책과 사이트를 이루는 종류의 파일만, 1 MB 이하)
-- `tests/e2e/smoke.mjs`: 빌드한 사이트를 Chromium에서 연다. 하이드레이션, 이동, 검색, 밑줄, 오프라인, Content-Security-Policy, axe-core(WCAG 2.2 A/AA)를 점검한다. 로컬에서는 Playwright와 axe-core를 받은 뒤 `npm run e2e`.
+- `tests/e2e/smoke.mjs`: 빌드한 사이트를 Chromium에서 연다. 하이드레이션, 이동, 검색, 밑줄, 오프라인, Content-Security-Policy, axe-core(WCAG 2.2 A/AA), 관리자 페이지(가짜 GitHub API로 저장, 충돌, 목차, 미리 보기)를 점검한다. 로컬에서는 Playwright와 axe-core를 받은 뒤 `npm run e2e`(EasyMDE는 없으면 CDN에서 받는다).
 
 `.github/workflows/deploy.yml`이 PR과 `main` 푸시마다 원고 검사, 테스트, 빌드, 브라우저 테스트를 돌린다. 원고 검사의 오류와 경고는 PR의 해당 파일·줄에 표시된다. `main`에서는 이어서 GitHub Pages에 배포한다(1~2분).
 

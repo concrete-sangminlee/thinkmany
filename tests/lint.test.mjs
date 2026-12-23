@@ -79,3 +79,41 @@ test('nested code fences are caught, four-backtick outer fences pass', () => {
   const { errors } = lintChapter(bad, []);
   assert.ok(errors.some((e) => e.line === 3 && /백틱 4개/.test(e.message)));
 });
+
+test('formulas that cannot be drawn and markdown that shows as typed are errors, with their lines', () => {
+  const errs = (md) => lint(md).errors;
+  const bad = errs('## 하나\n\n비율은 $\\frac{a}{b$ 이다.\n\n$$\n\\foo{x}\n$$\n');
+  assert.deepEqual(bad.map((e) => e.line), [3, 5]);
+  assert.ok(bad.every((e) => /그려지지 않는 수식/.test(e.message)));
+  assert.ok(errs('## 하나\n\n| a | b |\n|---|---|\n| $\\frac{1$ | 2 |\n\n- 목록 $\\sqrt{$\n').length === 2, 'in tables and lists too');
+  const box = errs('## 하나\n\n<div class="highlight-box">\n**굵게** 하고 `code` 쓴다\n</div>\n');
+  assert.deepEqual(box.map((e) => e.line), [4, 4]);
+  assert.match(box[0].message, /\*\*굵게\*\* 부분/);
+  assert.match(box[1].message, /`code` 부분/);
+  assert.equal(errs('## 하나\n\n이것은** 굵게** 안 된다\n').length, 1);
+  assert.deepEqual(errs('## 하나\n\n**굵게** `a ** b` $a^{**}$ 정상, **"인용"**이다.\n\n```\n**x** `y`\n```\n\n<div class="highlight-box"><strong>굵게</strong> <code>**</code>\n\n**빈 줄 뒤**는 `읽는다`\n\n</div>\n'), []);
+});
+
+test('valid text that only looks like code fences or unsafe HTML passes', () => {
+  const errs = (md) => lint(md).errors;
+  assert.deepEqual(errs('## 하나\n\n```code```는 이렇게 쓴다.\n\n본문\n'), []);
+  assert.equal(errs('## 하나\n\n```code```는 이렇게 쓴다.\n\n<script>x</script>\n').length, 1, 'and what follows is still checked');
+  assert.deepEqual(nestedFences('```\n```code```\n```\n'), []);
+  assert.deepEqual(errs('## 하나\n\n만약 online = true 이면 once = 1이다. <span title="a > b, online = 1">x</span>\n'), []);
+  assert.deepEqual(errs('## 하나\n\n설명:\n\n    <script src="a.js"></script>\n    <h2>x</h2>\n    ```\n\n끝.\n'), []);
+});
+
+test('unsafe attributes are found wherever a tag puts them', () => {
+  for (const bad of [
+    '<img src="a.png"\n onerror=alert(1)>',
+    '<img alt="a > b" onerror=alert(1)>',
+    '3 <b 이고 <img src=x onerror=alert(1)>',
+    '<a\nhref="javascript:alert(1)">x</a>',
+    '- 항목\n\n    <h2>목록 안의 HTML</h2>',
+    '- 항목\n\n    <script>x</script>',
+  ]) assert.ok(lint(`## 하나\n\n${bad}\n`).errors.length, bad);
+  assert.equal(lint('## 하나\n\n본문\n<img src="a.png"\n onerror=alert(1)>\n').errors[0].line, 4);
+  const t0 = Date.now();
+  lint(`## 하나\n\n${'<a b="c" '.repeat(3000)}\n`);
+  assert.ok(Date.now() - t0 < 3000, 'an unclosed tag costs no backtracking');
+});
