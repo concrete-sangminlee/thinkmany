@@ -3,26 +3,36 @@
  *
  *   npm run build && npm run e2e
  *
- * Needs Playwright with Chromium and axe-core, which the repository does not
- * depend on (CI installs them for this step only):
+ * Needs Playwright with Chromium, axe-core and EasyMDE (the admin page's
+ * editor), which the repository does not depend on (CI installs them for this
+ * step only):
  *
- *   npm i --no-save playwright axe-core && npx playwright install --with-deps chromium
+ *   npm i --no-save playwright axe-core easymde@2.21.0 && npx playwright install --with-deps chromium
  *
  * Covers what unit tests cannot: hydration of a prerendered page, moving
  * between chapters in the app, search, marks, the skip link, where focus and
  * the page go after a key or button, what dialogs leave behind, text size (screen and paper), the page's
- * Content-Security-Policy (nothing blocked), and axe (WCAG A/AA) on the main
- * page types.
+ * Content-Security-Policy (nothing blocked), axe (WCAG A/AA) on the main
+ * page types, and the admin page against a stand-in for GitHub's API.
  */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const AXE = process.env.AXE_PATH ?? require.resolve('axe-core/axe.min.js');
+/** A file of the editor: the installed one, else the one the page itself loads (its integrity hash checks either). */
+function easymde(name) {
+  try {
+    return fs.readFileSync(require.resolve(`easymde/dist/${name}`));
+  } catch {
+    return execFileSync('curl', ['-fsSL', '--retry', '2', `https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/${name}`], { maxBuffer: 8 * 1024 * 1024 });
+  }
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = path.join(ROOT, '_site');
@@ -572,6 +582,240 @@ try {
     await p.addScriptTag({ path: AXE });
     const r = await p.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
     check(!r.violations.length, `axe: /${where || ''}${dark ? ' (dark)' : ''}`, r.violations.map((v) => `${v.id} x${v.nodes.length}`).join(', '));
+  }
+
+  // 23. The admin page against a stand-in for GitHub's API: files in memory, a new sha for each write.
+  {
+    const MDE = 'https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/';
+    const config = fs.readFileSync(path.join(SITE, 'content/config.json'), 'utf8');
+    const [one, two] = JSON.parse(config).sections[0].subsections;
+
+    /** The page logged in, its GitHub (`gh`), and what it asked (`p.dialogs`, all accepted unless p.answer is false). */
+    const admin = async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+      let n = 0;
+      const gh = {
+        files: new Map(),
+        puts: [], // { name, content, sha, message, status }
+        gate: null, // a promise: writes wait for it
+        reads: null, // the same for reads of chapters
+        down: false,
+        status: 0, // answer every request with this instead
+        put(name, content) {
+          gh.files.set(name, { content, sha: `sha-${++n}` });
+          return gh.files.get(name).sha;
+        },
+        /** Hold requests of a kind until the returned function is called. */
+        hold(kind) {
+          let go;
+          gh[kind] = new Promise((resolve) => (go = resolve));
+          return () => {
+            gh[kind] = null;
+            go();
+          };
+        },
+      };
+      gh.put('config.json', config);
+      for (const c of [one, two]) gh.put(c.file, `# 리드\n\n## 절\n\n${c.id} 원래 글, ch05를 보라.\n`);
+      // Nothing here may reach the real GitHub: every other host is refused. The last matching route wins.
+      await ctx.route((url) => url.origin !== origin, (r) => r.abort());
+      await ctx.route((url) => url.href.startsWith(MDE), async (r) => {
+        const name = path.basename(new URL(r.request().url()).pathname);
+        await r.fulfill({ body: easymde(name), contentType: TYPES[path.extname(name)], headers: { 'access-control-allow-origin': '*' } });
+      });
+      await ctx.route(/^https:\/\/api\.github\.com\//, async (r) => {
+        if (gh.down) return r.abort();
+        const req = r.request();
+        const url = new URL(req.url());
+        const json = (status, body) => r.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+        if (gh.status) return json(gh.status, { message: 'no' });
+        if (url.pathname === '/user') return json(200, { login: 'concrete-sangminlee' });
+        const name = /\/contents\/content\/?(.*)$/.exec(url.pathname)[1];
+        if (req.method() === 'PUT') {
+          const { content, sha, message } = req.postDataJSON();
+          const text = Buffer.from(content, 'base64').toString('utf8');
+          await gh.gate;
+          const conflict = gh.files.get(name)?.sha !== sha;
+          gh.puts.push({ name, content: text, sha, message, status: conflict ? 409 : 200 });
+          return conflict ? json(409, { message: 'conflict' }) : json(200, { content: { sha: gh.put(name, text) } });
+        }
+        if (!name) return json(200, [...gh.files.keys()].map((f) => ({ name: f })));
+        if (name.endsWith('.md')) await gh.reads;
+        const f = gh.files.get(name);
+        return f ? json(200, { content: Buffer.from(f.content).toString('base64'), sha: f.sha }) : json(404, { message: 'Not Found' });
+      });
+      const p = await ctx.newPage();
+      p.dialogs = [];
+      p.answer = true;
+      p.on('dialog', (d) => {
+        p.dialogs.push(d.type() === 'beforeunload' ? 'beforeunload' : d.message());
+        return p.answer ? d.accept() : d.dismiss();
+      });
+      await p.goto(`${origin}${BASE}admin/`, { waitUntil: 'load' });
+      await p.fill('#token-input', 'test-token');
+      await p.click('#login-btn');
+      await p.waitForSelector('#app:not([hidden])');
+      return { p, gh };
+    };
+    const open = async (p, ch) => {
+      await p.click(`.file-item[data-file="${ch.file}"]`);
+      await opened(p, ch);
+    };
+    const opened = (p, ch) => p.waitForFunction((f) => document.querySelector('#editor-filename').textContent === f, ch.file);
+    const text = (p) => p.$eval('.CodeMirror', (el) => el.CodeMirror.getValue());
+    const append = (p, s) => p.$eval('.CodeMirror', (el, s) => el.CodeMirror.replaceRange(s, { line: el.CodeMirror.lineCount(), ch: 0 }), s);
+    const toast = (p, words) => p.waitForFunction((w) => [...document.querySelectorAll('.toast')].some((t) => t.textContent.includes(w)), words);
+    const until = async (what) => {
+      for (let i = 0; i < 100 && !what(); i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    };
+    const title = (id) => `input[aria-label="${id} 제목"]`;
+
+    // Saving a chapter; opening another before the save ends.
+    {
+      const { p, gh } = await admin();
+      await open(p, one);
+      const sha = gh.files.get(one.file).sha;
+      await append(p, '더한 글\n');
+      await p.fill('#save-summary', '예시 추가');
+      await p.check('#save-boost');
+      const release = gh.hold('gate');
+      await p.click('#save-btn');
+      await p.click(`.file-item[data-file="${two.file}"]`);
+      await p.waitForTimeout(300);
+      release();
+      await opened(p, two);
+      const [put] = gh.puts;
+      check(put.sha === sha && put.message === `docs: ${one.id} 보강 - 예시 추가` && put.content.endsWith('더한 글\n'), 'admin: a chapter is saved with its sha and message', JSON.stringify(put));
+      const status = await p.textContent('#editor-status');
+      check(!p.dialogs.length && !status && (await p.isDisabled('#save-btn')), 'admin: a chapter opened during a save asks nothing and is unmodified', `${p.dialogs} ${status}`);
+      await append(p, '둘째 글\n');
+      await p.click('#save-btn');
+      await toast(p, '저장되었습니다');
+      await until(() => gh.puts.length === 2);
+      check(gh.puts[1]?.name === two.file && gh.puts[1].status === 200, 'admin: and saves with its own sha', JSON.stringify(gh.puts[1]));
+
+      // The other order: the save starts while the next chapter is already loading.
+      const read = gh.hold('reads');
+      await p.click(`.file-item[data-file="${one.file}"]`);
+      await append(p, '셋째 글\n');
+      const write = gh.hold('gate');
+      await p.click('#save-btn');
+      read();
+      await p.waitForTimeout(300);
+      write();
+      await opened(p, one);
+      await append(p, '넷째 글\n');
+      await p.click('#save-btn');
+      await until(() => gh.puts.length === 4);
+      check(!p.dialogs.length && gh.puts[3]?.status === 200, 'admin: also when the save starts while the next chapter loads', `${p.dialogs} ${JSON.stringify(gh.puts.slice(2))}`);
+
+      // Changed elsewhere, and text the build would reject.
+      gh.put(one.file, '# 리드\n\n다른 곳에서 고침\n');
+      await append(p, '다섯째 글\n');
+      await p.click('#save-btn');
+      await toast(p, '다른 곳에서 먼저 수정');
+      const mine = await text(p);
+      check(mine.includes('다섯째 글') && (await p.evaluate(() => navigator.clipboard.readText())) === mine, 'admin: a conflict keeps the text and copies it');
+      const before = gh.puts.length;
+      await append(p, '\n<div class="highlight-box">\n**굵게** $x$\n</div>\n\n$\\frac{a}{b$\n');
+      await p.click('#save-btn');
+      await until(() => p.dialogs.length);
+      check(gh.puts.length === before && /\*\*굵게\*\*/.test(p.dialogs[0]) && /수식/.test(p.dialogs[0]), 'admin: text the build would reject is not saved', p.dialogs[0]);
+      await p.context().close();
+    }
+
+    // The table of contents: an edit during a save, a conflict, a chapter number that was in use.
+    {
+      const { p, gh } = await admin();
+      await p.click('[data-mode="toc"]');
+      const saved = () => JSON.parse(gh.files.get('config.json').content).sections.flatMap((s) => s.subsections);
+      for (const c of saved()) if (!gh.files.has(c.file)) gh.put(c.file, '# 글\n');
+      await p.fill(title(one.id), '첫 제목');
+      const release = gh.hold('gate');
+      await p.click('#save-toc-btn');
+      await p.fill(title(two.id), '둘째 제목');
+      await p.waitForTimeout(200);
+      release();
+      await toast(p, '목차가 저장되었습니다');
+      check(saved()[0].title === '첫 제목' && saved()[1].title === two.title, 'admin: the table of contents is saved as it was when asked');
+      p.answer = false; // stay on the page
+      await p.evaluate(() => setTimeout(() => location.reload()));
+      await until(() => p.dialogs.length);
+      check(p.dialogs.includes('beforeunload') && (await p.inputValue(title(two.id))) === '둘째 제목', 'admin: an edit typed during the save still counts as unsaved', p.dialogs.join());
+
+      const elsewhere = JSON.parse(gh.files.get('config.json').content);
+      elsewhere.sections[0].title = '밖에서 고친 파트';
+      gh.put('config.json', JSON.stringify(elsewhere));
+      p.answer = true;
+      p.dialogs.length = 0;
+      await p.click('#save-toc-btn');
+      await toast(p, '최신 목차를 불러왔습니다');
+      const copied = await p.evaluate(() => navigator.clipboard.readText());
+      check(/클립보드에 복사해/.test(p.dialogs[0]) && copied.includes('둘째 제목'), 'admin: a conflict copies the edited table of contents', p.dialogs[0]);
+      await p.fill(title(two.id), '다시 고친 제목');
+      await p.click('#save-toc-btn');
+      await until(() => saved()[1].title === '다시 고친 제목');
+      check(saved()[1].title === '다시 고친 제목' && gh.files.get('config.json').content.includes('밖에서 고친 파트'), 'admin: and the next save works, with the other change kept');
+
+      const save = async (done) => {
+        await p.waitForSelector('#save-toc-btn:not([disabled])');
+        await p.click('#save-toc-btn');
+        await until(done);
+      };
+      const last = saved().at(-1).id;
+      const add = () => p.click('[data-act="add-sub"][data-si="0"]');
+      const added = () => saved().filter((c) => c.title === '새 장').map((c) => c.id).join();
+      await add();
+      await save(() => added());
+      const first = added();
+      await p.click(`.toc-sub-item:has(${title(first)}) [data-act="delete-sub"]`);
+      await save(() => !added());
+      await add();
+      await save(() => added());
+      check(first > last && added() > first && gh.files.has(`${added()}-new.md`), 'admin: the number of a removed chapter is not given out again', `${last} ${first} ${added()}`);
+      await p.context().close();
+    }
+
+    // The token outlives a dropped connection, not a refusal.
+    {
+      const { p, gh } = await admin();
+      const kept = () => p.evaluate(() => sessionStorage.length);
+      for (const [what, value] of [['down', true], ['status', 502]]) {
+        gh[what] = value;
+        await p.reload();
+        await p.waitForSelector('#login-retry:not([hidden])');
+        check((await kept()) === 1 && (await p.isVisible('#login-error')) && !/Failed to fetch/.test(await p.textContent('#login-error')), `admin: the token survives a failed request (${what})`, await p.textContent('#login-error'));
+        gh[what] = 0;
+        await p.click('#login-retry');
+        await p.waitForSelector('#app:not([hidden])');
+      }
+      gh.status = 401;
+      await p.reload();
+      await p.waitForFunction(() => document.querySelector('#login-error').textContent);
+      check((await kept()) === 0 && !(await p.isVisible('#login-retry')), 'admin: a refused token is dropped');
+      await p.context().close();
+    }
+
+    // The preview: the site's own links, and it stays when one is followed.
+    {
+      const { p } = await admin();
+      await open(p, one);
+      await p.click('.editor-toolbar button.side-by-side');
+      const frame = p.frameLocator('iframe.site-preview');
+      const link = frame.locator('a.xref');
+      const href = await link.getAttribute('href');
+      const [tab] = await Promise.all([p.context().waitForEvent('page'), link.click()]);
+      await tab.waitForLoadState();
+      check(href === `${BASE}ch05/` && new URL(tab.url()).pathname === href, 'admin: a chapter link in the preview opens that chapter in a new tab', `${href} ${tab.url()}`);
+      check((await tab.evaluate(() => sessionStorage.getItem('tm_admin_token'))) === null, 'admin: which does not get the token');
+      await frame.locator('h2 a.anchor').first().click({ force: true });
+      await append(p, '\n미리 보기에 나올 글\n');
+      await frame.getByText('미리 보기에 나올 글').waitFor({ timeout: 5000 }).then(
+        () => check(p.context().pages().length === 2, 'admin: the preview goes on after a link'),
+        () => check(false, 'admin: the preview goes on after a link'),
+      );
+      await p.context().close();
+    }
   }
 } finally {
   await browser.close();
