@@ -103,6 +103,14 @@ test('bold closing on punctuation right before Korean text is still bold', () =>
   assert.match(render('`**"x"**이다`'), /<code>\*\*&quot;x&quot;\*\*이다<\/code>/, 'code is untouched');
 });
 
+test('a single tilde is a range, not strikethrough', () => {
+  assert.equal(render('월 100~200만 원, 3~5년'), '<p>월 100~200만 원, 3~5년</p>\n');
+  assert.equal(render('"~했습니다", ~표현~ 그대로'), '<p>&quot;~했습니다&quot;, ~표현~ 그대로</p>\n');
+  assert.equal(render('1~2년, ~~지운 3~4년~~ 5~6년'), '<p>1~2년, <del>지운 3~4년</del> 5~6년</p>\n');
+  assert.equal(render('| 값 |\n|---|\n| 1~2, 3~4 |\n').includes('<del>'), false);
+  assert.match(analyzeChapter('월 100~200만 원, 3~5년').sections[0].text, /^월 100~200만 원, 3~5년$/, 'search text too');
+});
+
 test('quoted English gets lang="en" with straight quotes, after math, and in quotes and loose lists', () => {
   configureChapterRefs();
   const out = (md) => renderTokens(lexChapter(md).tokens);

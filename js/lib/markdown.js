@@ -204,6 +204,11 @@ const marked = new Marked({ gfm: true, breaks: false });
 
 marked.use({
   extensions: [mathBlock, mathInline, chapterRef, cjkStrong],
+  tokenizer: {
+    // GFM also strikes text between single tildes, but in Korean one tilde is a
+    // range ("100~200만 원, 3~5년"). Only ~~double~~ strikes; false hands it to marked.
+    del: (src) => (src.startsWith('~~') ? false : undefined),
+  },
   renderer: {
     heading(token) {
       const inner = this.parser.parseInline(token.tokens);
