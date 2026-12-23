@@ -88,17 +88,55 @@ async function page({ viewport = { width: 1280, height: 900 }, ...options } = {}
   return p;
 }
 
+// The checks go where the manuscript has what they need: a chapter edited, moved
+// or taken out on the admin page must not stop the deploy. `usual` is the
+// chapter a check was written on; without it, the first one that will do.
+const chapters = JSON.parse(fs.readFileSync(path.join(SITE, 'content/config.json'), 'utf8')).sections.flatMap((s) => s.subsections.map((c) => c.id));
+const next = (id) => chapters[chapters.indexOf(id) + 1];
+const facts = new Map();
+const pick = (usual, ok = () => true) => [usual, ...chapters].find((id) => facts.has(id) && ok(facts.get(id), id));
+/** Wait until the app shows chapter `id`. */
+const shown = (p, id) => p.waitForFunction((id) => location.pathname.endsWith(`/${id}/`) && document.querySelector(`#prose[data-enhanced="${id}"]`), id);
+
 try {
+  {
+    const p = await page();
+    await p.goto(`${origin}${BASE}`);
+    const found = await p.evaluate(
+      ([base, ids]) =>
+        Promise.all(
+          ids.map(async (id) => {
+            const doc = new DOMParser().parseFromString(await (await fetch(`${base}${id}/`)).text(), 'text/html');
+            const all = (sel) => [...doc.querySelectorAll(`#prose ${sel}`)];
+            return {
+              sections: all('h2[id]').length,
+              paragraphs: all('> p').filter((x) => x.firstChild?.nodeType === 3 && x.firstChild.data.length > 40).length,
+              code: all('pre').length,
+              boxes: all('pre, table').length,
+              ticks: (all('.check-list label')[0]?.textContent.trim().length ?? 0) > 10,
+              formula: all('p .math').some((x) => x.previousSibling?.nodeType === 3 && x.previousSibling.data.trim().length > 3),
+            };
+          }),
+        ),
+      [BASE, chapters],
+    );
+    chapters.forEach((id, i) => facts.set(id, found[i]));
+  }
+  /** An ordinary chapter, with one after it. */
+  const main = pick('ch05', (f, id) => next(id) && f.sections > 4 && f.paragraphs > 2);
+  const ticks = pick('ch05', (f) => f.ticks);
+  const formula = pick('ch24', (f) => f.formula);
+
   // 1. Hydration, in-app navigation, no errors, nothing blocked by the CSP.
   {
     const p = await page();
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     check(await p.$eval('#prose', (el) => el.querySelectorAll('h2[id]').length > 3), 'a prerendered chapter has its sections');
     await p.click('.pager a[rel="next"]');
-    await p.waitForFunction(() => !location.pathname.endsWith('/ch05/') && document.querySelector('#prose h2[id]'));
+    await shown(p, next(main));
     check(true, 'moving to the next chapter renders it in the app');
     await p.goBack();
-    await p.waitForFunction(() => location.pathname.endsWith('/ch05/'));
+    await shown(p, main);
     check(p.errors.length === 0, 'no page errors or CSP violations', p.errors.join(' | '));
   }
 
@@ -117,7 +155,7 @@ try {
   // 3. Marks: select, underline, survives a reload.
   {
     const p = await page();
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     await p.evaluate(() => {
       const t = [...document.querySelectorAll('#prose p')].map((x) => x.firstChild).find((n) => n?.nodeType === 3 && n.data.length > 40);
       const r = document.createRange();
@@ -135,7 +173,7 @@ try {
   // 4. The skip link moves focus to the content without an error message.
   {
     const p = await page();
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     await p.evaluate(() => scrollTo(0, 3000));
     await p.keyboard.press('Tab');
     await p.keyboard.press('Enter');
@@ -149,7 +187,7 @@ try {
   const focused = (p) => p.evaluate(() => document.activeElement.id || document.activeElement.className || document.activeElement.tagName);
   {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch33/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${pick('ch33', (f) => f.sections > 3)}/`, { waitUntil: 'networkidle' });
     const at = () => p.evaluate(() => [...document.querySelectorAll('#prose h2[id]')].indexOf(document.activeElement));
     const steps = [];
     for (const key of ['j', 'j', 'j', 'k']) {
@@ -163,9 +201,11 @@ try {
   }
 
   // 6. Another text size keeps the paragraph being read in place; code follows it; paper does not.
-  {
+  const code = pick('ch22', (f) => f.code && f.sections > 3);
+  if (!code) console.log('skip a larger text size: no chapter has code');
+  else {
     const p = await page({ ...quiet, viewport: { width: 390, height: 844 } });
-    await p.goto(`${origin}${BASE}ch22/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${code}/`, { waitUntil: 'networkidle' });
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2));
     await p.waitForTimeout(400);
     await p.evaluate(() => {
@@ -174,13 +214,13 @@ try {
     const top = () => p.evaluate(() => window.block.getBoundingClientRect().top);
     const size = (sel) => p.$eval(sel, (el) => parseFloat(getComputedStyle(el).fontSize));
     const before = await top();
-    const code = await size('.prose pre');
+    const small = await size('.prose pre');
     await p.keyboard.press('=');
     await p.keyboard.press('=');
     await p.waitForTimeout(400);
     const after = await top();
     check(Math.abs(after - before) < 5, 'a larger text size keeps the reading place', `${before} -> ${after}`);
-    check((await size('.prose pre')) > code * 1.15, 'code grows with the text size');
+    check((await size('.prose pre')) > small * 1.15, 'code grows with the text size');
     await p.emulateMedia({ media: 'print' });
     check(Math.abs((await size('.prose')) - 14) < 0.1, 'paper has one text size', `${await size('.prose')}px`);
   }
@@ -188,20 +228,21 @@ try {
   // 7. Finishing a chapter with Space never puts focus on the message's button.
   {
     const p = await page(quiet);
-    await p.addInitScript(() => localStorage.setItem('tm:progress', JSON.stringify({ ch48: { p: 0.9, done: false, s: 900, at: '', t: 1 } })));
-    await p.goto(`${origin}${BASE}ch48/`, { waitUntil: 'networkidle' });
+    const id = pick('ch48', (f) => f.sections > 3);
+    await p.addInitScript((id) => localStorage.setItem('tm:progress', JSON.stringify({ [id]: { p: 0.9, done: false, s: 99999, at: '', t: 1 } })), id);
+    await p.goto(`${origin}${BASE}${id}/`, { waitUntil: 'networkidle' });
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForSelector('#toast.is-visible .toast-action');
     for (let i = 0; i < 3; i++) await p.keyboard.press('Space');
     await p.waitForTimeout(300);
-    const done = await p.evaluate(() => JSON.parse(localStorage.getItem('tm:progress')).ch48.done);
+    const done = await p.evaluate((id) => JSON.parse(localStorage.getItem('tm:progress'))[id].done, id);
     check(done === true && (await focused(p)) !== 'toast-action', 'Space at the end of a chapter does not undo 완독');
   }
 
   // 8. A message from inside a dialog is shown in it, also after the dialog was drawn again.
   {
     const p = await page({ ...quiet, permissions: ['clipboard-read', 'clipboard-write'] });
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     for (const n of [0, 1]) {
       await p.evaluate((k) => {
         const t = [...document.querySelectorAll('#prose > p')].map((x) => x.firstChild).filter((x) => x?.nodeType === 3 && x.data.length > 40)[k * 2];
@@ -217,7 +258,7 @@ try {
     await p.click('#display-btn');
     await p.click('[data-open-library]');
     await p.click('[data-marks="open"]');
-    const shown = () =>
+    const inDialog = () =>
       p.evaluate(() => {
         const t = document.querySelector('#toast');
         const r = t?.getBoundingClientRect();
@@ -226,11 +267,11 @@ try {
       });
     await p.click('[data-md="copy"]');
     await p.waitForTimeout(200);
-    const first = await shown();
+    const first = await inDialog();
     await p.click('.marks-dialog [data-remove]'); // draws the dialog again
     await p.click('[data-md="copy"]');
     await p.waitForTimeout(200);
-    check(first && (await shown()), 'a message from a dialog shows in the dialog', `${first}`);
+    check(first && (await inDialog()), 'a message from a dialog shows in the dialog', `${first}`);
     await p.click('.marks-dialog [data-close]');
     await p.waitForTimeout(100);
     // Closed with the library still open: the toast goes there, then back to the page.
@@ -244,7 +285,7 @@ try {
   // 9. Controls that hide or redraw themselves hand focus on; Esc closes the settings from their button.
   {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     await p.focus('[data-filter="bookmarks"]');
     await p.keyboard.press('Enter');
     check(await p.evaluate(() => document.activeElement.matches('[data-filter="bookmarks"][aria-pressed="true"]')), 'the sidebar filter keeps focus');
@@ -269,12 +310,12 @@ try {
   // 10. The resume box: both ways out leave focus in the text.
   {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     const id = await p.$$eval('#prose h2[id]', (hs) => hs[4].id);
     const resume = async () => {
       await p.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' });
-      await p.evaluate((at) => localStorage.setItem('tm:progress', JSON.stringify({ ch05: { p: 0.4, done: false, s: 60, at, t: 1 } })), id);
-      await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+      await p.evaluate(([ch, at]) => localStorage.setItem('tm:progress', JSON.stringify({ [ch]: { p: 0.4, done: false, s: 60, at, t: 1 } })), [main, id]);
+      await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     };
     await resume();
     await p.focus('#resume [data-go]');
@@ -289,7 +330,7 @@ try {
   // 11. Phones: the open drawer takes all it covers out of the tab order; its links are a finger tall.
   {
     const p = await page({ ...quiet, viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     await p.click('#menu-btn');
     const inert = () => p.evaluate(() => ['#main', '.topbar', '.skip-link', '#to-top', '.listen-bar', '.mark-bar'].filter((s) => document.querySelector(s)?.inert).length);
     const covered = await p.evaluate(() => (document.querySelector('.listen-bar') ? 6 : 5)); // no bar where the browser cannot speak
@@ -302,9 +343,10 @@ try {
   }
 
   // 12. Tables and code are tab stops only where they scroll.
+  const most = Math.max(...[...facts.values()].map((f) => f.boxes));
   for (const width of [1366, 390]) {
     const p = await page({ ...quiet, viewport: { width, height: 844 } });
-    await p.goto(`${origin}${BASE}ch16/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${pick('ch16', (f) => f.boxes >= Math.min(8, most))}/`, { waitUntil: 'networkidle' });
     await p.addStyleTag({ content: '#prose, #prose * { content-visibility: visible !important; }' }); // lay out all of it
     await p.waitForTimeout(300);
     const r = await p.$$eval('.table-wrap, .codeblock > pre', (els) => {
@@ -318,7 +360,7 @@ try {
   // 13. Forced colours, dark: marks have an opaque system background, the passage read aloud an outline.
   {
     const p = await page({ ...quiet, forcedColors: 'active', colorScheme: 'dark' });
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     const r = await p.evaluate(() => {
       const el = document.querySelector('#prose p');
       el.innerHTML = '<mark class="reader-mark">a</mark><mark class="search-hit">b</mark>';
@@ -331,7 +373,7 @@ try {
   // 14. J pressed again while the page still scrolls goes on from where it was going.
   {
     const p = await page();
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     for (let i = 0; i < 4; i++) {
       await p.keyboard.press('j');
       await p.waitForTimeout(150);
@@ -340,6 +382,32 @@ try {
     const down = await at();
     await p.keyboard.press('k');
     check(down === 3 && (await at()) === 2, 'quick J presses are not lost', `${down}, ${await at()}`);
+  }
+
+  // The same on a phone at an unhurried pace: a long scroll takes about a second there.
+  {
+    const p = await page({ viewport: { width: 390, height: 844 } });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
+    const steps = [];
+    for (let i = 0; i < 5; i++) {
+      await p.keyboard.press('j');
+      steps.push(await p.evaluate(() => [...document.querySelectorAll('#prose h2[id]')].indexOf(document.activeElement)));
+      await p.waitForTimeout(850);
+    }
+    check(steps.join() === '0,1,2,3,4', 'nor are presses while a long scroll ends', steps.join());
+  }
+  // But a page scrolled with another key in between goes on from where it is.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
+    await p.keyboard.press('j');
+    await p.waitForTimeout(100);
+    await p.keyboard.press('End');
+    await p.waitForTimeout(300);
+    await p.keyboard.press('k');
+    await p.waitForTimeout(100);
+    const at = await p.evaluate(() => [...document.querySelectorAll('#prose h2[id]')].indexOf(document.activeElement));
+    check(at > 1, 'J, End, K goes to a section near the end', `${at}`);
   }
 
   const openDialogs = (p) => p.$$eval('dialog[open]', (ds) => ds.map((d) => d.id || d.className).join());
@@ -364,17 +432,18 @@ try {
   // 15. A mark opened from 내 서재 is not left under the library, here or from another chapter.
   {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     await select(p, '#prose > p', 2, 20);
     await p.waitForSelector('.mark-bar:not([hidden]) [data-act="mark"]');
     await p.keyboard.press('h');
-    for (const from of ['ch05/', 'ch06/']) {
-      await p.goto(`${origin}${BASE}${from}`, { waitUntil: 'networkidle' });
+    for (const from of [main, next(main)]) {
+      await p.goto(`${origin}${BASE}${from}/`, { waitUntil: 'networkidle' });
       await p.click('#display-btn');
       await p.click('[data-open-library]');
       await p.click('[data-marks="open"]');
       await p.click('.marks-dialog .mark-list li a');
-      await p.waitForFunction(() => location.pathname.endsWith('/ch05/') && document.querySelector('#prose mark.reader-mark'));
+      await shown(p, main);
+      await p.waitForSelector('#prose mark.reader-mark');
       await p.waitForTimeout(300);
       const open = await openDialogs(p);
       const on = await p.evaluate(() => document.activeElement.matches('mark.reader-mark'));
@@ -383,9 +452,10 @@ try {
   }
 
   // 16. A click on a mark in a checklist opens its bar and leaves the tick alone.
-  {
+  if (!ticks) console.log('skip marks and ticks in a checklist: no chapter has one');
+  else {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${ticks}/`, { waitUntil: 'networkidle' });
     await select(p, '#prose .check-list label', 0, 6);
     await p.waitForSelector('.mark-bar:not([hidden]) [data-act="mark"]');
     await p.keyboard.press('h');
@@ -401,9 +471,10 @@ try {
   }
 
   // 17. A formula alone offers no underline (none could be drawn); with words around it, it does.
-  {
+  if (!formula) console.log('skip a formula alone: no chapter has one in a sentence');
+  else {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch24/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${formula}/`, { waitUntil: 'networkidle' });
     const offered = async (words) => {
       await p.evaluate((words) => {
         const m = [...document.querySelectorAll('#prose p .math')].find((x) => x.previousSibling?.nodeType === 3 && x.previousSibling.data.trim().length > 3);
@@ -422,31 +493,31 @@ try {
   }
 
   // 18. Ticks and 완독 from another tab, or from an imported file, show on the open chapter.
-  {
+  if (ticks) {
     const a = await page(quiet);
-    await a.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await a.goto(`${origin}${BASE}${ticks}/`, { waitUntil: 'networkidle' });
     const b = await a.context().newPage();
-    await b.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await b.goto(`${origin}${BASE}${ticks}/`, { waitUntil: 'networkidle' });
     await b.click('.check-list label input');
     await b.click('[data-done="true"]');
     const synced = await a.waitForFunction(() => document.querySelector('.check-list label input').checked && document.querySelector('[data-done="false"]'), null, { timeout: 3000 }).catch(() => null);
     check(synced, 'a tick and 완독 in one tab show in the other');
-    const keys = await a.evaluate(() => JSON.parse(localStorage.getItem('tm:checks:ch05')));
+    const keys = await a.evaluate((id) => JSON.parse(localStorage.getItem(`tm:checks:${id}`)), ticks);
     const load = async (p) => {
       await p.click('#display-btn');
       await p.click('[data-open-library]');
       await p.waitForTimeout(300); // the module behind the panel loads now
-      await p.setInputFiles('[data-sync-file]', { name: 'h.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'thinkmany', v: 1, checks: { ch05: keys }, marks: { ch05: [{ id: 'aaaa1111', q: '없는 문장', note: '메모', t: 1 }] } })) });
+      await p.setInputFiles('[data-sync-file]', { name: 'h.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'thinkmany', v: 1, checks: { [ticks]: keys }, marks: { [ticks]: [{ id: 'aaaa1111', q: '없는 문장', note: '메모', t: 1 }] } })) });
       await p.click('[data-merge]');
       await p.waitForTimeout(200);
     };
     const c = await page(quiet);
-    await c.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await c.goto(`${origin}${BASE}${ticks}/`, { waitUntil: 'networkidle' });
     await load(c);
     check(await c.$eval('.check-list label input', (x) => x.checked), 'imported ticks show at once');
     // Storage full: say that not all of it was saved.
     const d = await page(quiet);
-    await d.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await d.goto(`${origin}${BASE}${ticks}/`, { waitUntil: 'networkidle' });
     await d.evaluate(() => {
       for (let size = 1 << 22; size; size >>= 1) {
         try {
@@ -461,14 +532,14 @@ try {
   // 19. Back closes an open dialog along with the page it was about.
   {
     const p = await page(quiet);
-    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await p.goto(`${origin}${BASE}${main}/`, { waitUntil: 'networkidle' });
     for (const [name, key] of [['search', '/'], ['help', 'Shift+?']]) {
       await p.click('.pager a[rel="next"]');
-      await p.waitForFunction(() => location.pathname.endsWith('/ch06/') && document.querySelector('#prose h2[id]'));
+      await shown(p, next(main));
       await p.keyboard.press(key);
       const open = await openDialogs(p);
       await p.goBack();
-      await p.waitForFunction(() => location.pathname.endsWith('/ch05/') && document.querySelector('#prose h2[id]'));
+      await shown(p, main);
       check(open === `${name}-dialog` && !(await openDialogs(p)), `Back closes the ${name} dialog`, `${open} ${await openDialogs(p)}`);
     }
   }
@@ -485,7 +556,9 @@ try {
     };
     await type('논문');
     await p.waitForSelector('#search-results [data-body="1"]', { timeout: 15000 });
-    for (const [q, where] of [['31장', 'ch31'], ['제5장', 'ch05'], ['8', 'ch08']]) {
+    const [a, b, c] = ['ch31', 'ch05', 'ch08'].map((id) => pick(id));
+    const number = (id) => Number(id.slice(2));
+    for (const [q, where] of [[`${number(a)}장`, a], [`제${number(b)}장`, b], [`${number(c)}`, c]]) {
       await type(q);
       check((await first()) === `${BASE}${where}/`, `searching ${q} finds that chapter first`, await first());
     }
@@ -498,6 +571,18 @@ try {
     await p.waitForSelector('#prose mark.search-hit');
     check(/^연구 ?노트$/.test(await p.$eval('#prose mark.search-hit', (m) => m.textContent)), 'and lit on the page it opens');
 
+    // Landing on the word as typed, past a looser match before it. Not on a chapter: any may lose its words.
+    const landed = await p.evaluate(async (base) => {
+      const { highlightTerms } = await import(`${base}js/enhance.js`);
+      const root = document.createElement('div');
+      root.innerHTML = '<p>대학원 생활</p><p>모든 대학원생에게</p>';
+      const hit = highlightTerms(root, null, ['대학원생']);
+      return `${hit.textContent} of ${root.querySelectorAll('mark').length}`;
+    }, BASE);
+    check(landed === '대학원생 of 2', 'a result opens on the word as typed, not on a looser match', landed);
+
+    await type('가'.repeat(5000)); // a paste gone wrong: the errors are looked at below
+    check((await p.$$('#search-results [role="option"]')).length === 0, 'a very long word finds nothing, quietly');
     await type('논문');
     await p.fill('#search-input', 'Zotero');
     await p.keyboard.press('Enter');
@@ -520,7 +605,8 @@ try {
     const file = (f) => fs.readFileSync(path.join(SITE, f), 'utf8');
     const config = JSON.parse(file('content/config.json'));
     const index = JSON.parse(file('content/index.json'));
-    const added = config.sections.at(-1).subsections.pop();
+    const added = config.sections.findLast((s) => s.subsections.length).subsections.pop();
+    for (const x of config.paths ?? []) x.chapters = x.chapters.filter((id) => id !== added.id);
     delete index.chapters[added.id];
     const before = () => {
       other.set('content/config.json', JSON.stringify(config));
@@ -575,7 +661,7 @@ try {
   }
 
   // 22. axe on the main page types, light and dark.
-  for (const [where, dark] of [['', false], ['ch03/', false], ['ch19/', true], ['nope/', false]]) {
+  for (const [where, dark] of [['', false], [`${pick('ch03')}/`, false], [`${pick('ch19')}/`, true], ['nope/', false]]) {
     const p = await page({ bypassCSP: true });
     if (dark) await p.emulateMedia({ colorScheme: 'dark' });
     await p.goto(`${origin}${BASE}${where}`, { waitUntil: 'networkidle' });
@@ -588,7 +674,8 @@ try {
   {
     const MDE = 'https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/';
     const config = fs.readFileSync(path.join(SITE, 'content/config.json'), 'utf8');
-    const [one, two] = JSON.parse(config).sections[0].subsections;
+    const [one, two] = JSON.parse(config).sections.flatMap((s) => s.subsections);
+    const third = chapters[2]; // what their text links to
 
     /** The page logged in, its GitHub (`gh`), and what it asked (`p.dialogs`, all accepted unless p.answer is false). */
     const admin = async () => {
@@ -616,7 +703,7 @@ try {
         },
       };
       gh.put('config.json', config);
-      for (const c of [one, two]) gh.put(c.file, `# 리드\n\n## 절\n\n${c.id} 원래 글, ch05를 보라.\n`);
+      for (const c of [one, two]) gh.put(c.file, `# 리드\n\n## 절\n\n${c.id} 원래 글, ${third}를 보라.\n`);
       // Nothing here may reach the real GitHub: every other host is refused. The last matching route wins.
       await ctx.route((url) => url.origin !== origin, (r) => r.abort());
       await ctx.route((url) => url.href.startsWith(MDE), async (r) => {
@@ -640,8 +727,8 @@ try {
           return conflict ? json(409, { message: 'conflict' }) : json(200, { content: { sha: gh.put(name, text) } });
         }
         if (!name) return json(200, [...gh.files.keys()].map((f) => ({ name: f })));
+        const f = gh.files.get(name); // as it is when asked for, however late the answer
         if (name.endsWith('.md')) await gh.reads;
-        const f = gh.files.get(name);
         return f ? json(200, { content: Buffer.from(f.content).toString('base64'), sha: f.sha }) : json(404, { message: 'Not Found' });
       });
       const p = await ctx.newPage();
@@ -709,6 +796,21 @@ try {
       await until(() => gh.puts.length === 4);
       check(!p.dialogs.length && gh.puts[3]?.status === 200, 'admin: also when the save starts while the next chapter loads', `${p.dialogs} ${JSON.stringify(gh.puts.slice(2))}`);
 
+      // The open chapter clicked again, and saved before that older reading arrives.
+      const late = gh.hold('reads');
+      await p.click(`.file-item[data-file="${one.file}"]`);
+      await append(p, '읽는 동안 쓴 글\n');
+      await p.click('#save-btn');
+      await until(() => gh.puts.length === 5);
+      await p.waitForSelector('#editor-status.saved');
+      late();
+      await p.waitForTimeout(300);
+      const kept = (await text(p)).includes('읽는 동안 쓴 글');
+      await append(p, '그 뒤에 쓴 글\n');
+      await p.click('#save-btn');
+      await until(() => gh.puts.length === 6);
+      check(kept && !p.dialogs.length && gh.puts[5]?.status === 200, 'admin: a late reading of the open chapter does not undo a save', `${kept} ${p.dialogs} ${gh.puts[5]?.status}`);
+
       // Changed elsewhere, and text the build would reject.
       gh.put(one.file, '# 리드\n\n다른 곳에서 고침\n');
       await append(p, '다섯째 글\n');
@@ -762,9 +864,10 @@ try {
         await p.click('#save-toc-btn');
         await until(done);
       };
-      const last = saved().at(-1).id;
+      const had = new Set(saved().map((c) => c.id)); // by id: the book may have a chapter still called 새 장
+      const last = [...had].sort().at(-1);
       const add = () => p.click('[data-act="add-sub"][data-si="0"]');
-      const added = () => saved().filter((c) => c.title === '새 장').map((c) => c.id).join();
+      const added = () => saved().filter((c) => !had.has(c.id)).map((c) => c.id).join();
       await add();
       await save(() => added());
       const first = added();
@@ -806,7 +909,7 @@ try {
       const href = await link.getAttribute('href');
       const [tab] = await Promise.all([p.context().waitForEvent('page'), link.click()]);
       await tab.waitForLoadState();
-      check(href === `${BASE}ch05/` && new URL(tab.url()).pathname === href, 'admin: a chapter link in the preview opens that chapter in a new tab', `${href} ${tab.url()}`);
+      check(href === `${BASE}${third}/` && new URL(tab.url()).pathname === href, 'admin: a chapter link in the preview opens that chapter in a new tab', `${href} ${tab.url()}`);
       check((await tab.evaluate(() => sessionStorage.getItem('tm_admin_token'))) === null, 'admin: which does not get the token');
       await frame.locator('h2 a.anchor').first().click({ force: true });
       await append(p, '\n미리 보기에 나올 글\n');
