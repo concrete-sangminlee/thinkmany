@@ -34,7 +34,8 @@ const shellUrl = new URL('app.html', scope).href;
 
 self.addEventListener('install', (event) => {
   // The source file, not the build's (served for a moment during a deploy): keep the worker in charge.
-  if (!PRECACHE.length) throw new Error('sw.js has not been built');
+  // Only a rejected waitUntil stops an install: an error thrown here would not.
+  if (!PRECACHE.length) return event.waitUntil(Promise.reject(new Error('sw.js has not been built')));
   event.waitUntil(
     caches
       .open(SHELL)
@@ -72,9 +73,17 @@ function pageKey(url) {
 
 const keyFor = (request, url) => (request.mode === 'navigate' ? pageKey(url) : url.origin + url.pathname);
 
+/**
+ * This deploy's shell first: caches.match() alone asks the oldest cache first,
+ * and an earlier deploy's index.json does not know the newest chapters.
+ */
+async function fromShells(request) {
+  return (await (await caches.open(SHELL)).match(request)) ?? (await caches.match(request));
+}
+
 async function fromCache(request, url) {
   if (request.mode === 'navigate') return caches.match(pageKey(url));
-  return (await caches.match(request)) ?? (await caches.match(request, { ignoreSearch: true }));
+  return (await fromShells(request)) ?? (await caches.match(request, { ignoreSearch: true }));
 }
 
 /** The "updating" page a deploy may show for a moment (404.html at the repository root). */
@@ -117,7 +126,7 @@ async function networkFirst(request) {
     const cached = await fromCache(request, url);
     if (cached) return cached;
     if (request.mode === 'navigate') {
-      const shell = await caches.match(shellUrl);
+      const shell = await fromShells(shellUrl);
       if (shell) return shell;
     }
     throw err;

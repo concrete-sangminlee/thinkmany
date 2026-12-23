@@ -8,10 +8,17 @@ import { createBook, applyToc } from './lib/book-model.js';
 export const ROOT = new URL('../', import.meta.url);
 
 export async function loadBook() {
-  const [config, index] = await Promise.all([
-    fetchJSON(new URL('content/config.json', ROOT)),
-    fetchJSON(new URL('content/index.json', ROOT)).catch(() => null),
-  ]);
+  const configUrl = new URL('content/config.json', ROOT);
+  const indexUrl = new URL('content/index.json', ROOT);
+  let [config, index] = await Promise.all([fetchJSON(configUrl), fetchJSON(indexUrl).catch(() => null)]);
+  // The browser may keep both for 10 minutes (GitHub Pages' max-age): after a
+  // deploy they can lack the new chapter this very page holds. Ask once more,
+  // past that cache; if it fails (offline), go on with what there is.
+  const here = document.querySelector('#view')?.dataset.prerendered;
+  if (here && here !== 'home' && !config.sections.some((s) => s.subsections.some((c) => c.id === here))) {
+    const fresh = { cache: 'reload' };
+    [config, index] = await Promise.all([fetchJSON(configUrl, fresh), fetchJSON(indexUrl, fresh)]).catch(() => [config, index]);
+  }
   const book = createBook(config, index);
   // Versions of the big data files (see the build): the URL changes only when the file does.
   book.assets = index?.assets ?? {};
@@ -47,8 +54,8 @@ export function fetchChapter(ch) {
   return cache.get(ch.id);
 }
 
-async function fetchJSON(url) {
-  const r = await fetch(url);
+async function fetchJSON(url, init) {
+  const r = await fetch(url, init);
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   return r.json();
 }
