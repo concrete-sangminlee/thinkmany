@@ -10,7 +10,7 @@
  *
  * Covers what unit tests cannot: hydration of a prerendered page, moving
  * between chapters in the app, search, marks, the skip link, where focus and
- * the page go after a key or button, text size (screen and paper), the page's
+ * the page go after a key or button, what dialogs leave behind, text size (screen and paper), the page's
  * Content-Security-Policy (nothing blocked), and axe (WCAG A/AA) on the main
  * page types.
  */
@@ -308,7 +308,194 @@ try {
     check(r.marks.every((c) => /^rgb\(/.test(c)) && r.outline === 'solid', 'forced colours keep marks readable', JSON.stringify(r));
   }
 
-  // 14. axe on the main page types, light and dark.
+  // 14. J pressed again while the page still scrolls goes on from where it was going.
+  {
+    const p = await page();
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    for (let i = 0; i < 4; i++) {
+      await p.keyboard.press('j');
+      await p.waitForTimeout(150);
+    }
+    const at = () => p.evaluate(() => [...document.querySelectorAll('#prose h2[id]')].indexOf(document.activeElement));
+    const down = await at();
+    await p.keyboard.press('k');
+    check(down === 3 && (await at()) === 2, 'quick J presses are not lost', `${down}, ${await at()}`);
+  }
+
+  const openDialogs = (p) => p.$$eval('dialog[open]', (ds) => ds.map((d) => d.id || d.className).join());
+  const select = (p, sel, a, b) =>
+    p.evaluate(
+      ([sel, a, b]) => {
+        const el = document.querySelector(sel);
+        const t = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.data.trim().length >= b ? 1 : 3)).nextNode();
+        el.scrollIntoView({ block: 'center' });
+        const r = document.createRange();
+        if (t) {
+          const from = t.data.search(/\S/);
+          r.setStart(t, from + a);
+          r.setEnd(t, from + b);
+        } else r.selectNodeContents(el);
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+      },
+      [sel, a, b],
+    );
+
+  // 15. A mark opened from 내 서재 is not left under the library, here or from another chapter.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await select(p, '#prose > p', 2, 20);
+    await p.waitForSelector('.mark-bar:not([hidden]) [data-act="mark"]');
+    await p.keyboard.press('h');
+    for (const from of ['ch05/', 'ch06/']) {
+      await p.goto(`${origin}${BASE}${from}`, { waitUntil: 'networkidle' });
+      await p.click('#display-btn');
+      await p.click('[data-open-library]');
+      await p.click('[data-marks="open"]');
+      await p.click('.marks-dialog .mark-list li a');
+      await p.waitForFunction(() => location.pathname.endsWith('/ch05/') && document.querySelector('#prose mark.reader-mark'));
+      await p.waitForTimeout(300);
+      const open = await openDialogs(p);
+      const on = await p.evaluate(() => document.activeElement.matches('mark.reader-mark'));
+      check(!open && on, `a mark opened from the library is in view (from ${from})`, `${open} ${await focused(p)}`);
+    }
+  }
+
+  // 16. A click on a mark in a checklist opens its bar and leaves the tick alone.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await select(p, '#prose .check-list label', 0, 6);
+    await p.waitForSelector('.mark-bar:not([hidden]) [data-act="mark"]');
+    await p.keyboard.press('h');
+    await p.waitForSelector('.check-list label mark.reader-mark');
+    await p.evaluate(() => getSelection().removeAllRanges());
+    await p.waitForTimeout(300);
+    await p.click('.check-list label mark.reader-mark');
+    const ticked = () => p.$eval('.check-list label input', (b) => b.checked);
+    const bar = await p.$eval('.mark-bar', (b) => !b.hidden);
+    check(bar && !(await ticked()), 'a mark in a checklist opens without ticking the box', `bar ${bar}`);
+    await p.click('.check-list label input');
+    check(await ticked(), 'the box itself still ticks');
+  }
+
+  // 17. A formula alone offers no underline (none could be drawn); with words around it, it does.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch24/`, { waitUntil: 'networkidle' });
+    const offered = async (words) => {
+      await p.evaluate((words) => {
+        const m = [...document.querySelectorAll('#prose p .math')].find((x) => x.previousSibling?.nodeType === 3 && x.previousSibling.data.trim().length > 3);
+        m.scrollIntoView({ block: 'center' });
+        const r = document.createRange();
+        r.selectNode(m);
+        if (words) r.setStart(m.previousSibling, 0);
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+      }, words);
+      await p.waitForTimeout(400);
+      return p.$eval('.mark-bar', (b) => !b.hidden);
+    };
+    const alone = await offered(false);
+    check(!alone && (await offered(true)), 'a formula alone cannot be underlined', `${alone}`);
+  }
+
+  // 18. Ticks and 완독 from another tab, or from an imported file, show on the open chapter.
+  {
+    const a = await page(quiet);
+    await a.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    const b = await a.context().newPage();
+    await b.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await b.click('.check-list label input');
+    await b.click('[data-done="true"]');
+    const synced = await a.waitForFunction(() => document.querySelector('.check-list label input').checked && document.querySelector('[data-done="false"]'), null, { timeout: 3000 }).catch(() => null);
+    check(synced, 'a tick and 완독 in one tab show in the other');
+    const keys = await a.evaluate(() => JSON.parse(localStorage.getItem('tm:checks:ch05')));
+    const load = async (p) => {
+      await p.click('#display-btn');
+      await p.click('[data-open-library]');
+      await p.waitForTimeout(300); // the module behind the panel loads now
+      await p.setInputFiles('[data-sync-file]', { name: 'h.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'thinkmany', v: 1, checks: { ch05: keys }, marks: { ch05: [{ id: 'aaaa1111', q: '없는 문장', note: '메모', t: 1 }] } })) });
+      await p.click('[data-merge]');
+      await p.waitForTimeout(200);
+    };
+    const c = await page(quiet);
+    await c.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await load(c);
+    check(await c.$eval('.check-list label input', (x) => x.checked), 'imported ticks show at once');
+    // Storage full: say that not all of it was saved.
+    const d = await page(quiet);
+    await d.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    await d.evaluate(() => {
+      for (let size = 1 << 22; size; size >>= 1) {
+        try {
+          for (let i = 0; ; i++) localStorage.setItem(`fill${size}-${i}`, 'x'.repeat(size));
+        } catch {}
+      }
+    });
+    await load(d);
+    check(/다 저장하지 못했습니다/.test(await d.$eval('#toast', (t) => t.textContent)), 'an import that does not fit says so');
+  }
+
+  // 19. Back closes an open dialog along with the page it was about.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}ch05/`, { waitUntil: 'networkidle' });
+    for (const [name, key] of [['search', '/'], ['help', 'Shift+?']]) {
+      await p.click('.pager a[rel="next"]');
+      await p.waitForFunction(() => location.pathname.endsWith('/ch06/') && document.querySelector('#prose h2[id]'));
+      await p.keyboard.press(key);
+      const open = await openDialogs(p);
+      await p.goBack();
+      await p.waitForFunction(() => location.pathname.endsWith('/ch05/') && document.querySelector('#prose h2[id]'));
+      check(open === `${name}-dialog` && !(await openDialogs(p)), `Back closes the ${name} dialog`, `${open} ${await openDialogs(p)}`);
+    }
+  }
+
+  // 20. Search: compounds without a space, chapter numbers, decomposed Hangul, and Enter before the list has caught up.
+  {
+    const p = await page(quiet);
+    await p.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' });
+    const first = () => p.$eval('#search-results [role="option"]', (a) => new URL(a.href).pathname).catch(() => '');
+    const type = async (q) => {
+      if (!(await openDialogs(p))) await p.keyboard.press('/');
+      await p.fill('#search-input', q);
+      await p.waitForTimeout(500);
+    };
+    await type('논문');
+    await p.waitForSelector('#search-results [data-body="1"]', { timeout: 15000 });
+    for (const [q, where] of [['31장', 'ch31'], ['제5장', 'ch05'], ['8', 'ch08']]) {
+      await type(q);
+      check((await first()) === `${BASE}${where}/`, `searching ${q} finds that chapter first`, await first());
+    }
+    await type('논문'.normalize('NFD'));
+    check((await p.$$('#search-results [data-body="1"]')).length > 5, 'decomposed Hangul finds the same');
+    await type('연구노트');
+    const lit = await p.$$eval('#search-results mark', (ms) => ms.map((m) => m.textContent));
+    check(lit.includes('연구 노트'), 'a compound without a space is found, and lit whole', lit.slice(0, 5).join());
+    await p.click('#search-results [data-body="1"]');
+    await p.waitForSelector('#prose mark.search-hit');
+    check(/^연구 ?노트$/.test(await p.$eval('#prose mark.search-hit', (m) => m.textContent)), 'and lit on the page it opens');
+
+    await type('논문');
+    await p.fill('#search-input', 'Zotero');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await p.waitForFunction(() => /zotero/i.test(document.activeElement?.closest('h1, h2, h3, mark.search-hit')?.textContent ?? ''), null, { timeout: 5000 }).then(
+      () => check(true, 'Enter right after typing opens a result of what was typed'),
+      async () => check(false, 'Enter right after typing opens a result of what was typed', `${p.url()} ${await focused(p)}`),
+    );
+    const url = p.url();
+    await type('논문');
+    await p.fill('#search-input', '없는낱말조합');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(500);
+    check(p.url() === url && (await openDialogs(p)) === 'search-dialog', 'and nothing when there is none', p.url());
+    check(p.errors.length === 0, 'no page errors in search', p.errors.join(' | '));
+  }
+
+  // 21. axe on the main page types, light and dark.
   for (const [where, dark] of [['', false], ['ch03/', false], ['ch19/', true], ['nope/', false]]) {
     const p = await page({ bypassCSP: true });
     if (dark) await p.emulateMedia({ colorScheme: 'dark' });

@@ -173,6 +173,15 @@ export function paintMarks(root, chapterId) {
   return lost;
 }
 
+/** Whether raw text [rs, re) has words only inside formulas, where wrap() draws nothing. */
+function onlyMath(ix, rs, re) {
+  return ix.nodes.every((n, k) => {
+    const at = ix.starts[k];
+    if (at >= re || at + n.length <= rs) return true;
+    return !n.data.slice(Math.max(0, rs - at), re - at).trim() || n.parentElement.closest('.math, .katex');
+  });
+}
+
 /**
  * The current selection as a new mark for this chapter, or null. A selection
  * that runs past the chapter's text (a triple click on its last paragraph, a
@@ -190,7 +199,7 @@ function fromSelection(root) {
   const start = ix.rawToNorm[rawAt(ix, range.startContainer, range.startOffset)];
   const end = ix.rawToNorm[rawAt(ix, range.endContainer, range.endOffset)];
   const mark = markAt(ix.text, start, end);
-  if (!mark) return null;
+  if (!mark || onlyMath(ix, ix.normToRaw[start], ix.normToRaw[end])) return null;
   if (mark.tooLong) return clipped ? null : { ...mark, range, rects: [...range.getClientRects()].filter((r) => r.width > 0).slice(0, 1) };
   // The section it is in, to tell apart the same words in two places.
   let at = '';
@@ -591,7 +600,9 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
   // Clicking (or pressing Enter on) a mark opens its bar.
   document.addEventListener('click', (e) => {
     const el = e.target.closest?.('#prose mark.reader-mark');
-    if (el && !e.target.closest('a') && getSelection()?.isCollapsed) showMarkBar(el);
+    if (!el || e.target.closest('a') || !getSelection()?.isCollapsed) return;
+    if (el.closest('label, summary')) e.preventDefault(); // not also a tick in a checklist, or a <details> folded
+    showMarkBar(el);
   });
   document.addEventListener('keydown', (e) => {
     if (e.isComposing || e.defaultPrevented) return;
@@ -743,7 +754,12 @@ export function initMarks({ toast, getChapter, getBook, onChange = () => {} }) {
       if (returnTo?.isConnected && !returnTo.closest('[hidden]') && !document.activeElement?.closest('#prose')) returnTo.focus({ preventScroll: true });
     });
     dialog.addEventListener('click', async (e) => {
-      if (e.target === dialog || e.target.closest('[data-close]') || e.target.closest('a')) {
+      if (e.target.closest('a')) {
+        // Off to the passage: 내 서재, which this list was opened from, would cover it.
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return;
+      }
+      if (e.target === dialog || e.target.closest('[data-close]')) {
         dialog.close();
         return;
       }
